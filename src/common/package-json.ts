@@ -1,4 +1,5 @@
 import { NodeProject } from 'projen/lib/javascript/node-project';
+import { TypeScriptProject } from 'projen/lib/typescript';
 
 /**
  * Common npm scripts shared across all Rocketleap project types.
@@ -39,9 +40,8 @@ export const CDK_SCRIPTS = {
  */
 export const LIBRARY_SCRIPTS = {
   ...COMMON_SCRIPTS,
-  'build': 'tsc -p tsconfig.json',
-  'build:dev': 'tsc -p tsconfig.dev.json',
-  'clean': 'find src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
+  build: 'tsc -p tsconfig.json',
+  clean: 'find src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
 };
 
 export function configurePackageJson(
@@ -52,4 +52,11 @@ export function configurePackageJson(
 ): void {
   project.addScripts(scripts);
   project.package.addDevDeps(...['eslint@^8', 'eslint-plugin-jest@^28.x.x']);
+}
+
+/**
+ * Adds the `build:dev` script, compiling against the project's generated dev tsconfig.
+ */
+export function configureLibraryDevBuild(project: TypeScriptProject): void {
+  project.addScripts({ 'build:dev': `tsc -p ${project.tsconfigDev.fileName}` });
 }
