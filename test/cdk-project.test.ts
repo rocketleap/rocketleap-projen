@@ -1,5 +1,5 @@
 import { Testing } from 'projen';
-import { RocketleapPlatformCdkProject, RocketleapWorkloadCdkProject } from '../src';
+import { RocketleapLibraryCdkProject, RocketleapPlatformCdkProject, RocketleapWorkloadCdkProject } from '../src';
 import { PROMOTION_REQUIRED_MESSAGE } from '../src/common/workflows';
 
 test('Platform project does not generate src/main.ts or test/main.test.ts', () => {
@@ -72,4 +72,20 @@ test.each([
     expect(include).toContain('bin/**/*.ts');
     expect(include).not.toContain('bin/**/*ts');
   }
+});
+
+test.each([
+  ['default', undefined],
+  ['custom', 'tsconfig.dev.json'],
+])('library project build:dev compiles the generated dev tsconfig (%s file name)', (_, tsconfigDevFile) => {
+  const project = new RocketleapLibraryCdkProject({
+    company: 'rocketleap',
+    project: 'building-blocks-cdk',
+    tsconfigDevFile,
+  });
+
+  const snapshot = Testing.synth(project);
+  const buildDev = (snapshot['package.json'] as { scripts: Record<string, string> }).scripts['build:dev'];
+  expect(buildDev).toBe(`tsc -p ${project.tsconfigDev.fileName}`);
+  expect(snapshot[project.tsconfigDev.fileName]).toBeDefined();
 });
