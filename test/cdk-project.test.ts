@@ -1,5 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { Testing } from 'projen';
-import { RocketleapLibraryCdkProject, RocketleapPlatformCdkProject, RocketleapWorkloadCdkProject } from '../src';
+import { CdkFeatureFlags } from 'projen/lib/awscdk';
+import {
+  CrossStackReferences,
+  RocketleapCdkProjectOptions,
+  RocketleapLibraryCdkProject,
+  RocketleapPlatformCdkProject,
+  RocketleapWorkloadCdkProject,
+} from '../src';
 import { PROMOTION_REQUIRED_MESSAGE } from '../src/common/workflows';
 
 test('Platform project does not generate src/main.ts or test/main.test.ts', () => {
@@ -88,4 +96,97 @@ test.each([
   const buildDev = (snapshot['package.json'] as { scripts: Record<string, string> }).scripts['build:dev'];
   expect(buildDev).toBe(`tsc -p ${project.tsconfigDev.fileName}`);
   expect(snapshot[project.tsconfigDev.fileName]).toBeDefined();
+});
+
+describe.each([
+  ['platform', RocketleapPlatformCdkProject],
+  ['workload', RocketleapWorkloadCdkProject],
+])('%s project cdk.json feature flags', (_, Project) => {
+  const PIPELINE = { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] };
+  const RECOMMENDED: Record<string, unknown> = JSON.parse(
+    readFileSync(require.resolve('aws-cdk-lib/recommended-feature-flags.json', { paths: [process.cwd()] }), 'utf-8'),
+  );
+
+  function cdkContext(options: Partial<RocketleapCdkProjectOptions> = {}): Record<string, unknown> {
+    const project = new Project({ company: 'test', project: 'test-cdk', pipeline: PIPELINE, ...options });
+    return (Testing.synth(project)['cdk.json'] as { context: Record<string, unknown> }).context;
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test('default writes every recommended flag', () => {
+    expect(Object.keys(RECOMMENDED).length).toBeGreaterThan(0);
+    expect(cdkContext()).toEqual({
+      ...RECOMMENDED,
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+  });
+
+  test('recommendedFeatureFlags: true equals the default', () => {
+    expect(cdkContext({ recommendedFeatureFlags: true })).toEqual(cdkContext());
+  });
+
+  test('recommendedFeatureFlags: false writes only defaultCrossStackReferences', () => {
+    const spy = jest.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
+
+    expect(cdkContext({ recommendedFeatureFlags: false })).toEqual({
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test('recommendedFeatureFlags: false keeps an explicit crossStackReferences', () => {
+    expect(cdkContext({ recommendedFeatureFlags: false, crossStackReferences: CrossStackReferences.STRONG })).toEqual({
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.STRONG,
+    });
+  });
+
+  test('recommendedFeatureFlags: false with context re-enables exactly those flags', () => {
+    expect(
+      cdkContext({
+        recommendedFeatureFlags: false,
+        context: {
+          '@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy': true,
+          '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
+        },
+      }),
+    ).toEqual({
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+      '@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy': true,
+      '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
+    });
+  });
+
+  test.each([
+    ['unset', undefined],
+    ['true', true],
+    ['false', false],
+  ])('custom featureFlags are written as-is (recommendedFeatureFlags %s)', (__, recommendedFeatureFlags) => {
+    const spy = jest.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
+
+    expect(
+      cdkContext({
+        featureFlags: { flags: { '@aws-cdk/aws-iam:minimizePolicies': true } },
+        recommendedFeatureFlags,
+      }),
+    ).toEqual({
+      '@aws-cdk/aws-iam:minimizePolicies': true,
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test('context overrides a flag from featureFlags', () => {
+    expect(
+      cdkContext({
+        featureFlags: { flags: { '@aws-cdk/aws-iam:minimizePolicies': true } },
+        context: { '@aws-cdk/aws-iam:minimizePolicies': false },
+      }),
+    ).toEqual({
+      '@aws-cdk/aws-iam:minimizePolicies': false,
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+  });
 });

@@ -103,10 +103,8 @@ export interface RocketleapCdkProjectOptions {
   readonly requireApproval?: awscdk.ApprovalLevel;
   /**
    * Feature flags that should be enabled in `cdk.json`.
-   * Make sure to double-check any changes to feature flags in `cdk.json` before deploying.
-   * Unexpected changes may cause breaking changes in your CDK app.
-   * You can overwrite any feature flag by passing it into the context field.
-   * @default - no feature flags are enabled by default
+   * When set, exactly this set of flags is written and `recommendedFeatureFlags` is ignored. Values in `context` override individual flags. Double-check any changes to feature flags in `cdk.json` before deploying.
+   * @default - the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`
    * @stability experimental
    */
   readonly featureFlags?: awscdk.ICdkFeatureFlags;
@@ -1215,6 +1213,12 @@ export interface RocketleapCdkProjectOptions {
    * @default CrossStackReferences.BOTH
    */
   readonly crossStackReferences?: CrossStackReferences;
+  /**
+   * Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`.
+   * Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour. Re-enable individual flags through `context`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Ignored when `featureFlags` is set. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.
+   * @default true
+   */
+  readonly recommendedFeatureFlags?: boolean;
   /**
    * Configuration for the generated CDK pipeline GitHub Actions workflows.
    * Ordered stages for the generated pipeline workflows. Defaults to PromotionStrategy.PR: stages deploy from main and dev, stages marked promotion: true deploy from production once the promotion pull request is merged. Set PromotionStrategy.DIRECT for the single-branch pipeline.

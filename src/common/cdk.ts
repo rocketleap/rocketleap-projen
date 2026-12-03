@@ -1,15 +1,26 @@
-import { CdkConfigCommonOptions, CdkFeatureFlags } from 'projen/lib/awscdk';
+import { CdkConfigCommonOptions, CdkFeatureFlags, ICdkFeatureFlags } from 'projen/lib/awscdk';
 import { CrossStackReferences } from '../cross-stack-references';
 
-export function createCdkConfiguration(
-  crossStackReferences: CrossStackReferences,
-  userContext?: Record<string, unknown>,
-): CdkConfigCommonOptions {
+export interface CdkConfigurationOptions {
+  readonly crossStackReferences: CrossStackReferences;
+  readonly context?: Record<string, unknown>;
+  readonly featureFlags?: ICdkFeatureFlags;
+  readonly recommendedFeatureFlags?: boolean;
+}
+
+export function createCdkConfiguration(options: CdkConfigurationOptions): CdkConfigCommonOptions {
   return {
-    featureFlags: CdkFeatureFlags.V2.fromLocalAwsCdkLib(),
+    featureFlags: resolveFeatureFlags(options),
     context: {
-      '@aws-cdk/core:defaultCrossStackReferences': crossStackReferences,
-      ...(userContext ?? {}),
+      '@aws-cdk/core:defaultCrossStackReferences': options.crossStackReferences,
+      ...(options.context ?? {}),
     },
   };
+}
+
+function resolveFeatureFlags(options: CdkConfigurationOptions): ICdkFeatureFlags {
+  if (options.featureFlags) {
+    return options.featureFlags;
+  }
+  return options.recommendedFeatureFlags === false ? CdkFeatureFlags.V2.NONE : CdkFeatureFlags.V2.fromLocalAwsCdkLib();
 }

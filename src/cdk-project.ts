@@ -68,7 +68,12 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       ...COMPILE_CONFIGURATION,
       ...ESLINT_CONFIGURATION,
       ...PRETTIER_CONFIGURATION,
-      ...createCdkConfiguration(crossStackReferences, options.context),
+      ...createCdkConfiguration({
+        crossStackReferences,
+        context: options.context,
+        featureFlags: options.featureFlags,
+        recommendedFeatureFlags: options.recommendedFeatureFlags,
+      }),
       ...SWC_CONFIGURATION,
       gitignore: gitIgnore(options.gitignore),
     });
