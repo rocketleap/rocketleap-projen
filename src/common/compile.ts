@@ -41,7 +41,7 @@ export const COMPILE_CONFIGURATION = {
       outDir: '.',
       ...COMMON_COMPILE_CONFIGURATION,
     },
-    include: ['src/**/*.ts', 'bin/**/*ts'],
+    include: ['src/**/*.ts', 'bin/**/*.ts'],
     exclude: ['cdk.out', 'node_modules'],
   },
   tsconfigDev: {
@@ -49,7 +49,7 @@ export const COMPILE_CONFIGURATION = {
       ...COMMON_COMPILE_CONFIGURATION,
       sourceMap: true,
     },
-    include: ['src/**/*.ts', 'bin/**/*ts', 'test/**/*.ts'],
+    include: ['src/**/*.ts', 'bin/**/*.ts', 'test/**/*.ts'],
   },
 };
 

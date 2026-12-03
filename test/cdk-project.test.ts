@@ -55,3 +55,21 @@ test('a stages-only pipeline fails at construction with the migration message', 
       }),
   ).toThrow(PROMOTION_REQUIRED_MESSAGE);
 });
+
+test.each([
+  ['platform', RocketleapPlatformCdkProject],
+  ['workload', RocketleapWorkloadCdkProject],
+])('%s project tsconfig files include bin sources with the .ts glob', (_, Project) => {
+  const project = new Project({
+    company: 'test',
+    project: 'test-cdk',
+    pipeline: { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] },
+  });
+
+  const snapshot = Testing.synth(project);
+  for (const file of [project.tsconfig!.fileName, project.tsconfigDev.fileName]) {
+    const include = (snapshot[file] as { include: string[] }).include;
+    expect(include).toContain('bin/**/*.ts');
+    expect(include).not.toContain('bin/**/*ts');
+  }
+});
