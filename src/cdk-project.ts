@@ -4,14 +4,21 @@ import { awscdk, JsonPatch, SampleFile, typescript } from 'projen';
 import { RocketleapCdkProjectOptions } from './cdk-project-options.generated';
 import { createCdkConfiguration } from './common/cdk';
 import {
+  cdkAppSwcConfiguration,
   COMPILE_CONFIGURATION,
   configureSwc,
   LIBRARY_COMPILE_CONFIGURATION,
-  SWC_CONFIGURATION,
+  swcConfiguration,
 } from './common/compile';
 import { configureEsLint, ESLINT_CONFIGURATION } from './common/eslint';
 import { gitIgnore } from './common/git';
-import { CDK_SCRIPTS, configureLibraryDevBuild, configurePackageJson, LIBRARY_SCRIPTS } from './common/package-json';
+import {
+  CDK_SCRIPTS,
+  configureLibraryDevBuild,
+  configurePackageJson,
+  JEST_ESM_NODE_OPTIONS,
+  LIBRARY_SCRIPTS,
+} from './common/package-json';
 import { CDK_PRE_COMMIT_HOOKS, createPreCommitConfig } from './common/pre-commit';
 import { PRETTIER_CONFIGURATION } from './common/prettier';
 import { addCdkPipelineWorkflows } from './common/workflows';
@@ -27,6 +34,8 @@ import { addRocketleapLicense } from './license';
  * This project type generates a fully configured AWS CDK TypeScript application
  * with Rocketleap's standard configuration including ESLint, Prettier, Yarn Berry,
  * and pre-commit hooks.
+ *
+ * Projects are ESM, run TypeScript with tsx, and type-check with tsc without emitting JavaScript.
  *
  * Use PlatformCdkProject for platform infrastructure (includes license).
  * Use WorkloadCdkProject for customer workloads (no license).
@@ -49,6 +58,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       packageName: `@${company}/${project}`,
 
       sampleCode: false,
+      app: 'yarn tsx bin/main.ts',
 
       cdkVersion: cdkVersion,
       constructsVersion: constructVersion,
@@ -69,12 +79,19 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       ...ESLINT_CONFIGURATION,
       ...PRETTIER_CONFIGURATION,
       ...createCdkConfiguration(crossStackReferences, options.context),
-      ...SWC_CONFIGURATION,
+      ...cdkAppSwcConfiguration(),
       gitignore: gitIgnore(options.gitignore),
     });
 
     this.company = company;
     this.projectName = project;
+
+    this.package.addField('type', 'module');
+    this.deps.removeDependency('ts-node');
+    this.tsconfig!.file.addDeletionOverride('compilerOptions.rootDir');
+    this.tsconfig!.file.addDeletionOverride('compilerOptions.outDir');
+    this.testTask.env('NODE_OPTIONS', JEST_ESM_NODE_OPTIONS);
+    this.tasks.tryFind('test:watch')?.env('NODE_OPTIONS', JEST_ESM_NODE_OPTIONS);
 
     configureTaskPath(this);
     configureSwc(this);
@@ -91,6 +108,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       '@types/aws-lambda@8.10.159',
       '@types/js-yaml@4.0.9',
       'jest-mock-extended@^4.0.0',
+      'tsx',
     ];
     const dependencies = [
       `@rocketleap/building-blocks-cdk@npm:@${company}/building-blocks-cdk@${buildingBlocksVersion}`,
@@ -187,7 +205,7 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
       ...LIBRARY_COMPILE_CONFIGURATION,
       ...ESLINT_CONFIGURATION,
       ...PRETTIER_CONFIGURATION,
-      ...SWC_CONFIGURATION,
+      ...swcConfiguration(),
       gitignore: gitIgnore(options.gitignore),
     });
 

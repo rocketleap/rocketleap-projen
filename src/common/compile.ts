@@ -1,5 +1,6 @@
-import { Jest, Transform } from 'projen/lib/javascript';
+import { Jest, Transform, TypeScriptModuleResolution } from 'projen/lib/javascript';
 import { NodeProject } from 'projen/lib/javascript/node-project';
+import { TypeScriptRunner } from 'projen/lib/typescript';
 
 export const COMPILE_TARGET = 'ES2022';
 
@@ -32,21 +33,29 @@ export const COMMON_COMPILE_CONFIGURATION = {
 };
 
 /**
+ * Compiler options for CDK application projects: ESM sources run by tsx, type-checked by tsc without emit.
+ */
+export const CDK_APP_COMPILER_OPTIONS = {
+  ...COMMON_COMPILE_CONFIGURATION,
+  module: 'ESNext',
+  moduleResolution: TypeScriptModuleResolution.BUNDLER,
+  noEmit: true,
+};
+
+/**
  * Compile configuration for CDK application projects.
  */
 export const COMPILE_CONFIGURATION = {
   tsconfig: {
     compilerOptions: {
-      rootDir: '.',
-      outDir: '.',
-      ...COMMON_COMPILE_CONFIGURATION,
+      ...CDK_APP_COMPILER_OPTIONS,
     },
     include: ['src/**/*.ts', 'bin/**/*.ts'],
     exclude: ['cdk.out', 'node_modules'],
   },
   tsconfigDev: {
     compilerOptions: {
-      ...COMMON_COMPILE_CONFIGURATION,
+      ...CDK_APP_COMPILER_OPTIONS,
       sourceMap: true,
     },
     include: ['src/**/*.ts', 'bin/**/*.ts', 'test/**/*.ts'],
@@ -76,22 +85,41 @@ export const LIBRARY_COMPILE_CONFIGURATION = {
 };
 
 /**
- * SWC configuration for fast transpilation in Jest tests and CDK commands.
- * SWC only transpiles — type checking remains via tsc in the build step.
+ * SWC configuration for fast transpilation in Jest tests, with tsx running `.projenrc.ts`.
+ * SWC only transpiles, type checking remains via tsc in the build step.
+ * Returns a fresh runner per call because a projen runner attaches to a single project.
  */
-export const SWC_CONFIGURATION = {
-  projenrcTs: true,
-  projenrcTsOptions: { swc: true },
-  jestOptions: {
-    jestConfig: {
-      transform: {
-        '^.+\\.[t]sx?$': new Transform('@swc/jest', {
-          jsc: { target: COMPILE_TARGET.toLowerCase() },
-        }),
+export function swcConfiguration() {
+  return {
+    projenrcTs: true,
+    projenrcTsOptions: { runner: TypeScriptRunner.tsx() },
+    jestOptions: {
+      jestConfig: {
+        transform: {
+          '^.+\\.[t]sx?$': new Transform('@swc/jest', {
+            jsc: { target: COMPILE_TARGET.toLowerCase() },
+          }),
+        },
       },
     },
-  },
-};
+  };
+}
+
+/**
+ * SWC configuration for CDK application projects, running Jest in ESM mode.
+ */
+export function cdkAppSwcConfiguration() {
+  const configuration = swcConfiguration();
+  return {
+    ...configuration,
+    jestOptions: {
+      jestConfig: {
+        ...configuration.jestOptions.jestConfig,
+        extensionsToTreatAsEsm: ['.ts'],
+      },
+    },
+  };
+}
 
 /**
  * Configures SWC-related settings that must be applied after project construction.
