@@ -50,6 +50,8 @@ Existing projects can adopt the projen templates and get managed by `projen`.
    npx ts-node .projenrc.ts
    ```
 
+An existing app that was never deployed with the recommended CDK feature flags should set `recommendedFeatureFlags: false`, so adopting the template does not change deployed resources. See [CDK feature flags](#cdk-feature-flags).
+
 ## Project Types
 
 ### PlatformCdkProject
@@ -94,13 +96,15 @@ The base class used by both project types. Can be used directly if you need cust
 
 ## Options
 
-| Option                  | Required | Default     | Description                                     |
-| ----------------------- | -------- | ----------- | ----------------------------------------------- |
-| `company`               | Yes      | -           | The company identifier used for package scoping |
-| `project`               | Yes      | -           | The project name                                |
-| `cdkVersion`            | No       | `'2.232.1'` | The AWS CDK version to use                      |
-| `constructVersion`      | No       | `'10.4.4'`  | The constructs library version                  |
-| `buildingBlocksVersion` | No       | `'0.104.1'` | The Rocketleap building blocks CDK version      |
+| Option                    | Required | Default     | Description                                                                                          |
+| ------------------------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `company`                 | Yes      | -           | The company identifier used for package scoping                                                      |
+| `project`                 | Yes      | -           | The project name                                                                                     |
+| `cdkVersion`              | No       | `'2.232.1'` | The AWS CDK version to use                                                                           |
+| `constructVersion`        | No       | `'10.4.4'`  | The constructs library version                                                                       |
+| `buildingBlocksVersion`   | No       | `'0.104.1'` | The Rocketleap building blocks CDK version                                                           |
+| `recommendedFeatureFlags` | No       | `true`      | Write the recommended CDK feature flags into `cdk.json`, see [CDK feature flags](#cdk-feature-flags) |
+| `featureFlags`            | No       | -           | A fixed set of CDK feature flags, overrides `recommendedFeatureFlags`                                |
 
 ### Extending `.gitignore`
 
@@ -115,6 +119,68 @@ new WorkloadCdkProject({
 ```
 
 Your patterns are prepended to the Rocketleap defaults and duplicates are dropped.
+
+## CDK feature flags
+
+By default, `cdk.json` contains every recommended feature flag of the installed `aws-cdk-lib`. This is the right choice for a new app. The flags are re-read on every `npx projen`, so an `aws-cdk-lib` upgrade adds the flags of the new version.
+
+`cdk.json` always contains `@aws-cdk/core:defaultCrossStackReferences` (from `crossStackReferences`) and your `context`. `context` is applied last, so it overrides any individual flag in every mode.
+
+### Grandfathering an existing app
+
+An existing CDK app that was deployed without the recommended flags would change many resources on its first deployment through the template. Opt out to keep its current behaviour:
+
+```typescript
+new WorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  recommendedFeatureFlags: false,
+});
+```
+
+`cdk.json` then contains only `@aws-cdk/core:defaultCrossStackReferences` and your `context`.
+
+Only opt out for an app that was never deployed with the recommended flags. Switching a project that was already deployed with them to `false` removes those flags and changes the synthesized templates. Run `cdk diff` before deploying any change to this setting.
+
+### Enabling flags incrementally
+
+After opting out, enable flags one at a time through `context`, and run `cdk diff` for each one:
+
+```typescript
+new WorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  recommendedFeatureFlags: false,
+  context: {
+    '@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy': true,
+    '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
+  },
+});
+```
+
+Enable `@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy` before you use the `building-blocks-cdk` S3 and Kinesis constructs, which are only tested with this flag enabled. This flag is not a no-op for an existing app: buckets that already receive S3 server access logs switch from ACL-based log delivery to a bucket policy. Enable it on its own and review its `cdk diff` like any other flag.
+
+When the following flags are absent, CDK falls back to weaker legacy security defaults. Re-enable them first:
+
+- `@aws-cdk/aws-ec2:restrictDefaultSecurityGroup`
+- `@aws-cdk/aws-s3:publicAccessBlockedByDefault`
+- `@aws-cdk/aws-efs:denyAnonymousAccess`
+- `@aws-cdk/aws-iam:oidcRejectUnauthorizedConnections`
+- `@aws-cdk/aws-iam:minimizePolicies`
+
+### Fixed set of flags
+
+Pass `featureFlags` to write an exact set of flags that does not change when `aws-cdk-lib` is upgraded:
+
+```typescript
+new WorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  featureFlags: { flags: { '@aws-cdk/aws-iam:minimizePolicies': true } },
+});
+```
+
+When `featureFlags` is set, `recommendedFeatureFlags` is ignored. The presets in `awscdk.CdkFeatureFlags.V2` from `projen`, such as `NONE` and `ALL`, also work.
 
 ## Generated scripts
 
