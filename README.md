@@ -158,7 +158,7 @@ new WorkloadCdkProject({
 });
 ```
 
-Keep `@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy: true`. The `building-blocks-cdk` S3 and Kinesis constructs are only tested with this flag enabled.
+Enable `@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy` before you use the `building-blocks-cdk` S3 and Kinesis constructs, which are only tested with this flag enabled. This flag is not a no-op for an existing app: buckets that already receive S3 server access logs switch from ACL-based log delivery to a bucket policy. Enable it on its own and review its `cdk diff` like any other flag.
 
 When the following flags are absent, CDK falls back to weaker legacy security defaults. Re-enable them first:
 
