@@ -47,7 +47,6 @@ export const COMPILE_CONFIGURATION = {
   tsconfigDev: {
     compilerOptions: {
       ...COMMON_COMPILE_CONFIGURATION,
-      sourceMap: true,
     },
     include: ['src/**/*.ts', 'bin/**/*.ts', 'test/**/*.ts'],
   },
@@ -69,7 +68,6 @@ export const LIBRARY_COMPILE_CONFIGURATION = {
   tsconfigDev: {
     compilerOptions: {
       ...COMMON_COMPILE_CONFIGURATION,
-      sourceMap: true,
     },
     include: ['src/**/*.ts', 'test/**/*.ts'],
   },
