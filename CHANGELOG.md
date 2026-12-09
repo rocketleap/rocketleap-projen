@@ -1,5 +1,61 @@
 # Changelog
 
+## 1.26.0:
+
+### Replace crossStackReferences with featureFlags
+
+The `crossStackReferences` option and the `CrossStackReferences` enum are removed from `RocketleapPlatformCdkProject` and `RocketleapWorkloadCdkProject`. `@aws-cdk/core:defaultCrossStackReferences` is now handled like every other CDK feature flag: the recommended value `weak` unless `recommendedFeatureFlags: false`, then `featureFlags`, then `context`. A `.projenrc.ts` that sets `crossStackReferences` no longer compiles. A project that never set the option moves from `both` to `weak` after `npx projen`. A project with `recommendedFeatureFlags: false` no longer gets the key in `cdk.json`, which CDK treats as `strong`.
+
+Before:
+
+```ts
+import { CrossStackReferences, RocketleapPlatformCdkProject } from '@rocketleap/rocketleap-projen';
+
+const project = new RocketleapPlatformCdkProject({
+  // ...
+  crossStackReferences: CrossStackReferences.STRONG,
+});
+```
+
+After:
+
+```ts
+import { RocketleapPlatformCdkProject } from '@rocketleap/rocketleap-projen';
+
+const project = new RocketleapPlatformCdkProject({
+  // ...
+  featureFlags: {
+    flags: { '@aws-cdk/core:defaultCrossStackReferences': 'strong' },
+  },
+});
+```
+
+Projects that never set `crossStackReferences` ran on the old default `both`. Pin it to keep the deployed behaviour.
+
+Before:
+
+```ts
+const project = new RocketleapWorkloadCdkProject({
+  // ...
+});
+```
+
+After:
+
+```ts
+const project = new RocketleapWorkloadCdkProject({
+  // ...
+  featureFlags: {
+    flags: { '@aws-cdk/core:defaultCrossStackReferences': 'both' },
+  },
+});
+```
+
+**Customer action:**
+
+- Run `npx projen` and check that `@aws-cdk/core:defaultCrossStackReferences` in `cdk.json` has the same value as before the upgrade.
+- Optional, to adopt the recommended `weak`: on a deployed app pinned to `strong`, first set `both` and deploy every stack, then remove the pin (or set `weak`) and deploy again. Never go from `strong` straight to `weak`, the producer stack drops an export that a consumer stack still imports and the deploy fails. Run `cdk diff` before each deploy.
+
 ## 1.21.0:
 
 ### Mark production stages with promotion: true

@@ -124,7 +124,7 @@ Your patterns are prepended to the Rocketleap defaults and duplicates are droppe
 
 By default, `cdk.json` contains every recommended feature flag of the installed `aws-cdk-lib`. This is the right choice for a new app. The flags are re-read on every `npx projen`, so an `aws-cdk-lib` upgrade adds the flags of the new version.
 
-`featureFlags` is the place to set individual flags. `cdk.json` always contains `@aws-cdk/core:defaultCrossStackReferences` (from `crossStackReferences`) and your `context`. `context` is applied last, so it overrides any flag from the recommended set or `featureFlags` in every mode.
+`featureFlags` is the place to set individual flags. `cdk.json` always contains your `context`. `context` is applied last, so it overrides any flag from the recommended set or `featureFlags` in every mode.
 
 ### Grandfathering an existing app
 
@@ -138,7 +138,7 @@ new WorkloadCdkProject({
 });
 ```
 
-`cdk.json` then contains only `@aws-cdk/core:defaultCrossStackReferences`, your `featureFlags` and your `context`.
+`cdk.json` then contains only your `featureFlags` and your `context`.
 
 Only opt out for an app that was never deployed with the recommended flags. Switching a project that was already deployed with them to `false` removes those flags and changes the synthesized templates. Run `cdk diff` before deploying any change to this setting.
 
@@ -188,6 +188,26 @@ new WorkloadCdkProject({
 With `recommendedFeatureFlags: false`, `featureFlags` is the complete, explicit list of flags and does not change when `aws-cdk-lib` is upgraded. This is the recommended way for a migrating app, such as an existing customer app, to manage its flags.
 
 `context` still overrides both the recommended flags and `featureFlags`. The presets in `awscdk.CdkFeatureFlags.V2` from `projen`, such as `NONE` and `ALL`, also work as `featureFlags` and are merged the same way.
+
+### Cross-stack references
+
+`@aws-cdk/core:defaultCrossStackReferences` controls how CDK wires a value from one stack into another. It is managed like every other flag. The recommended value is `weak`, which reads outputs with `Fn::GetStackOutput`. When the flag is unset, CDK uses `strong`, which creates CloudFormation exports and `Fn::ImportValue` imports. With `recommendedFeatureFlags: false` the flag is only written when you set it, so CDK uses `strong` by default.
+
+An app that is already deployed with `strong` references cannot switch to `weak` in one step. Removing an export that another stack still imports fails the deploy. Migrate through `both`: deploy every stack with `both`, then deploy with `weak`.
+
+Until the app is migrated, pin its current value through `featureFlags`:
+
+```typescript
+new WorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  featureFlags: {
+    flags: {
+      '@aws-cdk/core:defaultCrossStackReferences': 'strong',
+    },
+  },
+});
+```
 
 ## Generated scripts
 

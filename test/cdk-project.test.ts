@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { Testing } from 'projen';
 import { CdkFeatureFlags } from 'projen/lib/awscdk';
 import {
-  CrossStackReferences,
   RocketleapCdkProjectOptions,
   RocketleapLibraryCdkProject,
   RocketleapPlatformCdkProject,
@@ -36,7 +35,7 @@ test('Workload project does not generate src/main.ts or test/main.test.ts', () =
   expect(snapshot['.projenrc.ts']).toBeDefined();
 });
 
-test('caller `context` is merged into cdk.json alongside crossStackReferences', () => {
+test('caller `context` is merged into cdk.json', () => {
   const project = new RocketleapPlatformCdkProject({
     company: 'test',
     project: 'test-cdk',
@@ -50,7 +49,6 @@ test('caller `context` is merged into cdk.json alongside crossStackReferences', 
   const cdkJson = Testing.synth(project)['cdk.json'] as Record<string, Record<string, unknown>>;
   expect(cdkJson.context['@aws-cdk/aws-lambda:useCdkManagedLogGroup']).toBe(false);
   expect(cdkJson.context.customKey).toBe('customValue');
-  expect(cdkJson.context['@aws-cdk/core:defaultCrossStackReferences']).toBeDefined();
 });
 
 test('a stages-only pipeline fails at construction with the migration message', () => {
@@ -107,7 +105,7 @@ describe.each([
     readFileSync(require.resolve('aws-cdk-lib/recommended-feature-flags.json', { paths: [process.cwd()] }), 'utf-8'),
   );
 
-  function cdkContext(options: Partial<RocketleapCdkProjectOptions> = {}): Record<string, unknown> {
+  function cdkContext(options: Partial<RocketleapCdkProjectOptions> = {}): Record<string, unknown> | undefined {
     const project = new Project({ company: 'test', project: 'test-cdk', pipeline: PIPELINE, ...options });
     return (Testing.synth(project)['cdk.json'] as { context: Record<string, unknown> }).context;
   }
@@ -118,29 +116,18 @@ describe.each([
 
   test('default writes every recommended flag', () => {
     expect(Object.keys(RECOMMENDED).length).toBeGreaterThan(0);
-    expect(cdkContext()).toEqual({
-      ...RECOMMENDED,
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
-    });
+    expect(cdkContext()).toEqual(RECOMMENDED);
   });
 
   test('recommendedFeatureFlags: true equals the default', () => {
     expect(cdkContext({ recommendedFeatureFlags: true })).toEqual(cdkContext());
   });
 
-  test('recommendedFeatureFlags: false writes only defaultCrossStackReferences', () => {
+  test('recommendedFeatureFlags: false omits context from cdk.json', () => {
     const spy = jest.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
 
-    expect(cdkContext({ recommendedFeatureFlags: false })).toEqual({
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
-    });
+    expect(cdkContext({ recommendedFeatureFlags: false })).toBeUndefined();
     expect(spy).not.toHaveBeenCalled();
-  });
-
-  test('recommendedFeatureFlags: false keeps an explicit crossStackReferences', () => {
-    expect(cdkContext({ recommendedFeatureFlags: false, crossStackReferences: CrossStackReferences.STRONG })).toEqual({
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.STRONG,
-    });
   });
 
   test('recommendedFeatureFlags: false with context re-enables exactly those flags', () => {
@@ -153,7 +140,6 @@ describe.each([
         },
       }),
     ).toEqual({
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
       '@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy': true,
       '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
     });
@@ -173,7 +159,6 @@ describe.each([
     ).toEqual({
       ...RECOMMENDED,
       '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': false,
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
     });
   });
 
@@ -183,7 +168,6 @@ describe.each([
     expect(cdkContext({ featureFlags: { flags: { '@acme/custom:flag': true } } })).toEqual({
       ...RECOMMENDED,
       '@acme/custom:flag': true,
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
     });
   });
 
@@ -203,7 +187,6 @@ describe.each([
     ).toEqual({
       '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
       '@aws-cdk/aws-iam:minimizePolicies': false,
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
     });
     expect(spy).not.toHaveBeenCalled();
   });
@@ -225,7 +208,55 @@ describe.each([
     ).toEqual({
       ...base,
       '@aws-cdk/aws-iam:minimizePolicies': false,
-      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+  });
+
+  describe('@aws-cdk/core:defaultCrossStackReferences', () => {
+    const KEY = '@aws-cdk/core:defaultCrossStackReferences';
+
+    test('default takes the value from the recommended set of the installed aws-cdk-lib', () => {
+      expect(cdkContext()?.[KEY]).toEqual(CdkFeatureFlags.V2.fromLocalAwsCdkLib().flags[KEY]);
+    });
+
+    test('default writes the recommended weak value when aws-cdk-lib recommends it', () => {
+      jest
+        .spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib')
+        .mockReturnValue({ flags: { ...RECOMMENDED, [KEY]: 'weak' } });
+
+      expect(cdkContext()).toEqual({ ...RECOMMENDED, [KEY]: 'weak' });
+    });
+
+    test('recommendedFeatureFlags: false does not write the key next to user context', () => {
+      expect(cdkContext({ recommendedFeatureFlags: false, context: { customKey: 'x' } })).toEqual({ customKey: 'x' });
+    });
+
+    test.each([
+      ['strong', undefined, RECOMMENDED],
+      ['both', undefined, RECOMMENDED],
+      ['strong', false, {}],
+      ['both', false, {}],
+    ])('featureFlags pins %s (recommendedFeatureFlags %s)', (value, recommendedFeatureFlags, base) => {
+      jest
+        .spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib')
+        .mockReturnValue({ flags: { ...RECOMMENDED, [KEY]: 'weak' } });
+
+      expect(cdkContext({ recommendedFeatureFlags, featureFlags: { flags: { [KEY]: value } } })).toEqual({
+        ...base,
+        [KEY]: value,
+      });
+    });
+
+    test.each([
+      ['unset', undefined],
+      ['false', false],
+    ])('context overrides featureFlags (recommendedFeatureFlags %s)', (__, recommendedFeatureFlags) => {
+      expect(
+        cdkContext({
+          recommendedFeatureFlags,
+          featureFlags: { flags: { [KEY]: 'strong' } },
+          context: { [KEY]: 'both' },
+        })?.[KEY],
+      ).toBe('both');
     });
   });
 });
