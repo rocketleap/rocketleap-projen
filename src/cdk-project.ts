@@ -81,7 +81,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureTaskPath(this);
     configureSwc(this);
     configureEsLint(this.eslint!);
-    new PreCommitConfig(this, { hooks: CDK_PRE_COMMIT_HOOKS, additionalHooks: options.additionalPreCommitHooks });
+    new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
     configurePackageJson(this, CDK_SCRIPTS);
     addCdkPipelineWorkflows(this, options.pipeline);
 
@@ -196,7 +196,7 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
     configureTaskPath(this);
     configureSwc(this);
     configureEsLint(this.eslint!);
-    new PreCommitConfig(this, { hooks: CDK_PRE_COMMIT_HOOKS, additionalHooks: options.additionalPreCommitHooks });
+    new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
     configurePackageJson(this, LIBRARY_SCRIPTS);
     configureLibraryDevBuild(this);
 

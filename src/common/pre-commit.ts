@@ -66,16 +66,9 @@ export const JSII_PRE_COMMIT_HOOKS: PreCommitHook[] = [
  */
 export interface PreCommitConfigOptions {
   /**
-   * The Rocketleap default hooks to render, in order.
+   * The hooks to render, in order, all on the `pre-commit` stage.
    */
   readonly hooks: PreCommitHook[];
-
-  /**
-   * Additional hooks, rendered after the default hooks on the same `pre-commit` stage.
-   *
-   * @default - no additional hooks
-   */
-  readonly additionalHooks?: PreCommitHook[];
 }
 
 /**
@@ -83,9 +76,7 @@ export interface PreCommitConfigOptions {
  * repository with `language: system` hooks.
  */
 export class PreCommitConfig extends FileBase {
-  private readonly ids = new Set<string>();
-  private readonly hooks: PreCommitHook[] = [];
-  private readonly additionalHooks: PreCommitHook[] = [];
+  private readonly hooks: PreCommitHook[];
 
   /**
    * Creates the `.pre-commit-config.yaml` file.
@@ -96,25 +87,19 @@ export class PreCommitConfig extends FileBase {
    */
   constructor(project: Project, options: PreCommitConfigOptions) {
     super(project, '.pre-commit-config.yaml', { marker: false });
+    const ids = new Set<string>();
     for (const hook of options.hooks) {
-      this.addUniqueHook(this.hooks, hook);
+      if (ids.has(hook.id)) {
+        throw new Error(`Duplicate pre-commit hook id: ${hook.id}`);
+      }
+      ids.add(hook.id);
     }
-    for (const hook of options.additionalHooks ?? []) {
-      this.addUniqueHook(this.additionalHooks, hook);
-    }
-  }
-
-  private addUniqueHook(target: PreCommitHook[], hook: PreCommitHook): void {
-    if (this.ids.has(hook.id)) {
-      throw new Error(`Duplicate pre-commit hook id: ${hook.id}`);
-    }
-    this.ids.add(hook.id);
-    target.push(hook);
+    this.hooks = options.hooks;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected synthesizeContent(_: IResolver): string | undefined {
-    const hooksYaml = [...this.hooks, ...this.additionalHooks].map(renderHook).join('\n');
+    const hooksYaml = this.hooks.map(renderHook).join('\n');
 
     return `repos:
   - repo: local
