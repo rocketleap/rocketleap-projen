@@ -16,7 +16,6 @@ import { CDK_PRE_COMMIT_HOOKS, createPreCommitConfig } from './common/pre-commit
 import { PRETTIER_CONFIGURATION } from './common/prettier';
 import { addCdkPipelineWorkflows } from './common/workflows';
 import { configureTaskPath, createYarnConfiguration } from './common/yarn';
-import { CrossStackReferences } from './cross-stack-references';
 import { addDependabotConfig } from './dependabot';
 import { RocketleapLibraryCdkProjectOptions } from './library-cdk-project-options.generated';
 import { addRocketleapLicense } from './license';
@@ -41,7 +40,6 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     const cdkVersion = options.cdkVersion ?? '2.275.0';
     const constructVersion = options.constructVersion ?? '10.8.1';
     const buildingBlocksVersion = options.buildingBlocksVersion ?? '0.111.0';
-    const crossStackReferences = options.crossStackReferences ?? CrossStackReferences.BOTH;
 
     super({
       ...options,
@@ -68,7 +66,11 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       ...COMPILE_CONFIGURATION,
       ...ESLINT_CONFIGURATION,
       ...PRETTIER_CONFIGURATION,
-      ...createCdkConfiguration(crossStackReferences, options.context),
+      ...createCdkConfiguration({
+        context: options.context,
+        featureFlags: options.featureFlags,
+        recommendedFeatureFlags: options.recommendedFeatureFlags,
+      }),
       ...SWC_CONFIGURATION,
       gitignore: gitIgnore(options.gitignore),
     });

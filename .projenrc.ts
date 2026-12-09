@@ -113,14 +113,23 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
     },
   })
   .add({
-    name: 'crossStackReferences',
+    name: 'recommendedFeatureFlags',
     optional: true,
-    type: { fqn: '@rocketleap/rocketleap-projen.CrossStackReferences' },
+    type: { primitive: PrimitiveType.Boolean },
     docs: {
-      summary: "Sets the CDK '@aws-cdk/core:defaultCrossStackReferences' context flag.",
+      summary: 'Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`.',
       remarks:
-        'Controls whether cross-stack references use CloudFormation exports (strong), Fn::GetStackOutput (weak), or both.',
-      default: 'CrossStackReferences.BOTH',
+        'Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. `context` is always written last. The `@aws-cdk/core:defaultCrossStackReferences` flag is managed like every other flag; pin it through `featureFlags` (e.g. `strong`, or `both` while migrating). Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.',
+      default: 'true',
+    },
+  })
+  .update('featureFlags', {
+    docs: {
+      summary: 'CDK feature flags that override individual recommended flags in `cdk.json`.',
+      remarks:
+        'Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying.',
+      default:
+        '- no overrides: the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`',
     },
   })
   .add({
