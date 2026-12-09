@@ -12,7 +12,7 @@ import {
 import { configureEsLint, ESLINT_CONFIGURATION } from './common/eslint';
 import { gitIgnore } from './common/git';
 import { CDK_SCRIPTS, configureLibraryDevBuild, configurePackageJson, LIBRARY_SCRIPTS } from './common/package-json';
-import { CDK_PRE_COMMIT_HOOKS, createPreCommitConfig } from './common/pre-commit';
+import { CDK_PRE_COMMIT_HOOKS, PreCommitConfig } from './common/pre-commit';
 import { PRETTIER_CONFIGURATION } from './common/prettier';
 import { addCdkPipelineWorkflows } from './common/workflows';
 import { configureTaskPath, createYarnConfiguration } from './common/yarn';
@@ -81,7 +81,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureTaskPath(this);
     configureSwc(this);
     configureEsLint(this.eslint!);
-    createPreCommitConfig(this, CDK_PRE_COMMIT_HOOKS);
+    new PreCommitConfig(this, { hooks: CDK_PRE_COMMIT_HOOKS });
     configurePackageJson(this, CDK_SCRIPTS);
     addCdkPipelineWorkflows(this, options.pipeline);
 
@@ -196,7 +196,7 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
     configureTaskPath(this);
     configureSwc(this);
     configureEsLint(this.eslint!);
-    createPreCommitConfig(this, CDK_PRE_COMMIT_HOOKS);
+    new PreCommitConfig(this, { hooks: CDK_PRE_COMMIT_HOOKS });
     configurePackageJson(this, LIBRARY_SCRIPTS);
     configureLibraryDevBuild(this);
 

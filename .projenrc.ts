@@ -5,7 +5,7 @@ import { ACTIONS_CONFIGURATION } from './src/common/actions';
 import { configureEsLint, ESLINT_CONFIGURATION } from './src/common/eslint';
 import { gitIgnore } from './src/common/git';
 import { configurePackageJson } from './src/common/package-json';
-import { createPreCommitConfig, JSII_PRE_COMMIT_HOOKS } from './src/common/pre-commit';
+import { JSII_PRE_COMMIT_HOOKS, PreCommitConfig } from './src/common/pre-commit';
 import { PRETTIER_CONFIGURATION } from './src/common/prettier';
 import { YARN_CONFIGURATION } from './src/common/yarn';
 
@@ -36,7 +36,7 @@ const project = new cdk.JsiiProject({
   gitignore: gitIgnore(),
 });
 configureEsLint(project.eslint!);
-createPreCommitConfig(project, JSII_PRE_COMMIT_HOOKS);
+new PreCommitConfig(project, { hooks: JSII_PRE_COMMIT_HOOKS });
 configurePackageJson(project, {});
 
 project.release?.publisher.publishToNpm({
