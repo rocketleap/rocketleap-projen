@@ -1,4 +1,4 @@
-import { PrimitiveType } from '@jsii/spec';
+import { CollectionKind, PrimitiveType } from '@jsii/spec';
 import { ProjenStruct, Struct } from '@mrgrain/jsii-struct-builder';
 import { cdk, javascript, JsonPatch } from 'projen';
 import { ACTIONS_CONFIGURATION } from './src/common/actions';
@@ -133,6 +133,19 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
     },
   })
   .add({
+    name: 'additionalPreCommitHooks',
+    optional: true,
+    type: {
+      collection: { kind: CollectionKind.Array, elementtype: { fqn: '@rocketleap/rocketleap-projen.PreCommitHook' } },
+    },
+    docs: {
+      summary: 'Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.',
+      remarks:
+        'The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.',
+      default: '- no additional hooks',
+    },
+  })
+  .add({
     name: 'pipeline',
     type: { fqn: '@rocketleap/rocketleap-projen.PipelineOptions' },
     docs: {
@@ -181,6 +194,19 @@ new ProjenStruct(project, {
     docs: {
       summary: 'The constructs library version to use as peer dependency.',
       default: "'LATEST'",
+    },
+  })
+  .add({
+    name: 'additionalPreCommitHooks',
+    optional: true,
+    type: {
+      collection: { kind: CollectionKind.Array, elementtype: { fqn: '@rocketleap/rocketleap-projen.PreCommitHook' } },
+    },
+    docs: {
+      summary: 'Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.',
+      remarks:
+        'The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.',
+      default: '- no additional hooks',
     },
   });
 

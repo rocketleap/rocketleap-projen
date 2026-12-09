@@ -1,7 +1,11 @@
 import { Project, Testing } from 'projen';
 import { TypeScriptProject } from 'projen/lib/typescript';
-import { RocketleapPlatformCdkProject, RocketleapWorkloadCdkProject } from '../src/cdk-project';
-import { JSII_PRE_COMMIT_HOOKS, PreCommitConfig } from '../src/common/pre-commit';
+import {
+  RocketleapLibraryCdkProject,
+  RocketleapPlatformCdkProject,
+  RocketleapWorkloadCdkProject,
+} from '../src/cdk-project';
+import { CDK_PRE_COMMIT_HOOKS, JSII_PRE_COMMIT_HOOKS, PreCommitConfig, PreCommitHook } from '../src/common/pre-commit';
 
 const pipeline = { stages: [{ environment: 'dev' }, { environment: 'prod', promotion: true }] };
 
@@ -55,28 +59,56 @@ const JSII_YAML = `repos:
         pass_filenames: false
 `;
 
-const COMMIT_MSG_HOOK = {
+const HEADER = `default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+`;
+
+const COMMITLINT_HOOK: PreCommitHook = {
   id: 'commitlint',
   name: 'Commit message',
   entry: 'npx commitlint --edit',
-  stages: ['commit-msg'],
 };
 
-function platformProject(): RocketleapPlatformCdkProject {
-  return new RocketleapPlatformCdkProject({ company: 'acme', project: 'platform-cdk', pipeline });
+const COMMITLINT_YAML = `      - id: commitlint
+        name: Commit message
+        entry: npx commitlint --edit
+        language: system
+        stages: [commit-msg]
+`;
+
+function platformProject(additionalPreCommitHooks?: PreCommitHook[]): RocketleapPlatformCdkProject {
+  return new RocketleapPlatformCdkProject({
+    company: 'acme',
+    project: 'platform-cdk',
+    pipeline,
+    additionalPreCommitHooks,
+  });
+}
+
+function workloadProject(additionalPreCommitHooks?: PreCommitHook[]): RocketleapWorkloadCdkProject {
+  return new RocketleapWorkloadCdkProject({
+    company: 'acme',
+    project: 'my-app-cdk',
+    pipeline,
+    additionalPreCommitHooks,
+  });
 }
 
 function preCommitYaml(project: Project): string {
   return Testing.synth(project)['.pre-commit-config.yaml'];
 }
 
-describe('PreCommitConfig output', () => {
+describe('default pre-commit output', () => {
   test('platform project output is unchanged', () => {
     expect(preCommitYaml(platformProject())).toBe(CDK_YAML);
   });
 
   test('workload project output is unchanged', () => {
-    const project = new RocketleapWorkloadCdkProject({ company: 'acme', project: 'my-app-cdk', pipeline });
+    expect(preCommitYaml(workloadProject())).toBe(CDK_YAML);
+  });
+
+  test('library project output is unchanged', () => {
+    const project = new RocketleapLibraryCdkProject({ company: 'acme', project: 'blocks-cdk' });
     expect(preCommitYaml(project)).toBe(CDK_YAML);
   });
 
@@ -86,7 +118,12 @@ describe('PreCommitConfig output', () => {
     expect(preCommitYaml(project)).toBe(JSII_YAML);
   });
 
-  test('default keys are absent by default', () => {
+  test('an empty additionalPreCommitHooks array keeps the output unchanged', () => {
+    expect(preCommitYaml(platformProject([]))).toBe(CDK_YAML);
+    expect(preCommitYaml(workloadProject([]))).toBe(CDK_YAML);
+  });
+
+  test('default hooks never render stages', () => {
     const yaml = preCommitYaml(platformProject());
     expect(yaml).not.toContain('default_install_hook_types');
     expect(yaml).not.toContain('default_stages');
@@ -94,96 +131,61 @@ describe('PreCommitConfig output', () => {
   });
 });
 
-describe('PreCommitConfig API', () => {
-  test('of() finds the component created by the project', () => {
-    const project = platformProject();
-    const config = PreCommitConfig.of(project);
-    expect(config).toBeInstanceOf(PreCommitConfig);
-    expect(config?.path).toBe('.pre-commit-config.yaml');
+describe('additionalPreCommitHooks', () => {
+  test('platform project renders the additional hook on commit-msg after the defaults', () => {
+    expect(preCommitYaml(platformProject([COMMITLINT_HOOK]))).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}`);
   });
 
-  test('of() returns undefined when the project has no component', () => {
-    const project = new TypeScriptProject({ name: 'plain', defaultReleaseBranch: 'main' });
-    expect(PreCommitConfig.of(project)).toBeUndefined();
+  test('workload project renders the additional hook on commit-msg after the defaults', () => {
+    expect(preCommitYaml(workloadProject([COMMITLINT_HOOK]))).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}`);
   });
 
-  test('addHook appends a hook with its stages after the existing hooks', () => {
-    const project = platformProject();
-    PreCommitConfig.of(project)!.addHook(COMMIT_MSG_HOOK);
-
-    expect(preCommitYaml(project)).toBe(
-      `${CDK_YAML}      - id: commitlint
-        name: Commit message
-        entry: npx commitlint --edit
-        language: system
-        stages: [commit-msg]
-`,
-    );
+  test('library project renders the additional hook on commit-msg after the defaults', () => {
+    const project = new RocketleapLibraryCdkProject({
+      company: 'acme',
+      project: 'blocks-cdk',
+      additionalPreCommitHooks: [COMMITLINT_HOOK],
+    });
+    expect(preCommitYaml(project)).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}`);
   });
 
-  test('addHook renders stages after pass_filenames', () => {
-    const project = new TypeScriptProject({ name: 'jsii-lib', defaultReleaseBranch: 'main' });
-    const config = new PreCommitConfig(project, { hooks: [] });
-    config.addHook({ id: 'push', name: 'Push', entry: 'true', passFilenames: false, stages: ['pre-push', 'manual'] });
+  test('multiple additional hooks keep their order and render stages after pass_filenames', () => {
+    const project = workloadProject([
+      COMMITLINT_HOOK,
+      { id: 'msg-length', name: 'Message length', entry: 'true', passFilenames: false },
+    ]);
 
-    expect(preCommitYaml(project)).toBe(`repos:
-  - repo: local
-    hooks:
-      - id: push
-        name: Push
+    expect(preCommitYaml(project)).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}      - id: msg-length
+        name: Message length
         entry: true
         language: system
         pass_filenames: false
-        stages: [pre-push, manual]
+        stages: [commit-msg]
 `);
   });
 
-  test('addHook throws on a duplicate id', () => {
-    const config = PreCommitConfig.of(platformProject())!;
-    expect(() => config.addHook({ id: 'yarn-test', name: 'Again', entry: 'true' })).toThrow(
+  test('an additional hook colliding with a default hook id throws', () => {
+    expect(() => platformProject([{ id: 'yarn-test', name: 'Again', entry: 'true' }])).toThrow(
       'Duplicate pre-commit hook id: yarn-test',
     );
   });
 
-  test('constructor throws on a duplicate id', () => {
+  test('two additional hooks with the same id throw', () => {
+    expect(() => workloadProject([COMMITLINT_HOOK, { ...COMMITLINT_HOOK, name: 'Again' }])).toThrow(
+      'Duplicate pre-commit hook id: commitlint',
+    );
+  });
+
+  test('duplicate default hooks throw', () => {
     const project = new TypeScriptProject({ name: 'jsii-lib', defaultReleaseBranch: 'main' });
     expect(() => new PreCommitConfig(project, { hooks: [...JSII_PRE_COMMIT_HOOKS, ...JSII_PRE_COMMIT_HOOKS] })).toThrow(
       'Duplicate pre-commit hook id: release',
     );
   });
 
-  test('addHook does not mutate the shared hook list', () => {
-    const before = JSII_PRE_COMMIT_HOOKS.length;
-    const project = new TypeScriptProject({ name: 'jsii-lib', defaultReleaseBranch: 'main' });
-    new PreCommitConfig(project, { hooks: JSII_PRE_COMMIT_HOOKS }).addHook(COMMIT_MSG_HOOK);
-    expect(JSII_PRE_COMMIT_HOOKS).toHaveLength(before);
-  });
-
-  test('default install hook types and default stages render at the top when set', () => {
-    const project = platformProject();
-    const config = PreCommitConfig.of(project)!;
-    config.addDefaultInstallHookTypes('pre-commit', 'commit-msg');
-    config.addDefaultInstallHookTypes('commit-msg');
-    config.addDefaultStages('pre-commit');
-    config.addHook(COMMIT_MSG_HOOK);
-
-    const yaml = preCommitYaml(project);
-    expect(
-      yaml.startsWith(
-        `default_install_hook_types: [pre-commit, commit-msg]
-default_stages: [pre-commit]
-repos:
-  - repo: local
-    hooks:
-`,
-      ),
-    ).toBe(true);
-    expect(yaml).toContain('        stages: [commit-msg]\n');
-  });
-
-  test('default stages render without default install hook types', () => {
-    const project = platformProject();
-    PreCommitConfig.of(project)!.addDefaultStages('pre-commit', 'pre-push');
-    expect(preCommitYaml(project)).toBe(`default_stages: [pre-commit, pre-push]\n${CDK_YAML}`);
+  test('additional hooks do not mutate the shared hook lists', () => {
+    const before = CDK_PRE_COMMIT_HOOKS.length;
+    preCommitYaml(platformProject([COMMITLINT_HOOK]));
+    expect(CDK_PRE_COMMIT_HOOKS).toHaveLength(before);
   });
 });

@@ -2,445 +2,6 @@
 
 ## Constructs <a name="Constructs" id="Constructs"></a>
 
-### PreCommitConfig <a name="PreCommitConfig" id="@rocketleap/rocketleap-projen.PreCommitConfig"></a>
-
-The `.pre-commit-config.yaml` file of a project, rendered as a single local repository with `language: system` hooks.
-
-Every Rocketleap project creates one. Use `PreCommitConfig.of(project)` to
-find it and add project-specific hooks.
-
-#### Initializers <a name="Initializers" id="@rocketleap/rocketleap-projen.PreCommitConfig.Initializer"></a>
-
-```typescript
-import { PreCommitConfig } from '@rocketleap/rocketleap-projen'
-
-new PreCommitConfig(project: Project, options: PreCommitConfigOptions)
-```
-
-| **Name** | **Type** | **Description** |
-| --- | --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.Initializer.parameter.project">project</a></code> | <code>projen.Project</code> | The project to add the file to. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.Initializer.parameter.options">options</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfigOptions">PreCommitConfigOptions</a></code> | The hooks to render. |
-
----
-
-##### `project`<sup>Required</sup> <a name="project" id="@rocketleap/rocketleap-projen.PreCommitConfig.Initializer.parameter.project"></a>
-
-- *Type:* projen.Project
-
-The project to add the file to.
-
----
-
-##### `options`<sup>Required</sup> <a name="options" id="@rocketleap/rocketleap-projen.PreCommitConfig.Initializer.parameter.options"></a>
-
-- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitConfigOptions">PreCommitConfigOptions</a>
-
-The hooks to render.
-
----
-
-#### Methods <a name="Methods" id="Methods"></a>
-
-| **Name** | **Description** |
-| --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.toString">toString</a></code> | Returns a string representation of this construct. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.with">with</a></code> | Applies one or more mixins to this construct. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.synthesize">synthesize</a></code> | Writes the file to the project's output directory. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.diff">diff</a></code> | Returns a unified diff of the old and new file contents with context lines and hunk headers. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.addDefaultInstallHookTypes">addDefaultInstallHookTypes</a></code> | Adds git hook types that `pre-commit install` installs by default, rendered as the top-level `default_install_hook_types` key. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.addDefaultStages">addDefaultStages</a></code> | Adds stages that hooks without their own `stages` run in, rendered as the top-level `default_stages` key. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.addHook">addHook</a></code> | Appends a hook after the existing hooks. |
-
----
-
-##### `toString` <a name="toString" id="@rocketleap/rocketleap-projen.PreCommitConfig.toString"></a>
-
-```typescript
-public toString(): string
-```
-
-Returns a string representation of this construct.
-
-##### `with` <a name="with" id="@rocketleap/rocketleap-projen.PreCommitConfig.with"></a>
-
-```typescript
-public with(mixins: ...IMixin[]): IConstruct
-```
-
-Applies one or more mixins to this construct.
-
-Mixins are applied in order. The list of constructs is captured at the
-start of the call, so constructs added by a mixin will not be visited.
-Use multiple `with()` calls if subsequent mixins should apply to added
-constructs.
-
-###### `mixins`<sup>Required</sup> <a name="mixins" id="@rocketleap/rocketleap-projen.PreCommitConfig.with.parameter.mixins"></a>
-
-- *Type:* ...constructs.IMixin[]
-
-The mixins to apply.
-
----
-
-##### `postProjectCreation` <a name="postProjectCreation" id="@rocketleap/rocketleap-projen.PreCommitConfig.postProjectCreation"></a>
-
-```typescript
-public postProjectCreation(initProject: InitProject): void
-```
-
-Called once, right after `postSynthesize()`, only when the project is created for the first time.
-
-It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
-It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
-Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
-feedback on their new project. Order across components is not guaranteed.
-
-###### `initProject`<sup>Required</sup> <a name="initProject" id="@rocketleap/rocketleap-projen.PreCommitConfig.postProjectCreation.parameter.initProject"></a>
-
-- *Type:* projen.InitProject
-
-Details about how the project was created, e.g. its type and the original CLI args.
-
----
-
-##### `postSynthesize` <a name="postSynthesize" id="@rocketleap/rocketleap-projen.PreCommitConfig.postSynthesize"></a>
-
-```typescript
-public postSynthesize(): void
-```
-
-Called after synthesis.
-
-Order is *not* guaranteed.
-
-##### `preSynthesize` <a name="preSynthesize" id="@rocketleap/rocketleap-projen.PreCommitConfig.preSynthesize"></a>
-
-```typescript
-public preSynthesize(): void
-```
-
-Called before synthesis.
-
-##### `projectCreation` <a name="projectCreation" id="@rocketleap/rocketleap-projen.PreCommitConfig.projectCreation"></a>
-
-```typescript
-public projectCreation(initProject: InitProject): void
-```
-
-Called once, right after `synthesize()`, only when the project is created for the first time.
-
-It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
-Use it for deterministic, one-off file generation. Order across components is not guaranteed.
-
-###### `initProject`<sup>Required</sup> <a name="initProject" id="@rocketleap/rocketleap-projen.PreCommitConfig.projectCreation.parameter.initProject"></a>
-
-- *Type:* projen.InitProject
-
-Details about how the project was created, e.g. its type and the original CLI args.
-
----
-
-##### `synthesize` <a name="synthesize" id="@rocketleap/rocketleap-projen.PreCommitConfig.synthesize"></a>
-
-```typescript
-public synthesize(): void
-```
-
-Writes the file to the project's output directory.
-
-##### `diff` <a name="diff" id="@rocketleap/rocketleap-projen.PreCommitConfig.diff"></a>
-
-```typescript
-public diff(colorize?: boolean, contextLines?: number): string[]
-```
-
-Returns a unified diff of the old and new file contents with context lines and hunk headers.
-
-Only available after synthesis.
-
-This is an expensive operation and should only be used on non time-critical
-code paths, like debug output.
-
-###### `colorize`<sup>Optional</sup> <a name="colorize" id="@rocketleap/rocketleap-projen.PreCommitConfig.diff.parameter.colorize"></a>
-
-- *Type:* boolean
-
-Whether to colorize the diff output.
-
----
-
-###### `contextLines`<sup>Optional</sup> <a name="contextLines" id="@rocketleap/rocketleap-projen.PreCommitConfig.diff.parameter.contextLines"></a>
-
-- *Type:* number
-
-Number of context lines around changes.
-
----
-
-##### `addDefaultInstallHookTypes` <a name="addDefaultInstallHookTypes" id="@rocketleap/rocketleap-projen.PreCommitConfig.addDefaultInstallHookTypes"></a>
-
-```typescript
-public addDefaultInstallHookTypes(types: ...string[]): void
-```
-
-Adds git hook types that `pre-commit install` installs by default, rendered as the top-level `default_install_hook_types` key.
-
-Pre-commit only installs the `pre-commit` hook type when this key is
-absent, so include `pre-commit` alongside types such as `commit-msg`.
-Types that are already present are ignored.
-
-###### `types`<sup>Required</sup> <a name="types" id="@rocketleap/rocketleap-projen.PreCommitConfig.addDefaultInstallHookTypes.parameter.types"></a>
-
-- *Type:* ...string[]
-
-The git hook types, for example `pre-commit` or `commit-msg`.
-
----
-
-##### `addDefaultStages` <a name="addDefaultStages" id="@rocketleap/rocketleap-projen.PreCommitConfig.addDefaultStages"></a>
-
-```typescript
-public addDefaultStages(stages: ...string[]): void
-```
-
-Adds stages that hooks without their own `stages` run in, rendered as the top-level `default_stages` key.
-
-Stages that are already present are ignored.
-
-###### `stages`<sup>Required</sup> <a name="stages" id="@rocketleap/rocketleap-projen.PreCommitConfig.addDefaultStages.parameter.stages"></a>
-
-- *Type:* ...string[]
-
-The stages, for example `pre-commit` or `pre-push`.
-
----
-
-##### `addHook` <a name="addHook" id="@rocketleap/rocketleap-projen.PreCommitConfig.addHook"></a>
-
-```typescript
-public addHook(hook: PreCommitHook): void
-```
-
-Appends a hook after the existing hooks.
-
-###### `hook`<sup>Required</sup> <a name="hook" id="@rocketleap/rocketleap-projen.PreCommitConfig.addHook.parameter.hook"></a>
-
-- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>
-
-The hook to add.
-
----
-
-#### Static Functions <a name="Static Functions" id="Static Functions"></a>
-
-| **Name** | **Description** |
-| --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.of">of</a></code> | Returns the `PreCommitConfig` component of a project. |
-
----
-
-##### `isConstruct` <a name="isConstruct" id="@rocketleap/rocketleap-projen.PreCommitConfig.isConstruct"></a>
-
-```typescript
-import { PreCommitConfig } from '@rocketleap/rocketleap-projen'
-
-PreCommitConfig.isConstruct(x: any)
-```
-
-Checks if `x` is a construct.
-
-Use this method instead of `instanceof` to properly detect `Construct`
-instances, even when the construct library is symlinked.
-
-Explanation: in JavaScript, multiple copies of the `constructs` library on
-disk are seen as independent, completely different libraries. As a
-consequence, the class `Construct` in each copy of the `constructs` library
-is seen as a different class, and an instance of one class will not test as
-`instanceof` the other class. `npm install` will not create installations
-like this, but users may manually symlink construct libraries together or
-use a monorepo tool: in those cases, multiple copies of the `constructs`
-library can be accidentally installed, and `instanceof` will behave
-unpredictably. It is safest to avoid using `instanceof`, and using
-this type-testing method instead.
-
-###### `x`<sup>Required</sup> <a name="x" id="@rocketleap/rocketleap-projen.PreCommitConfig.isConstruct.parameter.x"></a>
-
-- *Type:* any
-
-Any object.
-
----
-
-##### `isComponent` <a name="isComponent" id="@rocketleap/rocketleap-projen.PreCommitConfig.isComponent"></a>
-
-```typescript
-import { PreCommitConfig } from '@rocketleap/rocketleap-projen'
-
-PreCommitConfig.isComponent(x: any)
-```
-
-Test whether the given construct is a component.
-
-###### `x`<sup>Required</sup> <a name="x" id="@rocketleap/rocketleap-projen.PreCommitConfig.isComponent.parameter.x"></a>
-
-- *Type:* any
-
----
-
-##### `of` <a name="of" id="@rocketleap/rocketleap-projen.PreCommitConfig.of"></a>
-
-```typescript
-import { PreCommitConfig } from '@rocketleap/rocketleap-projen'
-
-PreCommitConfig.of(project: Project)
-```
-
-Returns the `PreCommitConfig` component of a project.
-
-###### `project`<sup>Required</sup> <a name="project" id="@rocketleap/rocketleap-projen.PreCommitConfig.of.parameter.project"></a>
-
-- *Type:* projen.Project
-
-The project to search.
-
----
-
-#### Properties <a name="Properties" id="Properties"></a>
-
-| **Name** | **Type** | **Description** |
-| --- | --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.absolutePath">absolutePath</a></code> | <code>string</code> | The absolute path of this file. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.committed">committed</a></code> | <code>boolean</code> | Indicates if the file will be committed. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.path">path</a></code> | <code>string</code> | The file path, relative to the project's outdir. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.changed">changed</a></code> | <code>boolean</code> | Indicates if the file has been changed during synthesis. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.marker">marker</a></code> | <code>string</code> | The projen marker, used to identify files as projen-generated. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.executable">executable</a></code> | <code>boolean</code> | Indicates if the file should be marked as executable. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfig.property.readonly">readonly</a></code> | <code>boolean</code> | Indicates if the file should be read-only or read-write. |
-
----
-
-##### `node`<sup>Required</sup> <a name="node" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.node"></a>
-
-```typescript
-public readonly node: Node;
-```
-
-- *Type:* constructs.Node
-
-The tree node.
-
----
-
-##### `project`<sup>Required</sup> <a name="project" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.project"></a>
-
-```typescript
-public readonly project: Project;
-```
-
-- *Type:* projen.Project
-
----
-
-##### `absolutePath`<sup>Required</sup> <a name="absolutePath" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.absolutePath"></a>
-
-```typescript
-public readonly absolutePath: string;
-```
-
-- *Type:* string
-
-The absolute path of this file.
-
----
-
-##### `committed`<sup>Required</sup> <a name="committed" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.committed"></a>
-
-```typescript
-public readonly committed: boolean;
-```
-
-- *Type:* boolean
-
-Indicates if the file will be committed.
-
----
-
-##### `path`<sup>Required</sup> <a name="path" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.path"></a>
-
-```typescript
-public readonly path: string;
-```
-
-- *Type:* string
-
-The file path, relative to the project's outdir.
-
----
-
-##### `changed`<sup>Optional</sup> <a name="changed" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.changed"></a>
-
-```typescript
-public readonly changed: boolean;
-```
-
-- *Type:* boolean
-
-Indicates if the file has been changed during synthesis.
-
-This property is
-only available in `postSynthesize()` hooks. If this is `undefined`, the
-file has not been synthesized yet.
-
----
-
-##### `marker`<sup>Optional</sup> <a name="marker" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.marker"></a>
-
-```typescript
-public readonly marker: string;
-```
-
-- *Type:* string
-
-The projen marker, used to identify files as projen-generated.
-
-Value is undefined if the project is being ejected.
-
----
-
-##### `executable`<sup>Required</sup> <a name="executable" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.executable"></a>
-
-```typescript
-public readonly executable: boolean;
-```
-
-- *Type:* boolean
-
-Indicates if the file should be marked as executable.
-
----
-
-##### `readonly`<sup>Required</sup> <a name="readonly" id="@rocketleap/rocketleap-projen.PreCommitConfig.property.readonly"></a>
-
-```typescript
-public readonly readonly: boolean;
-```
-
-- *Type:* boolean
-
-Indicates if the file should be read-only or read-write.
-
----
-
-
 ### RocketleapLibraryCdkProject <a name="RocketleapLibraryCdkProject" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProject"></a>
 
 Projen project for Rocketleap CDK construct library projects.
@@ -6449,40 +6010,6 @@ Optional workload name for multi-app projects.
 
 ---
 
-### PreCommitConfigOptions <a name="PreCommitConfigOptions" id="@rocketleap/rocketleap-projen.PreCommitConfigOptions"></a>
-
-Options for `PreCommitConfig`.
-
-#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.PreCommitConfigOptions.Initializer"></a>
-
-```typescript
-import { PreCommitConfigOptions } from '@rocketleap/rocketleap-projen'
-
-const preCommitConfigOptions: PreCommitConfigOptions = { ... }
-```
-
-#### Properties <a name="Properties" id="Properties"></a>
-
-| **Name** | **Type** | **Description** |
-| --- | --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitConfigOptions.property.hooks">hooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | The local hooks to render, in order. |
-
----
-
-##### `hooks`<sup>Required</sup> <a name="hooks" id="@rocketleap/rocketleap-projen.PreCommitConfigOptions.property.hooks"></a>
-
-```typescript
-public readonly hooks: PreCommitHook[];
-```
-
-- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
-
-The local hooks to render, in order.
-
-Hook ids must be unique.
-
----
-
 ### PreCommitHook <a name="PreCommitHook" id="@rocketleap/rocketleap-projen.PreCommitHook"></a>
 
 Configuration for a pre-commit hook.
@@ -6503,7 +6030,6 @@ const preCommitHook: PreCommitHook = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.id">id</a></code> | <code>string</code> | The hook identifier. |
 | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.name">name</a></code> | <code>string</code> | The display name for the hook. |
 | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.passFilenames">passFilenames</a></code> | <code>boolean</code> | Whether to pass filenames to the hook. |
-| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.stages">stages</a></code> | <code>string[]</code> | The git hook stages this hook runs in, rendered as the hook's `stages` key. |
 
 ---
 
@@ -6556,22 +6082,6 @@ Whether to pass filenames to the hook.
 
 ---
 
-##### `stages`<sup>Optional</sup> <a name="stages" id="@rocketleap/rocketleap-projen.PreCommitHook.property.stages"></a>
-
-```typescript
-public readonly stages: string[];
-```
-
-- *Type:* string[]
-- *Default:* the hook runs in the top-level `default_stages`, or in every stage it is installed for when those are not set
-
-The git hook stages this hook runs in, rendered as the hook's `stages` key.
-
-Use this for hooks that must run outside the default stages, for example
-`['commit-msg']` for a commit message linter.
-
----
-
 ### RocketleapCdkProjectOptions <a name="RocketleapCdkProjectOptions" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions"></a>
 
 RocketleapCdkProjectOptions.
@@ -6591,6 +6101,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pipeline">pipeline</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a></code> | Configuration for the generated CDK pipeline GitHub Actions workflows. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -6800,6 +6311,21 @@ public readonly project: string;
 - *Type:* string
 
 The project name.
+
+---
+
+##### `additionalPreCommitHooks`<sup>Optional</sup> <a name="additionalPreCommitHooks" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks"></a>
+
+```typescript
+public readonly additionalPreCommitHooks: PreCommitHook[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
+- *Default:* no additional hooks
+
+Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.
+
+The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.
 
 ---
 
@@ -9251,6 +8777,7 @@ const rocketleapLibraryCdkProjectOptions: RocketleapLibraryCdkProjectOptions = {
 | --- | --- | --- |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -9425,6 +8952,21 @@ public readonly project: string;
 - *Type:* string
 
 The project name.
+
+---
+
+##### `additionalPreCommitHooks`<sup>Optional</sup> <a name="additionalPreCommitHooks" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks"></a>
+
+```typescript
+public readonly additionalPreCommitHooks: PreCommitHook[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
+- *Default:* no additional hooks
+
+Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.
+
+The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.
 
 ---
 

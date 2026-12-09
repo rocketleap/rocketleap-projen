@@ -211,34 +211,17 @@ new WorkloadCdkProject({
 
 ### Extending the pre-commit hooks
 
-Every project generates `.pre-commit-config.yaml` through the `PreCommitConfig` component. Use `PreCommitConfig.of(project)` to append your own hooks after the Rocketleap defaults:
+Pass `additionalPreCommitHooks` to add hooks after the Rocketleap defaults (e.g. a commit message linter):
 
 ```typescript
-import { PreCommitConfig, WorkloadCdkProject } from '@rocketleap/rocketleap-projen';
-
-const project = new WorkloadCdkProject({
+new WorkloadCdkProject({
   company: 'acme',
   project: 'my-app-cdk',
+  additionalPreCommitHooks: [{ id: 'commitlint', name: 'Commit message', entry: 'npx commitlint --edit' }],
 });
-
-const preCommit = PreCommitConfig.of(project);
-preCommit?.addHook({
-  id: 'commitlint',
-  name: 'Commit message',
-  entry: 'npx commitlint --edit',
-  stages: ['commit-msg'],
-});
-preCommit?.addDefaultInstallHookTypes('pre-commit', 'commit-msg');
-preCommit?.addDefaultStages('pre-commit');
-
-project.synth();
 ```
 
-- `stages` limits a hook to specific git hook stages, such as `commit-msg`.
-- `addDefaultInstallHookTypes` sets `default_install_hook_types`, so `pre-commit install` also installs the `commit-msg` hook. Keep `pre-commit` in the list.
-- `addDefaultStages` sets `default_stages`, so the Rocketleap hooks keep running only on `pre-commit` and not on `commit-msg`.
-
-Hook ids must be unique, `addHook` throws on a duplicate.
+Additional hooks run after the Rocketleap hooks on the `commit-msg` stage. The Rocketleap hooks stay on `pre-commit`. The generated file sets `default_install_hook_types`, so a plain `pre-commit install` installs both hook types (pre-commit >= 3.2.0). Existing clones run `pre-commit install` once after the first additional hook is added. Hook ids must be unique.
 
 ## Generated scripts
 
