@@ -1,5 +1,7 @@
 import { Project, Testing } from 'projen';
 import { TypeScriptProject } from 'projen/lib/typescript';
+import { describe, expect, test } from 'vitest';
+
 import {
   RocketleapLibraryCdkProject,
   RocketleapPlatformCdkProject,

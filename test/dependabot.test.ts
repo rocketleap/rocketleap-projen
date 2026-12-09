@@ -1,4 +1,6 @@
 import { Testing } from 'projen';
+import { expect, test } from 'vitest';
+
 import { RocketleapLibraryCdkProject, RocketleapPlatformCdkProject, RocketleapWorkloadCdkProject } from '../src';
 
 test('Workload project auto-generates .github/dependabot.yml', () => {

@@ -2,23 +2,9 @@ import { NodeProject } from 'projen/lib/javascript/node-project';
 import { TypeScriptProject } from 'projen/lib/typescript';
 
 /**
- * Common npm scripts shared across all Rocketleap project types.
- */
-const COMMON_SCRIPTS = {
-  'format': "prettier --write . '!**/*.{js,d.ts}'",
-  'format:ci': "prettier -c . '!**/*.{js,d.ts}'",
-  'lint': 'eslint --fix .',
-  'lint:ci': 'eslint --max-warnings=0 .',
-  'test': 'jest',
-  'test:ci': 'jest --ci',
-  'test:update-snapshots': 'jest --updateSnapshot',
-};
-
-/**
  * npm scripts for CDK application projects.
  */
 export const CDK_SCRIPTS = {
-  ...COMMON_SCRIPTS,
   'build': 'tsc',
   'clean': 'find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
   'watch': 'tsc -w',
@@ -39,7 +25,6 @@ export const CDK_SCRIPTS = {
  * npm scripts for CDK library projects.
  */
 export const LIBRARY_SCRIPTS = {
-  ...COMMON_SCRIPTS,
   build: 'tsc -p tsconfig.json',
   clean: 'find src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
 };
@@ -51,7 +36,6 @@ export function configurePackageJson(
   },
 ): void {
   project.addScripts(scripts);
-  project.package.addDevDeps(...['eslint@^8', 'eslint-plugin-jest@^28.x.x']);
 }
 
 /**

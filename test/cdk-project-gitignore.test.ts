@@ -1,4 +1,6 @@
 import { synthSnapshot } from 'projen/lib/util/synth';
+import { describe, expect, test } from 'vitest';
+
 import {
   RocketleapLibraryCdkProject,
   RocketleapPlatformCdkProject,

@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+
 import { awscdk, JsonPatch, SampleFile, typescript } from 'projen';
+
 import { RocketleapCdkProjectOptions } from './cdk-project-options.generated';
 import { createCdkConfiguration } from './common/cdk';
 import {
@@ -9,11 +11,12 @@ import {
   LIBRARY_COMPILE_CONFIGURATION,
   SWC_CONFIGURATION,
 } from './common/compile';
-import { configureEsLint, ESLINT_CONFIGURATION } from './common/eslint';
+import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
+import { configureLinting, LINTING_CONFIGURATION } from './common/linting';
 import { CDK_SCRIPTS, configureLibraryDevBuild, configurePackageJson, LIBRARY_SCRIPTS } from './common/package-json';
 import { CDK_PRE_COMMIT_HOOKS, PreCommitConfig } from './common/pre-commit';
-import { PRETTIER_CONFIGURATION } from './common/prettier';
+import { configureTesting, TESTING_CONFIGURATION } from './common/testing';
 import { addCdkPipelineWorkflows } from './common/workflows';
 import { configureTaskPath, createYarnConfiguration } from './common/yarn';
 import { addDependabotConfig } from './dependabot';
@@ -24,8 +27,8 @@ import { addRocketleapLicense } from './license';
  * Base projen project for Rocketleap CDK projects.
  *
  * This project type generates a fully configured AWS CDK TypeScript application
- * with Rocketleap's standard configuration including ESLint, Prettier, Yarn Berry,
- * and pre-commit hooks.
+ * with Rocketleap's standard configuration including formatting, linting, testing,
+ * Yarn Berry, and pre-commit hooks.
  *
  * Use PlatformCdkProject for platform infrastructure (includes license).
  * Use WorkloadCdkProject for customer workloads (no license).
@@ -64,8 +67,9 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
 
       ...createYarnConfiguration(company),
       ...COMPILE_CONFIGURATION,
-      ...ESLINT_CONFIGURATION,
-      ...PRETTIER_CONFIGURATION,
+      ...LINTING_CONFIGURATION,
+      ...FORMATTING_CONFIGURATION,
+      ...TESTING_CONFIGURATION,
       ...createCdkConfiguration({
         context: options.context,
         featureFlags: options.featureFlags,
@@ -80,7 +84,9 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
 
     configureTaskPath(this);
     configureSwc(this);
-    configureEsLint(this.eslint!);
+    configureTesting(this);
+    configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
+    configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
     configurePackageJson(this, CDK_SCRIPTS);
     addCdkPipelineWorkflows(this, options.pipeline);
@@ -88,11 +94,10 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     this.configureCdkJson();
 
     const devDependencies = [
-      '@jest/globals@^30.2.0',
       '@rocketleap/rocketleap-projen',
       '@types/aws-lambda@8.10.159',
       '@types/js-yaml@4.0.9',
-      'jest-mock-extended@^4.0.0',
+      'vitest-mock-extended@^6',
     ];
     const dependencies = [
       `@rocketleap/building-blocks-cdk@npm:@${company}/building-blocks-cdk@${buildingBlocksVersion}`,
@@ -187,15 +192,18 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
 
       ...createYarnConfiguration(company),
       ...LIBRARY_COMPILE_CONFIGURATION,
-      ...ESLINT_CONFIGURATION,
-      ...PRETTIER_CONFIGURATION,
+      ...LINTING_CONFIGURATION,
+      ...FORMATTING_CONFIGURATION,
+      ...TESTING_CONFIGURATION,
       ...SWC_CONFIGURATION,
       gitignore: gitIgnore(options.gitignore),
     });
 
     configureTaskPath(this);
     configureSwc(this);
-    configureEsLint(this.eslint!);
+    configureTesting(this);
+    configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
+    configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
     configurePackageJson(this, LIBRARY_SCRIPTS);
     configureLibraryDevBuild(this);
@@ -210,9 +218,7 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
 
     this.npmignore?.addPatterns('!/dist');
 
-    this.testTask.reset('jest');
-
     this.package.addPeerDeps(`aws-cdk-lib@=${cdkVersion}`, `constructs@=${constructVersion}`);
-    this.package.addDevDeps(`aws-cdk-lib@${cdkVersion}`, `constructs@${constructVersion}`);
+    this.package.addDevDeps(`aws-cdk-lib@${cdkVersion}`, `constructs@${constructVersion}`, 'vitest-mock-extended@^6');
   }
 }

@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "import",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "typescript/ban-ts-comment": "error",
+    "no-array-constructor": "error",
+    "typescript/no-duplicate-enum-values": "error",
+    "typescript/no-empty-object-type": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extra-non-null-assertion": "error",
+    "typescript/no-misused-new": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-non-null-asserted-optional-chain": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-this-alias": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-declaration-merging": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "no-unused-expressions": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true
+      }
+    ],
+    "typescript/no-wrapper-object-types": "error",
+    "typescript/prefer-as-const": "error",
+    "typescript/prefer-namespace-keyword": "error",
+    "typescript/triple-slash-reference": "error",
+    "no-shadow": "error",
+    "no-bitwise": "error",
+    "curly": [
+      "error",
+      "multi-line",
+      "consistent"
+    ],
+    "typescript/no-floating-promises": "error",
+    "typescript/return-await": "error",
+    "typescript/dot-notation": "error",
+    "import/no-duplicates": "error",
+    "vitest/no-identical-title": "off",
+    "vitest/require-to-throw-message": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "*.test.ts"
+      ],
+      "rules": {
+        "vitest/expect-expect": "off"
+      }
+    },
+    {
+      "files": [
+        ".projenrc.ts"
+      ],
+      "rules": {
+        "typescript/no-require-imports": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "*.js",
+    "*.d.ts",
+    "node_modules/",
+    "dist/",
+    "lib/",
+    "coverage/",
+    "*.generated.ts",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.dev.json",
+    "cdk.out/",
+    "cdk.json",
+    "src/**/*-handler/index.ts"
+  ]
+}
