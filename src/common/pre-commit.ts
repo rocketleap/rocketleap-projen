@@ -1,4 +1,4 @@
-import { Project, TextFile } from 'projen';
+import { FileBase, IResolver, Project } from 'projen';
 
 /**
  * Configuration for a pre-commit hook
@@ -62,31 +62,62 @@ export const JSII_PRE_COMMIT_HOOKS: PreCommitHook[] = [
 ];
 
 /**
- * Creates a .pre-commit-config.yaml file with the specified hooks
+ * Options for `PreCommitConfig`.
  */
-export function createPreCommitConfig(project: Project, hooks: PreCommitHook[]): void {
-  const hooksYaml = hooks
-    .map((hook) => {
-      const lines = [
-        `      - id: ${hook.id}`,
-        `        name: ${hook.name}`,
-        `        entry: ${hook.entry}`,
-        `        language: system`,
-      ];
-      if (hook.passFilenames === false) {
-        lines.push('        pass_filenames: false');
-      }
-      return lines.join('\n');
-    })
-    .join('\n');
+export interface PreCommitConfigOptions {
+  /**
+   * The hooks to render, in order, all on the `pre-commit` stage.
+   */
+  readonly hooks: PreCommitHook[];
+}
 
-  new TextFile(project, '.pre-commit-config.yaml', {
-    lines: [
-      `repos:
+/**
+ * The `.pre-commit-config.yaml` file of a project, rendered as a single local
+ * repository with `language: system` hooks.
+ */
+export class PreCommitConfig extends FileBase {
+  private readonly hooks: PreCommitHook[];
+
+  /**
+   * Creates the `.pre-commit-config.yaml` file.
+   *
+   * @param project The project to add the file to
+   * @param options The hooks to render
+   * @throws if two hooks share an id
+   */
+  constructor(project: Project, options: PreCommitConfigOptions) {
+    super(project, '.pre-commit-config.yaml', { marker: false });
+    const ids = new Set<string>();
+    for (const hook of options.hooks) {
+      if (ids.has(hook.id)) {
+        throw new Error(`Duplicate pre-commit hook id: ${hook.id}`);
+      }
+      ids.add(hook.id);
+    }
+    this.hooks = options.hooks;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected synthesizeContent(_: IResolver): string | undefined {
+    const hooksYaml = this.hooks.map(renderHook).join('\n');
+
+    return `repos:
   - repo: local
     hooks:
 ${hooksYaml}
-`,
-    ],
-  });
+`;
+  }
+}
+
+function renderHook(hook: PreCommitHook): string {
+  const lines = [
+    `      - id: ${hook.id}`,
+    `        name: ${hook.name}`,
+    `        entry: ${hook.entry}`,
+    `        language: system`,
+  ];
+  if (hook.passFilenames === false) {
+    lines.push('        pass_filenames: false');
+  }
+  return lines.join('\n');
 }

@@ -1,11 +1,11 @@
-import { PrimitiveType } from '@jsii/spec';
+import { CollectionKind, PrimitiveType } from '@jsii/spec';
 import { ProjenStruct, Struct } from '@mrgrain/jsii-struct-builder';
 import { cdk, javascript, JsonPatch } from 'projen';
 import { ACTIONS_CONFIGURATION } from './src/common/actions';
 import { configureEsLint, ESLINT_CONFIGURATION } from './src/common/eslint';
 import { gitIgnore } from './src/common/git';
 import { configurePackageJson } from './src/common/package-json';
-import { createPreCommitConfig, JSII_PRE_COMMIT_HOOKS } from './src/common/pre-commit';
+import { JSII_PRE_COMMIT_HOOKS, PreCommitConfig } from './src/common/pre-commit';
 import { PRETTIER_CONFIGURATION } from './src/common/prettier';
 import { YARN_CONFIGURATION } from './src/common/yarn';
 
@@ -36,7 +36,7 @@ const project = new cdk.JsiiProject({
   gitignore: gitIgnore(),
 });
 configureEsLint(project.eslint!);
-createPreCommitConfig(project, JSII_PRE_COMMIT_HOOKS);
+new PreCommitConfig(project, { hooks: JSII_PRE_COMMIT_HOOKS });
 configurePackageJson(project, {});
 
 project.release?.publisher.publishToNpm({
@@ -113,14 +113,35 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
     },
   })
   .add({
-    name: 'crossStackReferences',
+    name: 'recommendedFeatureFlags',
     optional: true,
-    type: { fqn: '@rocketleap/rocketleap-projen.CrossStackReferences' },
+    type: { primitive: PrimitiveType.Boolean },
     docs: {
-      summary: "Sets the CDK '@aws-cdk/core:defaultCrossStackReferences' context flag.",
+      summary: 'Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`.',
       remarks:
-        'Controls whether cross-stack references use CloudFormation exports (strong), Fn::GetStackOutput (weak), or both.',
-      default: 'CrossStackReferences.BOTH',
+        'Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. `context` is always written last. The `@aws-cdk/core:defaultCrossStackReferences` flag is managed like every other flag; pin it through `featureFlags` (e.g. `strong`, or `both` while migrating). Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.',
+      default: 'true',
+    },
+  })
+  .update('featureFlags', {
+    docs: {
+      summary: 'CDK feature flags that override individual recommended flags in `cdk.json`.',
+      remarks:
+        'Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying.',
+      default:
+        '- no overrides: the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`',
+    },
+  })
+  .add({
+    name: 'additionalPreCommitHooks',
+    optional: true,
+    type: {
+      collection: { kind: CollectionKind.Array, elementtype: { fqn: '@rocketleap/rocketleap-projen.PreCommitHook' } },
+    },
+    docs: {
+      summary: 'Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.',
+      remarks: 'Hook ids must be unique.',
+      default: '- no additional hooks',
     },
   })
   .add({
@@ -172,6 +193,18 @@ new ProjenStruct(project, {
     docs: {
       summary: 'The constructs library version to use as peer dependency.',
       default: "'LATEST'",
+    },
+  })
+  .add({
+    name: 'additionalPreCommitHooks',
+    optional: true,
+    type: {
+      collection: { kind: CollectionKind.Array, elementtype: { fqn: '@rocketleap/rocketleap-projen.PreCommitHook' } },
+    },
+    docs: {
+      summary: 'Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.',
+      remarks: 'Hook ids must be unique.',
+      default: '- no additional hooks',
     },
   });
 

@@ -6010,6 +6010,78 @@ Optional workload name for multi-app projects.
 
 ---
 
+### PreCommitHook <a name="PreCommitHook" id="@rocketleap/rocketleap-projen.PreCommitHook"></a>
+
+Configuration for a pre-commit hook.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.PreCommitHook.Initializer"></a>
+
+```typescript
+import { PreCommitHook } from '@rocketleap/rocketleap-projen'
+
+const preCommitHook: PreCommitHook = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.entry">entry</a></code> | <code>string</code> | The command to execute. |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.id">id</a></code> | <code>string</code> | The hook identifier. |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.name">name</a></code> | <code>string</code> | The display name for the hook. |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.passFilenames">passFilenames</a></code> | <code>boolean</code> | Whether to pass filenames to the hook. |
+
+---
+
+##### `entry`<sup>Required</sup> <a name="entry" id="@rocketleap/rocketleap-projen.PreCommitHook.property.entry"></a>
+
+```typescript
+public readonly entry: string;
+```
+
+- *Type:* string
+
+The command to execute.
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="@rocketleap/rocketleap-projen.PreCommitHook.property.id"></a>
+
+```typescript
+public readonly id: string;
+```
+
+- *Type:* string
+
+The hook identifier.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.PreCommitHook.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The display name for the hook.
+
+---
+
+##### `passFilenames`<sup>Optional</sup> <a name="passFilenames" id="@rocketleap/rocketleap-projen.PreCommitHook.property.passFilenames"></a>
+
+```typescript
+public readonly passFilenames: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether to pass filenames to the hook.
+
+---
+
 ### RocketleapCdkProjectOptions <a name="RocketleapCdkProjectOptions" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions"></a>
 
 RocketleapCdkProjectOptions.
@@ -6029,6 +6101,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pipeline">pipeline</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a></code> | Configuration for the generated CDK pipeline GitHub Actions workflows. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -6074,7 +6147,6 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.context">context</a></code> | <code>{[ key: string ]: any}</code> | Additional context to include in `cdk.json`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.copyrightOwner">copyrightOwner</a></code> | <code>string</code> | License copyright owner. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.copyrightPeriod">copyrightPeriod</a></code> | <code>string</code> | The copyright years to put in the LICENSE file. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.crossStackReferences">crossStackReferences</a></code> | <code><a href="#@rocketleap/rocketleap-projen.CrossStackReferences">CrossStackReferences</a></code> | Sets the CDK '@aws-cdk/core:defaultCrossStackReferences' context flag. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.deleteOrphanedLockFiles">deleteOrphanedLockFiles</a></code> | <code>boolean</code> | Automatically delete lockfiles from package managers that are not the active one. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.dependabot">dependabot</a></code> | <code>boolean</code> | Use dependabot to handle dependency upgrades. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.dependabotOptions">dependabotOptions</a></code> | <code>projen.github.DependabotOptions</code> | Options for dependabot. |
@@ -6095,7 +6167,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.eslint">eslint</a></code> | <code>boolean</code> | Setup eslint. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.eslintOptions">eslintOptions</a></code> | <code>projen.javascript.EslintOptions</code> | Eslint options. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.experimentalIntegRunner">experimentalIntegRunner</a></code> | <code>boolean</code> | Enable experimental support for the AWS CDK integ-runner. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | Feature flags that should be enabled in `cdk.json`. Make sure to double-check any changes to feature flags in `cdk.json` before deploying. Unexpected changes may cause breaking changes in your CDK app. You can overwrite any feature flag by passing it into the context field. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
@@ -6157,6 +6229,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pullRequestTemplate">pullRequestTemplate</a></code> | <code>boolean</code> | Include a GitHub pull request template. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pullRequestTemplateContents">pullRequestTemplateContents</a></code> | <code>string[]</code> | The contents of the pull request template. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.readme">readme</a></code> | <code>projen.SampleReadmeProps</code> | The README setup. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.recommendedFeatureFlags">recommendedFeatureFlags</a></code> | <code>boolean</code> | Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`. Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. `context` is always written last. The `@aws-cdk/core:defaultCrossStackReferences` flag is managed like every other flag; pin it through `featureFlags` (e.g. `strong`, or `both` while migrating). Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.releasableCommits">releasableCommits</a></code> | <code>projen.ReleasableCommits</code> | Find commits that should be considered releasable Used to decide if a release is required. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.release">release</a></code> | <code>boolean</code> | Add release management to this project. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.releaseBranches">releaseBranches</a></code> | <code>{[ key: string ]: projen.release.BranchOptions}</code> | Defines additional release branches. |
@@ -6238,6 +6311,21 @@ public readonly project: string;
 - *Type:* string
 
 The project name.
+
+---
+
+##### `additionalPreCommitHooks`<sup>Optional</sup> <a name="additionalPreCommitHooks" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks"></a>
+
+```typescript
+public readonly additionalPreCommitHooks: PreCommitHook[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
+- *Default:* no additional hooks
+
+Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
+
+Hook ids must be unique.
 
 ---
 
@@ -6887,21 +6975,6 @@ The copyright years to put in the LICENSE file.
 
 ---
 
-##### `crossStackReferences`<sup>Optional</sup> <a name="crossStackReferences" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.crossStackReferences"></a>
-
-```typescript
-public readonly crossStackReferences: CrossStackReferences;
-```
-
-- *Type:* <a href="#@rocketleap/rocketleap-projen.CrossStackReferences">CrossStackReferences</a>
-- *Default:* CrossStackReferences.BOTH
-
-Sets the CDK '@aws-cdk/core:defaultCrossStackReferences' context flag.
-
-Controls whether cross-stack references use CloudFormation exports (strong), Fn::GetStackOutput (weak), or both.
-
----
-
 ##### `deleteOrphanedLockFiles`<sup>Optional</sup> <a name="deleteOrphanedLockFiles" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.deleteOrphanedLockFiles"></a>
 
 ```typescript
@@ -7197,9 +7270,9 @@ public readonly featureFlags: ICdkFeatureFlags;
 ```
 
 - *Type:* projen.awscdk.ICdkFeatureFlags
-- *Default:* no feature flags are enabled by default
+- *Default:* no overrides: the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`
 
-Feature flags that should be enabled in `cdk.json`. Make sure to double-check any changes to feature flags in `cdk.json` before deploying. Unexpected changes may cause breaking changes in your CDK app. You can overwrite any feature flag by passing it into the context field.
+CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying.
 
 ---
 
@@ -8071,6 +8144,19 @@ The README setup.
 
 ---
 
+##### `recommendedFeatureFlags`<sup>Optional</sup> <a name="recommendedFeatureFlags" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.recommendedFeatureFlags"></a>
+
+```typescript
+public readonly recommendedFeatureFlags: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`. Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. `context` is always written last. The `@aws-cdk/core:defaultCrossStackReferences` flag is managed like every other flag; pin it through `featureFlags` (e.g. `strong`, or `both` while migrating). Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.
+
+---
+
 ##### `releasableCommits`<sup>Optional</sup> <a name="releasableCommits" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.releasableCommits"></a>
 
 ```typescript
@@ -8691,6 +8777,7 @@ const rocketleapLibraryCdkProjectOptions: RocketleapLibraryCdkProjectOptions = {
 | --- | --- | --- |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -8865,6 +8952,21 @@ public readonly project: string;
 - *Type:* string
 
 The project name.
+
+---
+
+##### `additionalPreCommitHooks`<sup>Optional</sup> <a name="additionalPreCommitHooks" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks"></a>
+
+```typescript
+public readonly additionalPreCommitHooks: PreCommitHook[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
+- *Default:* no additional hooks
+
+Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
+
+Hook ids must be unique.
 
 ---
 
@@ -13113,44 +13215,6 @@ The project slug — used as the package name suffix (e.g. `aws-nuke-templates`)
 
 
 ## Enums <a name="Enums" id="Enums"></a>
-
-### CrossStackReferences <a name="CrossStackReferences" id="@rocketleap/rocketleap-projen.CrossStackReferences"></a>
-
-Controls the CDK `@aws-cdk/core:defaultCrossStackReferences` context flag.
-
-Determines how cross-stack references are materialised in synthesized
-CloudFormation templates.
-
-#### Members <a name="Members" id="Members"></a>
-
-| **Name** | **Description** |
-| --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.CrossStackReferences.STRONG">STRONG</a></code> | Use CloudFormation exports (`Fn::ImportValue`) for cross-stack references. |
-| <code><a href="#@rocketleap/rocketleap-projen.CrossStackReferences.WEAK">WEAK</a></code> | Use `Fn::GetStackOutput` for cross-stack references. |
-| <code><a href="#@rocketleap/rocketleap-projen.CrossStackReferences.BOTH">BOTH</a></code> | Emit both strong and weak references. |
-
----
-
-##### `STRONG` <a name="STRONG" id="@rocketleap/rocketleap-projen.CrossStackReferences.STRONG"></a>
-
-Use CloudFormation exports (`Fn::ImportValue`) for cross-stack references.
-
----
-
-
-##### `WEAK` <a name="WEAK" id="@rocketleap/rocketleap-projen.CrossStackReferences.WEAK"></a>
-
-Use `Fn::GetStackOutput` for cross-stack references.
-
----
-
-
-##### `BOTH` <a name="BOTH" id="@rocketleap/rocketleap-projen.CrossStackReferences.BOTH"></a>
-
-Emit both strong and weak references.
-
----
-
 
 ### PromotionStrategy <a name="PromotionStrategy" id="@rocketleap/rocketleap-projen.PromotionStrategy"></a>
 
