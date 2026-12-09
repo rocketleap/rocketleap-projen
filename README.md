@@ -120,6 +120,20 @@ new WorkloadCdkProject({
 
 Your patterns are prepended to the Rocketleap defaults and duplicates are dropped.
 
+### Extending the pre-commit hooks
+
+Pass `additionalPreCommitHooks` to add hooks after the Rocketleap defaults (e.g. a secret scanner):
+
+```typescript
+new WorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  additionalPreCommitHooks: [{ id: 'gitleaks', name: 'Secrets', entry: 'gitleaks protect --staged', passFilenames: false }],
+});
+```
+
+Additional hooks run after the Rocketleap hooks on the same `pre-commit` stage, so existing clones pick them up without running `pre-commit install` again. Hook ids must be unique.
+
 ## CDK feature flags
 
 By default, `cdk.json` contains every recommended feature flag of the installed `aws-cdk-lib`. This is the right choice for a new app. The flags are re-read on every `npx projen`, so an `aws-cdk-lib` upgrade adds the flags of the new version.

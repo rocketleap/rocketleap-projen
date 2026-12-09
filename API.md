@@ -6010,6 +6010,78 @@ Optional workload name for multi-app projects.
 
 ---
 
+### PreCommitHook <a name="PreCommitHook" id="@rocketleap/rocketleap-projen.PreCommitHook"></a>
+
+Configuration for a pre-commit hook.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.PreCommitHook.Initializer"></a>
+
+```typescript
+import { PreCommitHook } from '@rocketleap/rocketleap-projen'
+
+const preCommitHook: PreCommitHook = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.entry">entry</a></code> | <code>string</code> | The command to execute. |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.id">id</a></code> | <code>string</code> | The hook identifier. |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.name">name</a></code> | <code>string</code> | The display name for the hook. |
+| <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook.property.passFilenames">passFilenames</a></code> | <code>boolean</code> | Whether to pass filenames to the hook. |
+
+---
+
+##### `entry`<sup>Required</sup> <a name="entry" id="@rocketleap/rocketleap-projen.PreCommitHook.property.entry"></a>
+
+```typescript
+public readonly entry: string;
+```
+
+- *Type:* string
+
+The command to execute.
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="@rocketleap/rocketleap-projen.PreCommitHook.property.id"></a>
+
+```typescript
+public readonly id: string;
+```
+
+- *Type:* string
+
+The hook identifier.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.PreCommitHook.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The display name for the hook.
+
+---
+
+##### `passFilenames`<sup>Optional</sup> <a name="passFilenames" id="@rocketleap/rocketleap-projen.PreCommitHook.property.passFilenames"></a>
+
+```typescript
+public readonly passFilenames: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether to pass filenames to the hook.
+
+---
+
 ### RocketleapCdkProjectOptions <a name="RocketleapCdkProjectOptions" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions"></a>
 
 RocketleapCdkProjectOptions.
@@ -6029,6 +6101,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pipeline">pipeline</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a></code> | Configuration for the generated CDK pipeline GitHub Actions workflows. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -6238,6 +6311,21 @@ public readonly project: string;
 - *Type:* string
 
 The project name.
+
+---
+
+##### `additionalPreCommitHooks`<sup>Optional</sup> <a name="additionalPreCommitHooks" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks"></a>
+
+```typescript
+public readonly additionalPreCommitHooks: PreCommitHook[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
+- *Default:* no additional hooks
+
+Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
+
+Hook ids must be unique.
 
 ---
 
@@ -8689,6 +8777,7 @@ const rocketleapLibraryCdkProjectOptions: RocketleapLibraryCdkProjectOptions = {
 | --- | --- | --- |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -8863,6 +8952,21 @@ public readonly project: string;
 - *Type:* string
 
 The project name.
+
+---
+
+##### `additionalPreCommitHooks`<sup>Optional</sup> <a name="additionalPreCommitHooks" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks"></a>
+
+```typescript
+public readonly additionalPreCommitHooks: PreCommitHook[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
+- *Default:* no additional hooks
+
+Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
+
+Hook ids must be unique.
 
 ---
 
