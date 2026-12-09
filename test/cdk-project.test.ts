@@ -89,3 +89,28 @@ test.each([
   expect(buildDev).toBe(`tsc -p ${project.tsconfigDev.fileName}`);
   expect(snapshot[project.tsconfigDev.fileName]).toBeDefined();
 });
+
+describe.each([
+  ['Platform', RocketleapPlatformCdkProject],
+  ['Workload', RocketleapWorkloadCdkProject],
+])('%s project emits JavaScript before the CDK app runs', (_, Project) => {
+  const project = new Project({
+    company: 'test',
+    project: 'test-cdk',
+    pipeline: { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] },
+  });
+  const snapshot = Testing.synth(project);
+  const tasks = (snapshot['.projen/tasks.json'] as { tasks: Record<string, { steps?: { exec?: string }[] }> }).tasks;
+  const scripts = (snapshot['package.json'] as { scripts: Record<string, string> }).scripts;
+
+  test('compile task runs tsc', () => {
+    expect(tasks.compile.steps?.map((step) => step.exec)).toContainEqual(expect.stringMatching(/^tsc\b/));
+  });
+
+  test.each(['synth', 'list', 'bootstrap', 'diff', 'diff:ci', 'synth:ci', 'deploy', 'destroy', 'destroy:ci'])(
+    '%s script compiles before running cdk',
+    (script) => {
+      expect(scripts[script]).toMatch(/^tsc\b.*&&.*\bcdk /);
+    },
+  );
+});
