@@ -30,6 +30,7 @@ export function configureTesting(project: NodeProject): void {
   file.addLine("    exclude: ['**/node_modules/**', '**/dist/**', '**/lib/**', '**/cdk.out/**'],");
   file.addLine('    clearMocks: true,');
   file.addLine('    testTimeout: 30_000,');
+  file.addLine('    hookTimeout: 30_000,');
   file.addLine('  },');
   file.addLine('});');
 

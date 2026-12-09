@@ -47,16 +47,17 @@ describe('handler', () => {
 });
 ```
 
-`jest.fn`, `jest.spyOn`, `jest.restoreAllMocks` and `jest.useFakeTimers` become `vi.fn`, `vi.spyOn`, `vi.restoreAllMocks` and `vi.useFakeTimers`. `jest.Mock` and `jest.Mocked<T>` become `Mock` and `Mocked<T>` imported from `vitest`. `jest.setTimeout(n)` becomes `vi.setConfig({ testTimeout: n })`. A mock that is called with `new` must be a `function`, not an arrow function, or vitest throws "is not a constructor".
+`jest.fn`, `jest.spyOn`, `jest.restoreAllMocks` and `jest.useFakeTimers` become `vi.fn`, `vi.spyOn`, `vi.restoreAllMocks` and `vi.useFakeTimers`. `jest.Mock` and `jest.Mocked<T>` become `Mock` and `Mocked<T>` imported from `vitest`. `jest.setTimeout(n)` becomes `vi.setConfig({ testTimeout: n, hookTimeout: n })`. A mock that is called with `new` must be a `function`, not an arrow function, or vitest throws "is not a constructor".
 
 **Customer action:**
 
 - Run `npx projen && yarn install`.
-- Add the `vitest` import to every test file and port each `jest.*` call as shown above. Import only the identifiers the file uses: a blanket import makes `no-shadow` fail on local `test` or `it` variables.
+- Add the `vitest` import to every test file and port each `jest.*` call as shown above. Import only the identifiers the file uses: a blanket import makes `no-shadow` fail on local `test` or `it` variables. A file that calls `test(...)` and also declares a local `test` variable must rename the variable.
 - Replace `jest.requireMock(...)` with shared mocks created with `vi.hoisted`, as `send` above.
-- Convert `require()` of a mocked module to a static `import`. `vi.mock` does not intercept CommonJS `require()`.
+- Convert `require()` of a mocked module to a static `import`. `vi.mock` does not intercept CommonJS `require()`. A test that dynamically imports compiled CommonJS output (for example `await import('dist/index.js')`) does not see its mocks for modules that output `require`s, so such a test can pass without exercising the mock.
 - Run `yarn lint --fix-suggestions` two or three times to remove unused imports. `yarn lint` alone does not remove them.
 - Remove a `jest-mock-extended` devDependency from `.projenrc.ts`. CDK projects get `vitest-mock-extended` from the template.
+- Delete `test-reports/` left over from Jest. It is no longer ignored by `.gitignore`.
 - Run `yarn test:update-snapshots` once and commit the snapshot files. Check that the diff only changes the file header, the keys of tests inside `describe` blocks (`describe test 1` becomes `describe > test 1`, a `: hint` becomes ` > hint`) and `toThrowErrorMatchingSnapshot` entries (`"message"` becomes `[Error: message]`).
 
 ### Remove Prettier and ESLint overrides from .projenrc.ts

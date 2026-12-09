@@ -156,6 +156,7 @@ describe('testing', () => {
     expect(config).toContain("'**/lib/**'");
     expect(config).toContain("'**/dist/**'");
     expect(config).toContain('testTimeout: 30_000,');
+    expect(config).toContain('hookTimeout: 30_000,');
   });
 
   test.each(CDK_PROJECTS)('%s project test scripts run vitest', (_, factory) => {

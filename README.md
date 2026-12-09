@@ -84,11 +84,11 @@ Generated projects lint with [oxlint](https://oxc.rs/docs/guide/usage/linter) (t
    yarn test:update-snapshots
    ```
 
-6. Review the diff. Snapshot files only change their header, their keys and error snapshots (see [Snapshots](#snapshots)). Commit everything, including the snapshots: CI runs with `CI=true`, where vitest does not write snapshots.
+6. Review the diff. Snapshot files only change their header, their keys and error snapshots (see [Snapshots](#snapshots)). Delete `test-reports/` left over from Jest; it is no longer ignored. Commit everything, including the snapshots: CI runs with `CI=true`, where vitest does not write snapshots.
 
 ### Test files
 
-Tests import their globals from `vitest`. Add an import to every test file that lists only the identifiers the file uses, for example `import { describe, expect, test } from 'vitest';`. Importing every global makes `no-shadow` fail in files that declare their own `test` or `it` variable.
+Tests import their globals from `vitest`. Add an import to every test file that lists only the identifiers the file uses, for example `import { describe, expect, test } from 'vitest';`. Importing every global makes `no-shadow` fail in files that declare their own `test` or `it` variable. A file that calls `test(...)` and also declares a local `test` variable must rename the variable.
 
 `yarn lint` reports unused imports but does not remove them. Remove them with:
 
@@ -106,7 +106,7 @@ Repeat until no unused import is reported, usually two or three runs.
 | `jest.mock(path, factory)`                            | `vi.mock(path, factory)`; variables the factory reads move into `vi.hoisted(...)` |
 | `jest.requireActual(path)`                            | `await vi.importActual(path)` inside an `async` factory                           |
 | `jest.requireMock(path)`                              | Share the mocks through `vi.hoisted(...)` and use them directly                   |
-| `jest.setTimeout(n)`                                  | `vi.setConfig({ testTimeout: n })`                                                |
+| `jest.setTimeout(n)`                                  | `vi.setConfig({ testTimeout: n, hookTimeout: n })`                                |
 | `jest.Mock`, `jest.Mocked<T>`                         | `Mock`, `Mocked<T>` imported from `vitest`                                        |
 | `import { mock, mockDeep } from 'jest-mock-extended'` | `import { mock, mockDeep } from 'vitest-mock-extended'`                           |
 
@@ -136,7 +136,7 @@ vi.mock('@aws-sdk/client-ssm', async () => ({
 
 A mocked class needs a `function` or `class` implementation: vitest calls it with `new`, which fails on an arrow function with `is not a constructor`.
 
-`vi.mock` does not intercept CommonJS `require()`. Replace `require()` of a mocked module with a static `import`.
+`vi.mock` does not intercept CommonJS `require()`. Replace `require()` of a mocked module with a static `import`. For the same reason, a test that dynamically imports compiled CommonJS output (for example `await import('dist/index.js')`) does not see its mocks for the modules that output `require`s.
 
 ### Snapshots
 
