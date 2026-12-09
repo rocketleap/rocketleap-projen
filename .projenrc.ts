@@ -18,6 +18,8 @@ const project = new cdk.JsiiProject({
 
   defaultReleaseBranch: 'main',
   majorVersion: 1,
+  // Breaking changes ship as a minor release with a CHANGELOG entry while the package stays on v1.
+  nextVersionCommand: `node -p "process.env.SUGGESTED_BUMP === 'major' ? 'minor' : ''"`,
   releaseToNpm: true,
   npmAccess: javascript.NpmAccess.PUBLIC,
 
