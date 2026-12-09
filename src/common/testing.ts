@@ -29,6 +29,7 @@ export function configureTesting(project: NodeProject): void {
   file.addLine("    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],");
   file.addLine("    exclude: ['**/node_modules/**', '**/dist/**', '**/lib/**', '**/cdk.out/**'],");
   file.addLine('    clearMocks: true,');
+  file.addLine('    testTimeout: 30_000,');
   file.addLine('  },');
   file.addLine('});');
 

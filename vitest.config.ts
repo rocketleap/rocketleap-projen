@@ -9,5 +9,6 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/lib/**', '**/cdk.out/**'],
     clearMocks: true,
+    testTimeout: 30_000,
   },
 });

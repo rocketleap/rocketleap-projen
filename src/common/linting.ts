@@ -53,6 +53,27 @@ const RECOMMENDED_RULES: Record<string, string> = {
   'typescript/triple-slash-reference': 'error',
 };
 
+/**
+ * Type-aware and vitest `correctness` rules outside the typescript-eslint `recommended` and `jest/recommended` sets.
+ */
+const DISABLED_CORRECTNESS_RULES: Record<string, string> = {
+  'typescript/no-base-to-string': 'off',
+  'typescript/no-duplicate-type-constituents': 'off',
+  'typescript/no-meaningless-void-operator': 'off',
+  'typescript/no-misused-spread': 'off',
+  'typescript/no-redundant-type-constituents': 'off',
+  'typescript/no-useless-default-assignment': 'off',
+  'typescript/require-array-sort-compare': 'off',
+  'typescript/restrict-template-expressions': 'off',
+  'typescript/unbound-method': 'off',
+  'vitest/no-conditional-tests': 'off',
+  'vitest/no-identical-title': 'off',
+  'vitest/prefer-snapshot-hint': 'off',
+  'vitest/require-mock-type-parameters': 'off',
+  'vitest/require-to-throw-message': 'off',
+  'vitest/warn-todo': 'off',
+};
+
 const IGNORE_PATTERNS = [
   '*.js',
   '*.d.ts',
@@ -94,8 +115,7 @@ export function configureLinting(project: NodeProject, options: LintingOptions):
         'typescript/return-await': 'error',
         'typescript/dot-notation': 'error',
         'import/no-duplicates': 'error',
-        'vitest/no-identical-title': 'off',
-        'vitest/require-to-throw-message': 'off',
+        ...DISABLED_CORRECTNESS_RULES,
       },
       overrides: [
         { files: ['*.test.ts'], rules: { 'vitest/expect-expect': 'off' } },

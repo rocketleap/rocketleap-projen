@@ -34,6 +34,24 @@ const RECOMMENDED_RULES = [
   'typescript/triple-slash-reference',
 ];
 
+const DISABLED_CORRECTNESS_RULES = [
+  'typescript/no-base-to-string',
+  'typescript/no-duplicate-type-constituents',
+  'typescript/no-meaningless-void-operator',
+  'typescript/no-misused-spread',
+  'typescript/no-redundant-type-constituents',
+  'typescript/no-useless-default-assignment',
+  'typescript/require-array-sort-compare',
+  'typescript/restrict-template-expressions',
+  'typescript/unbound-method',
+  'vitest/no-conditional-tests',
+  'vitest/no-identical-title',
+  'vitest/prefer-snapshot-hint',
+  'vitest/require-mock-type-parameters',
+  'vitest/require-to-throw-message',
+  'vitest/warn-todo',
+];
+
 const REMOVED_DEV_DEPENDENCY =
   /^(eslint.*|@eslint\/.*|@typescript-eslint\/.*|prettier|jest.*|ts-jest|@types\/jest|@swc\/jest|@jest\/.*)$/;
 
@@ -70,6 +88,11 @@ describe('linting', () => {
     expect(config.options).toEqual({ typeAware: true });
     expect(Object.keys(config.rules)).toEqual(expect.arrayContaining(RECOMMENDED_RULES));
     expect(snapshot['.eslintrc.json']).toBeUndefined();
+  });
+
+  test.each(CDK_PROJECTS)('%s project turns off correctness rules outside the recommended sets', (_, factory) => {
+    const rules = (synth(factory)['.oxlintrc.json'] as OxlintConfig).rules;
+    expect(DISABLED_CORRECTNESS_RULES.filter((rule) => rules[rule] !== 'off')).toEqual([]);
   });
 
   test.each(CDK_PROJECTS)('%s project lint scripts pass the dev tsconfig', (_, factory) => {
@@ -132,6 +155,7 @@ describe('testing', () => {
     expect(config).toContain("include: ['src/**/*.test.ts', 'test/**/*.test.ts']");
     expect(config).toContain("'**/lib/**'");
     expect(config).toContain("'**/dist/**'");
+    expect(config).toContain('testTimeout: 30_000,');
   });
 
   test.each(CDK_PROJECTS)('%s project test scripts run vitest', (_, factory) => {
