@@ -88,11 +88,15 @@ Generated projects lint with [oxlint](https://oxc.rs/docs/guide/usage/linter) (t
 
 ### Test files
 
-Tests import their globals from `vitest`. This prepends the import to every test file that lacks one (GNU `sed`); remove the identifiers that `yarn lint` then reports as unused:
+Tests import their globals from `vitest`. Add an import to every test file that lists only the identifiers the file uses, for example `import { describe, expect, test } from 'vitest';`. Importing every global makes `no-shadow` fail in files that declare their own `test` or `it` variable.
+
+`yarn lint` reports unused imports but does not remove them. Remove them with:
 
 ```shell
-grep -rL "from 'vitest'" --include='*.test.ts' src test | xargs -r sed -i "1i import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test, vi } from 'vitest';"
+yarn lint --fix-suggestions
 ```
+
+Repeat until no unused import is reported, usually two or three runs.
 
 | Jest                                                  | vitest                                                                            |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -101,6 +105,8 @@ grep -rL "from 'vitest'" --include='*.test.ts' src test | xargs -r sed -i "1i im
 | `jest.restoreAllMocks()`, `jest.useFakeTimers()`      | `vi.restoreAllMocks()`, `vi.useFakeTimers()`                                      |
 | `jest.mock(path, factory)`                            | `vi.mock(path, factory)`; variables the factory reads move into `vi.hoisted(...)` |
 | `jest.requireActual(path)`                            | `await vi.importActual(path)` inside an `async` factory                           |
+| `jest.requireMock(path)`                              | Share the mocks through `vi.hoisted(...)` and use them directly                   |
+| `jest.setTimeout(n)`                                  | `vi.setConfig({ testTimeout: n })`                                                |
 | `jest.Mock`, `jest.Mocked<T>`                         | `Mock`, `Mocked<T>` imported from `vitest`                                        |
 | `import { mock, mockDeep } from 'jest-mock-extended'` | `import { mock, mockDeep } from 'vitest-mock-extended'`                           |
 
@@ -122,9 +128,15 @@ import { vi } from 'vitest';
 const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock('@aws-sdk/client-ssm', async () => ({
   ...(await vi.importActual('@aws-sdk/client-ssm')),
-  SSMClient: vi.fn(() => ({ send })),
+  SSMClient: vi.fn(function () {
+    return { send };
+  }),
 }));
 ```
+
+A mocked class needs a `function` or `class` implementation: vitest calls it with `new`, which fails on an arrow function with `is not a constructor`.
+
+`vi.mock` does not intercept CommonJS `require()`. Replace `require()` of a mocked module with a static `import`.
 
 ### Snapshots
 
@@ -142,7 +154,8 @@ Under `CI=true`, vitest fails on a missing snapshot instead of writing it. Run `
 - `import/no-unresolved` is enforced by `tsc` in `yarn build`.
 - `import/order` is replaced by the formatter's import sorting (`sortImports` in `.oxfmtrc.json`), applied by `yarn format`.
 - Existing `// eslint-disable-next-line` comments keep working. Use `// oxlint-disable-next-line` in new code.
-- Only the `correctness` category is enabled, plus every `@typescript-eslint/recommended` rule and the type-aware rules `no-floating-promises`, `return-await` and `dot-notation`, checked against the dev tsconfig.
+- The `correctness` category is enabled for the `typescript`, `import` and `vitest` plugins, plus every `@typescript-eslint/recommended` rule except `no-empty-object-type`. `no-shadow`, `no-bitwise`, `curly`, `import/no-duplicates` and the type-aware rules `no-floating-promises`, `return-await` and `dot-notation` are also errors. Type-aware rules are checked against the dev tsconfig. `vitest/expect-expect` is off in `*.test.ts` files.
+- `correctness` rules outside the typescript-eslint `recommended` and `jest/recommended` sets are off: the type-aware `no-base-to-string`, `no-duplicate-type-constituents`, `no-meaningless-void-operator`, `no-misused-spread`, `no-redundant-type-constituents`, `no-useless-default-assignment`, `require-array-sort-compare`, `restrict-template-expressions` and `unbound-method`, and the vitest `no-conditional-tests`, `no-identical-title`, `prefer-snapshot-hint`, `require-mock-type-parameters`, `require-to-throw-message` and `warn-todo`.
 
 ### Formatting differences
 
@@ -240,7 +253,9 @@ Pass `additionalPreCommitHooks` to add hooks after the Rocketleap defaults (e.g.
 new WorkloadCdkProject({
   company: 'acme',
   project: 'my-app-cdk',
-  additionalPreCommitHooks: [{ id: 'gitleaks', name: 'Secrets', entry: 'gitleaks protect --staged', passFilenames: false }],
+  additionalPreCommitHooks: [
+    { id: 'gitleaks', name: 'Secrets', entry: 'gitleaks protect --staged', passFilenames: false },
+  ],
 });
 ```
 
@@ -371,7 +386,7 @@ CDK runs TypeScript directly via `ts-node`, so a compile step isn't strictly req
 
 ### Test
 
-Unit and snapshot tests run on vitest. Snapshot tests capture the synthesized CloudFormation so infra changes are surfaced in review. Test files import `describe`, `test`, `expect` and `vi` from `vitest`; settings live in `vitest.config.ts`.
+Unit and snapshot tests run on vitest. Snapshot tests capture the synthesized CloudFormation so infra changes are surfaced in review. Test files import `describe`, `test`, `expect` and `vi` from `vitest`; settings live in `vitest.config.ts`, which sets a 30 second test timeout for CDK synth tests.
 
 | Script                  | What it does                                                               |
 | ----------------------- | -------------------------------------------------------------------------- |
