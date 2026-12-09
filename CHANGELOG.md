@@ -34,7 +34,9 @@ import { mock } from 'vitest-mock-extended';
 const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock('@aws-sdk/client-ssm', async () => ({
   ...(await vi.importActual('@aws-sdk/client-ssm')),
-  SSMClient: vi.fn(() => ({ send })),
+  SSMClient: vi.fn(function () {
+    return { send };
+  }),
 }));
 
 describe('handler', () => {
@@ -45,12 +47,15 @@ describe('handler', () => {
 });
 ```
 
-`jest.fn`, `jest.spyOn`, `jest.restoreAllMocks` and `jest.useFakeTimers` become `vi.fn`, `vi.spyOn`, `vi.restoreAllMocks` and `vi.useFakeTimers`. `jest.Mock` and `jest.Mocked<T>` become `Mock` and `Mocked<T>` imported from `vitest`.
+`jest.fn`, `jest.spyOn`, `jest.restoreAllMocks` and `jest.useFakeTimers` become `vi.fn`, `vi.spyOn`, `vi.restoreAllMocks` and `vi.useFakeTimers`. `jest.Mock` and `jest.Mocked<T>` become `Mock` and `Mocked<T>` imported from `vitest`. `jest.setTimeout(n)` becomes `vi.setConfig({ testTimeout: n })`. A mock that is called with `new` must be a `function`, not an arrow function, or vitest throws "is not a constructor".
 
 **Customer action:**
 
 - Run `npx projen && yarn install`.
-- Add the `vitest` import to every test file and port each `jest.*` call as shown above.
+- Add the `vitest` import to every test file and port each `jest.*` call as shown above. Import only the identifiers the file uses: a blanket import makes `no-shadow` fail on local `test` or `it` variables.
+- Replace `jest.requireMock(...)` with shared mocks created with `vi.hoisted`, as `send` above.
+- Convert `require()` of a mocked module to a static `import`. `vi.mock` does not intercept CommonJS `require()`.
+- Run `yarn lint --fix-suggestions` two or three times to remove unused imports. `yarn lint` alone does not remove them.
 - Remove a `jest-mock-extended` devDependency from `.projenrc.ts`. CDK projects get `vitest-mock-extended` from the template.
 - Run `yarn test:update-snapshots` once and commit the snapshot files. Check that the diff only changes the file header, the keys of tests inside `describe` blocks (`describe test 1` becomes `describe > test 1`, a `: hint` becomes ` > hint`) and `toThrowErrorMatchingSnapshot` entries (`"message"` becomes `[Error: message]`).
 
