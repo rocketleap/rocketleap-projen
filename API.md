@@ -6095,7 +6095,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.eslint">eslint</a></code> | <code>boolean</code> | Setup eslint. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.eslintOptions">eslintOptions</a></code> | <code>projen.javascript.EslintOptions</code> | Eslint options. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.experimentalIntegRunner">experimentalIntegRunner</a></code> | <code>boolean</code> | Enable experimental support for the AWS CDK integ-runner. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | Feature flags that should be enabled in `cdk.json`. When set, exactly this set of flags is written and `recommendedFeatureFlags` is ignored. Values in `context` override individual flags. Double-check any changes to feature flags in `cdk.json` before deploying. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Double-check any changes to feature flags in `cdk.json` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
@@ -6157,7 +6157,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pullRequestTemplate">pullRequestTemplate</a></code> | <code>boolean</code> | Include a GitHub pull request template. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pullRequestTemplateContents">pullRequestTemplateContents</a></code> | <code>string[]</code> | The contents of the pull request template. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.readme">readme</a></code> | <code>projen.SampleReadmeProps</code> | The README setup. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.recommendedFeatureFlags">recommendedFeatureFlags</a></code> | <code>boolean</code> | Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour. Re-enable individual flags through `context`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Ignored when `featureFlags` is set. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.recommendedFeatureFlags">recommendedFeatureFlags</a></code> | <code>boolean</code> | Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`. Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.releasableCommits">releasableCommits</a></code> | <code>projen.ReleasableCommits</code> | Find commits that should be considered releasable Used to decide if a release is required. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.release">release</a></code> | <code>boolean</code> | Add release management to this project. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.releaseBranches">releaseBranches</a></code> | <code>{[ key: string ]: projen.release.BranchOptions}</code> | Defines additional release branches. |
@@ -7198,9 +7198,9 @@ public readonly featureFlags: ICdkFeatureFlags;
 ```
 
 - *Type:* projen.awscdk.ICdkFeatureFlags
-- *Default:* the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`
+- *Default:* no overrides: the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`
 
-Feature flags that should be enabled in `cdk.json`. When set, exactly this set of flags is written and `recommendedFeatureFlags` is ignored. Values in `context` override individual flags. Double-check any changes to feature flags in `cdk.json` before deploying.
+CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Double-check any changes to feature flags in `cdk.json` before deploying.
 
 ---
 
@@ -8081,7 +8081,7 @@ public readonly recommendedFeatureFlags: boolean;
 - *Type:* boolean
 - *Default:* true
 
-Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour. Re-enable individual flags through `context`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Ignored when `featureFlags` is set. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.
+Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`. Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.
 
 ---
 

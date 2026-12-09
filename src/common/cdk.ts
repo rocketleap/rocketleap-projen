@@ -19,8 +19,10 @@ export function createCdkConfiguration(options: CdkConfigurationOptions): CdkCon
 }
 
 function resolveFeatureFlags(options: CdkConfigurationOptions): ICdkFeatureFlags {
-  if (options.featureFlags) {
-    return options.featureFlags;
+  const base =
+    options.recommendedFeatureFlags === false ? CdkFeatureFlags.V2.NONE : CdkFeatureFlags.V2.fromLocalAwsCdkLib();
+  if (!options.featureFlags) {
+    return base;
   }
-  return options.recommendedFeatureFlags === false ? CdkFeatureFlags.V2.NONE : CdkFeatureFlags.V2.fromLocalAwsCdkLib();
+  return { flags: { ...base.flags, ...options.featureFlags.flags } };
 }

@@ -130,17 +130,17 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
     docs: {
       summary: 'Whether to write the recommended CDK feature flags of the installed `aws-cdk-lib` into `cdk.json`.',
       remarks:
-        'Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour. Re-enable individual flags through `context`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Ignored when `featureFlags` is set. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.',
+        'Entries in `featureFlags` override individual recommended flags. Set to `false` when migrating an existing CDK app that was never deployed with the recommended flags, so the first deployment does not change resource behaviour; only `featureFlags` and `context` are then written, and individual flags are enabled through `featureFlags`. The `@aws-cdk/core:defaultCrossStackReferences` flag and `context` are always written. Switching an already deployed project to `false` removes flags and can change synthesized templates, so run `cdk diff` before deploying.',
       default: 'true',
     },
   })
   .update('featureFlags', {
     docs: {
-      summary: 'Feature flags that should be enabled in `cdk.json`.',
+      summary: 'CDK feature flags that override individual recommended flags in `cdk.json`.',
       remarks:
-        'When set, exactly this set of flags is written and `recommendedFeatureFlags` is ignored. Values in `context` override individual flags. Double-check any changes to feature flags in `cdk.json` before deploying.',
+        'Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Double-check any changes to feature flags in `cdk.json` before deploying.',
       default:
-        '- the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`',
+        '- no overrides: the recommended feature flags of the installed `aws-cdk-lib`, or none when `recommendedFeatureFlags` is `false`',
     },
   })
   .add({

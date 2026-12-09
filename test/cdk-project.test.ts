@@ -162,29 +162,68 @@ describe.each([
   test.each([
     ['unset', undefined],
     ['true', true],
-    ['false', false],
-  ])('custom featureFlags are written as-is (recommendedFeatureFlags %s)', (__, recommendedFeatureFlags) => {
+  ])('featureFlags overrides one recommended flag (recommendedFeatureFlags %s)', (__, recommendedFeatureFlags) => {
+    expect(RECOMMENDED['@aws-cdk/aws-ec2:restrictDefaultSecurityGroup']).toBe(true);
+
+    expect(
+      cdkContext({
+        featureFlags: { flags: { '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': false } },
+        recommendedFeatureFlags,
+      }),
+    ).toEqual({
+      ...RECOMMENDED,
+      '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': false,
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+  });
+
+  test('featureFlags adds a flag outside the recommended set', () => {
+    expect(RECOMMENDED['@acme/custom:flag']).toBeUndefined();
+
+    expect(cdkContext({ featureFlags: { flags: { '@acme/custom:flag': true } } })).toEqual({
+      ...RECOMMENDED,
+      '@acme/custom:flag': true,
+      '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
+    });
+  });
+
+  test('recommendedFeatureFlags: false with featureFlags writes exactly those flags', () => {
     const spy = jest.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
 
     expect(
       cdkContext({
-        featureFlags: { flags: { '@aws-cdk/aws-iam:minimizePolicies': true } },
-        recommendedFeatureFlags,
+        recommendedFeatureFlags: false,
+        featureFlags: {
+          flags: {
+            '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
+            '@aws-cdk/aws-iam:minimizePolicies': false,
+          },
+        },
       }),
     ).toEqual({
-      '@aws-cdk/aws-iam:minimizePolicies': true,
+      '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': true,
+      '@aws-cdk/aws-iam:minimizePolicies': false,
       '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
     });
     expect(spy).not.toHaveBeenCalled();
   });
 
-  test('context overrides a flag from featureFlags', () => {
+  test('default does not change when featureFlags is empty', () => {
+    expect(cdkContext({ featureFlags: { flags: {} } })).toEqual(cdkContext());
+  });
+
+  test.each([
+    ['unset', undefined, RECOMMENDED],
+    ['false', false, {}],
+  ])('context overrides a flag from featureFlags (recommendedFeatureFlags %s)', (__, recommendedFeatureFlags, base) => {
     expect(
       cdkContext({
+        recommendedFeatureFlags,
         featureFlags: { flags: { '@aws-cdk/aws-iam:minimizePolicies': true } },
         context: { '@aws-cdk/aws-iam:minimizePolicies': false },
       }),
     ).toEqual({
+      ...base,
       '@aws-cdk/aws-iam:minimizePolicies': false,
       '@aws-cdk/core:defaultCrossStackReferences': CrossStackReferences.BOTH,
     });
