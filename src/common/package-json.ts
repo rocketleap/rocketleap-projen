@@ -14,6 +14,11 @@ const COMMON_SCRIPTS = {
   'test:update-snapshots': 'jest --updateSnapshot',
 };
 
+// The CDK app runs through ts-node, which emits no JS, but CustomResourceProvider codeDirectory handlers need the emitted index.js.
+function compileThen(command: string): string {
+  return `tsc && ${command}`;
+}
+
 /**
  * npm scripts for CDK application projects.
  */
@@ -22,17 +27,22 @@ export const CDK_SCRIPTS = {
   'build': 'tsc',
   'clean': 'find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
   'watch': 'tsc -w',
-  'synth': 'cdk synth --output cdk.out/$0/ --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts";',
-  'list': 'cdk list --output cdk.out/$0/ --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts";',
-  'bootstrap': 'cdk bootstrap --output cdk.out/$0/ --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts";',
-  'diff': 'cdk diff --output cdk.out/$0/ -e --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts" ${1:-};',
-  'diff:ci': 'cdk diff --ci --app "yarn ts-node --swc --prefer-ts-exts $0";',
-  'synth:ci': 'cdk synth --ci --app "yarn ts-node --swc --prefer-ts-exts $0" --quiet;',
-  'deploy':
+  'synth': compileThen('cdk synth --output cdk.out/$0/ --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts";'),
+  'list': compileThen('cdk list --output cdk.out/$0/ --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts";'),
+  'bootstrap': compileThen('cdk bootstrap --output cdk.out/$0/ --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts";'),
+  'diff': compileThen('cdk diff --output cdk.out/$0/ -e --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts" ${1:-};'),
+  'diff:ci': compileThen('cdk diff --ci --app "yarn ts-node --swc --prefer-ts-exts $0";'),
+  'synth:ci': compileThen('cdk synth --ci --app "yarn ts-node --swc --prefer-ts-exts $0" --quiet;'),
+  'deploy': compileThen(
     'cdk deploy --concurrency 10 --require-approval never --output cdk.out/$0/ -e --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts" ${1:---all};',
+  ),
   'deploy:ci': 'cdk deploy --concurrency 10 --ci --all --require-approval never --app "$0";',
-  'destroy': 'cdk destroy --output cdk.out/$0/ -e --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts" ${1:---all};',
-  'destroy:ci': 'cdk destroy --ci -f --all --output cdk.out/$0/ --app  "yarn  ts-node --swc --prefer-ts-exts $0";',
+  'destroy': compileThen(
+    'cdk destroy --output cdk.out/$0/ -e --app "yarn ts-node --swc --prefer-ts-exts bin/$0.ts" ${1:---all};',
+  ),
+  'destroy:ci': compileThen(
+    'cdk destroy --ci -f --all --output cdk.out/$0/ --app  "yarn  ts-node --swc --prefer-ts-exts $0";',
+  ),
 };
 
 /**

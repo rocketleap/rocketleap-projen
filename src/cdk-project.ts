@@ -81,6 +81,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureEsLint(this.eslint!);
     createPreCommitConfig(this, CDK_PRE_COMMIT_HOOKS);
     configurePackageJson(this, CDK_SCRIPTS);
+    this.compileTask.exec('tsc');
     addCdkPipelineWorkflows(this, options.pipeline);
 
     this.configureCdkJson();

@@ -142,11 +142,11 @@ ESLint surfaces bugs and enforces coding standards. Configure ESLint in your IDE
 
 ### Build & clean
 
-CDK runs TypeScript directly via `ts-node`, so a compile step isn't strictly required for `cdk synth` / `cdk deploy`. But if the project bundles Lambda handlers in TypeScript, those need JavaScript — and stale `.js` files from a previous build can leak into tests, so `clean` matters.
+CDK runs the app through `ts-node`, which emits no JavaScript. Constructs that load handler code from disk, such as a `CustomResourceProvider` `codeDirectory`, need the compiled `.js` files, so the `synth`, `synth:ci`, `list`, `bootstrap`, `diff`, `diff:ci`, `deploy`, `destroy` and `destroy:ci` scripts run `tsc` first, and the projen `compile` task runs `tsc` too. A type error stops those scripts before `cdk` runs. Stale `.js` files from a previous build can leak into tests, so `clean` matters.
 
 | Script | What it does |
 | --- | --- |
-| `build` | `tsc` — compiles TypeScript to JavaScript. |
+| `build` | `tsc`. Compiles TypeScript to JavaScript. |
 | `clean` | Removes compiled `.js` and `.d.ts` files under `bin/`, `src/`, `test/`. |
 | `watch` | `tsc -w` — recompiles on file change. |
 
@@ -162,12 +162,12 @@ Jest runs unit + snapshot tests. Snapshot tests capture the synthesized CloudFor
 
 ### Synth
 
-Synthesizes the CDK app into a CloudFormation cloud assembly under `cdk.out/<env>[/<workload>]/`. Per-env output directories keep parallel synth from stomping on each other.
+Synthesizes the CDK app into a CloudFormation cloud assembly under `cdk.out/<env>[/<workload>]/`. Per-env output directories keep parallel synth from stomping on each other. Both scripts compile with `tsc` first; a type error stops them before `cdk` runs.
 
 | Script | What it does |
 | --- | --- |
-| `synth <env>[/<workload>]` | `cdk synth --output cdk.out/$0/ --app "yarn ts-node ... bin/$0.ts"`. Example: `yarn synth dev`, `yarn synth platform/management`. |
-| `synth:ci <app-file>` | `cdk synth --ci --app "yarn ts-node ... $0"`. Legacy shape; used by the legacy `action-diff.yml`. |
+| `synth <env>[/<workload>]` | `tsc && cdk synth --output cdk.out/$0/ --app "yarn ts-node ... bin/$0.ts"`. Example: `yarn synth dev`, `yarn synth platform/management`. |
+| `synth:ci <app-file>` | `tsc && cdk synth --ci --app "yarn ts-node ... $0"`. Legacy shape; used by the legacy `action-diff.yml`. |
 
 ### Bootstrap
 
@@ -185,20 +185,20 @@ CDK needs bootstrap resources (an S3 bucket, IAM roles) in each `<account, regio
 
 ### Diff
 
-Compares the deployed CloudFormation with the current synthesized state. Run this before every deploy.
+Compares the deployed CloudFormation with the current synthesized state. Run this before every deploy. Both scripts compile with `tsc` first; a type error stops them before `cdk` runs.
 
 | Script | What it does |
 | --- | --- |
-| `diff <env>[/<workload>] [<stack>]` | `cdk diff` for the deployment. Optional second arg targets a single stack. |
-| `diff:ci <app-file>` | `cdk diff --ci`. Used by the legacy `action-diff.yml`. The stages pipeline uses `corymhall/cdk-diff-action` instead, which reads the pre-synthed cdk.out directly. |
+| `diff <env>[/<workload>] [<stack>]` | `tsc && cdk diff` for the deployment. Optional second arg targets a single stack. |
+| `diff:ci <app-file>` | `tsc && cdk diff --ci`. Used by the legacy `action-diff.yml`. The stages pipeline uses `corymhall/cdk-diff-action` instead, which reads the pre-synthed cdk.out directly. |
 
 ### Deploy
 
-Deploys to AWS. Prefer running `diff` first so you know what's about to change.
+Deploys to AWS. Prefer running `diff` first so you know what's about to change. `deploy` compiles with `tsc` first; a type error stops it before `cdk` runs. `deploy:ci` does not compile, because it deploys an already synthesized assembly.
 
 | Script | What it does |
 | --- | --- |
-| `deploy <env>[/<workload>] [<stack>]` | `cdk deploy --require-approval never`. Optional second arg targets a single stack. |
+| `deploy <env>[/<workload>] [<stack>]` | `tsc && cdk deploy --require-approval never`. Optional second arg targets a single stack. |
 | `deploy:ci <cdk-out-dir>` | Deploys from a pre-synthed cloud assembly (`cdk.out/<env>[/<workload>]`). Used by both the legacy and the stages `action-deploy.yml` — each first runs `yarn synth <env>[/<workload>]` (or downloads the stage's `cdk-out-<env>[-<workload>]` artifact in stages mode) so `cdk.out/` is populated before this script runs. |
 
 ### Destroy

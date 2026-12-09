@@ -113,4 +113,18 @@ describe.each([
       expect(scripts[script]).toMatch(/^tsc\b.*&&.*\bcdk /);
     },
   );
+
+  test.each([
+    ['deploy:ci', 'cdk deploy --concurrency 10 --ci --all --require-approval never --app "$0";'],
+    ['build', 'tsc'],
+  ])('%s script is unchanged', (script, expected) => {
+    expect(scripts[script]).toBe(expected);
+  });
+});
+
+test('Library project compile task is untouched', () => {
+  const project = new RocketleapLibraryCdkProject({ company: 'rocketleap', project: 'building-blocks-cdk' });
+  const tasks = (Testing.synth(project)['.projen/tasks.json'] as { tasks: Record<string, { steps?: unknown[] }> })
+    .tasks;
+  expect(tasks.compile.steps).toEqual([{ execArgs: ['tsc', '--build'] }]);
 });
