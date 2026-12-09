@@ -79,6 +79,15 @@ describe('linting', () => {
     expect(scripts['lint:ci']).toBe(`oxlint --tsconfig ${project.tsconfigDev.fileName} --max-warnings=0`);
   });
 
+  test.each(CDK_PROJECTS)('%s project dev tsconfig is a valid program for type-aware linting', (_, factory) => {
+    const project = factory();
+    const devTsconfig = Testing.synth(project)[project.tsconfigDev.fileName] as {
+      compilerOptions: Record<string, unknown>;
+    };
+    expect(devTsconfig.compilerOptions.inlineSourceMap).toBe(true);
+    expect(devTsconfig.compilerOptions.sourceMap).toBeUndefined();
+  });
+
   test('library project lint scripts follow a custom dev tsconfig file name', () => {
     const project = new RocketleapLibraryCdkProject({
       company: 'test',
