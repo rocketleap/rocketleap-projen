@@ -6101,7 +6101,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.pipeline">pipeline</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a></code> | Configuration for the generated CDK pipeline GitHub Actions workflows. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -6323,9 +6323,9 @@ public readonly additionalPreCommitHooks: PreCommitHook[];
 - *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
 - *Default:* no additional hooks
 
-Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.
+Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
 
-The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.
+Hook ids must be unique.
 
 ---
 
@@ -8777,7 +8777,7 @@ const rocketleapLibraryCdkProjectOptions: RocketleapLibraryCdkProjectOptions = {
 | --- | --- | --- |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.company">company</a></code> | <code>string</code> | The company identifier used for package scoping. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.project">project</a></code> | <code>string</code> | The project name. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.additionalPreCommitHooks">additionalPreCommitHooks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]</code> | Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.addPackageManagerToDevEngines">addPackageManagerToDevEngines</a></code> | <code>boolean</code> | Automatically add the resolved `packageManager` to `devEngines.packageManager` in `package.json`, setting `onFail` to `ignore`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowLibraryDependencies">allowLibraryDependencies</a></code> | <code>boolean</code> | Allow the project to include `peerDependencies` and `bundledDependencies`. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.allowScripts">allowScripts</a></code> | <code>string[]</code> | List of dependency (package) names that are allowed to run lifecycle install scripts (`preinstall`, `install`, `postinstall`, `prepare`) during dependency installation. |
@@ -8964,9 +8964,9 @@ public readonly additionalPreCommitHooks: PreCommitHook[];
 - *Type:* <a href="#@rocketleap/rocketleap-projen.PreCommitHook">PreCommitHook</a>[]
 - *Default:* no additional hooks
 
-Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.
+Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
 
-The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.
+Hook ids must be unique.
 
 ---
 

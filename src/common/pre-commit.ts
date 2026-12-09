@@ -66,22 +66,17 @@ export const JSII_PRE_COMMIT_HOOKS: PreCommitHook[] = [
  */
 export interface PreCommitConfigOptions {
   /**
-   * The Rocketleap default hooks to render, in order, on the `pre-commit` stage.
+   * The Rocketleap default hooks to render, in order.
    */
   readonly hooks: PreCommitHook[];
 
   /**
-   * Additional hooks, rendered after the default hooks, each with `stages: [commit-msg]`.
-   *
-   * When set, the file also sets `default_install_hook_types` and `default_stages`, so the
-   * default hooks stay on `pre-commit` and `pre-commit install` installs both hook types.
+   * Additional hooks, rendered after the default hooks on the same `pre-commit` stage.
    *
    * @default - no additional hooks
    */
   readonly additionalHooks?: PreCommitHook[];
 }
-
-const ADDITIONAL_HOOK_STAGES = ['commit-msg'];
 
 /**
  * The `.pre-commit-config.yaml` file of a project, rendered as a single local
@@ -119,17 +114,9 @@ export class PreCommitConfig extends FileBase {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected synthesizeContent(_: IResolver): string | undefined {
-    const header =
-      this.additionalHooks.length > 0
-        ? `default_install_hook_types: ${flowList(['pre-commit', ...ADDITIONAL_HOOK_STAGES])}\ndefault_stages: [pre-commit]\n`
-        : '';
+    const hooksYaml = [...this.hooks, ...this.additionalHooks].map(renderHook).join('\n');
 
-    const hooksYaml = [
-      ...this.hooks.map((hook) => renderHook(hook)),
-      ...this.additionalHooks.map((hook) => renderHook(hook, ADDITIONAL_HOOK_STAGES)),
-    ].join('\n');
-
-    return `${header}repos:
+    return `repos:
   - repo: local
     hooks:
 ${hooksYaml}
@@ -137,7 +124,7 @@ ${hooksYaml}
   }
 }
 
-function renderHook(hook: PreCommitHook, stages?: string[]): string {
+function renderHook(hook: PreCommitHook): string {
   const lines = [
     `      - id: ${hook.id}`,
     `        name: ${hook.name}`,
@@ -147,12 +134,5 @@ function renderHook(hook: PreCommitHook, stages?: string[]): string {
   if (hook.passFilenames === false) {
     lines.push('        pass_filenames: false');
   }
-  if (stages) {
-    lines.push(`        stages: ${flowList(stages)}`);
-  }
   return lines.join('\n');
-}
-
-function flowList(values: string[]): string {
-  return `[${values.join(', ')}]`;
 }

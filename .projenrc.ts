@@ -139,9 +139,8 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
       collection: { kind: CollectionKind.Array, elementtype: { fqn: '@rocketleap/rocketleap-projen.PreCommitHook' } },
     },
     docs: {
-      summary: 'Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.',
-      remarks:
-        'The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.',
+      summary: 'Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.',
+      remarks: 'Hook ids must be unique.',
       default: '- no additional hooks',
     },
   })
@@ -203,9 +202,8 @@ new ProjenStruct(project, {
       collection: { kind: CollectionKind.Array, elementtype: { fqn: '@rocketleap/rocketleap-projen.PreCommitHook' } },
     },
     docs: {
-      summary: 'Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.',
-      remarks:
-        'The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.',
+      summary: 'Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.',
+      remarks: 'Hook ids must be unique.',
       default: '- no additional hooks',
     },
   });

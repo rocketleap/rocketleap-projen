@@ -1080,8 +1080,8 @@ export interface RocketleapLibraryCdkProjectOptions {
    */
   readonly constructVersion?: string;
   /**
-   * Additional pre-commit hooks, run on the commit-msg stage after the Rocketleap hooks.
-   * The Rocketleap hooks stay on the pre-commit stage. When set, `pre-commit install` installs the commit-msg hook type automatically (requires pre-commit >= 3.2.0). Hook ids must be unique.
+   * Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.
+   * Hook ids must be unique.
    * @default - no additional hooks
    */
   readonly additionalPreCommitHooks?: Array<PreCommitHook>;

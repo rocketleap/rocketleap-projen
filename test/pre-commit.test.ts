@@ -59,21 +59,16 @@ const JSII_YAML = `repos:
         pass_filenames: false
 `;
 
-const HEADER = `default_install_hook_types: [pre-commit, commit-msg]
-default_stages: [pre-commit]
-`;
-
-const COMMITLINT_HOOK: PreCommitHook = {
-  id: 'commitlint',
-  name: 'Commit message',
-  entry: 'npx commitlint --edit',
+const ADDITIONAL_HOOK: PreCommitHook = {
+  id: 'gitleaks',
+  name: 'Secrets',
+  entry: 'gitleaks protect --staged',
 };
 
-const COMMITLINT_YAML = `      - id: commitlint
-        name: Commit message
-        entry: npx commitlint --edit
+const ADDITIONAL_YAML = `      - id: gitleaks
+        name: Secrets
+        entry: gitleaks protect --staged
         language: system
-        stages: [commit-msg]
 `;
 
 function platformProject(additionalPreCommitHooks?: PreCommitHook[]): RocketleapPlatformCdkProject {
@@ -123,8 +118,8 @@ describe('default pre-commit output', () => {
     expect(preCommitYaml(workloadProject([]))).toBe(CDK_YAML);
   });
 
-  test('default hooks never render stages', () => {
-    const yaml = preCommitYaml(platformProject());
+  test('no hook ever renders stages or install defaults', () => {
+    const yaml = preCommitYaml(platformProject([ADDITIONAL_HOOK]));
     expect(yaml).not.toContain('default_install_hook_types');
     expect(yaml).not.toContain('default_stages');
     expect(yaml).not.toContain('stages:');
@@ -132,35 +127,34 @@ describe('default pre-commit output', () => {
 });
 
 describe('additionalPreCommitHooks', () => {
-  test('platform project renders the additional hook on commit-msg after the defaults', () => {
-    expect(preCommitYaml(platformProject([COMMITLINT_HOOK]))).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}`);
+  test('platform project renders the additional hook after the defaults on the pre-commit stage', () => {
+    expect(preCommitYaml(platformProject([ADDITIONAL_HOOK]))).toBe(`${CDK_YAML}${ADDITIONAL_YAML}`);
   });
 
-  test('workload project renders the additional hook on commit-msg after the defaults', () => {
-    expect(preCommitYaml(workloadProject([COMMITLINT_HOOK]))).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}`);
+  test('workload project renders the additional hook after the defaults on the pre-commit stage', () => {
+    expect(preCommitYaml(workloadProject([ADDITIONAL_HOOK]))).toBe(`${CDK_YAML}${ADDITIONAL_YAML}`);
   });
 
-  test('library project renders the additional hook on commit-msg after the defaults', () => {
+  test('library project renders the additional hook after the defaults on the pre-commit stage', () => {
     const project = new RocketleapLibraryCdkProject({
       company: 'acme',
       project: 'blocks-cdk',
-      additionalPreCommitHooks: [COMMITLINT_HOOK],
+      additionalPreCommitHooks: [ADDITIONAL_HOOK],
     });
-    expect(preCommitYaml(project)).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}`);
+    expect(preCommitYaml(project)).toBe(`${CDK_YAML}${ADDITIONAL_YAML}`);
   });
 
-  test('multiple additional hooks keep their order and render stages after pass_filenames', () => {
+  test('multiple additional hooks keep their order', () => {
     const project = workloadProject([
-      COMMITLINT_HOOK,
-      { id: 'msg-length', name: 'Message length', entry: 'true', passFilenames: false },
+      ADDITIONAL_HOOK,
+      { id: 'lockfile', name: 'Lockfile', entry: 'true', passFilenames: false },
     ]);
 
-    expect(preCommitYaml(project)).toBe(`${HEADER}${CDK_YAML}${COMMITLINT_YAML}      - id: msg-length
-        name: Message length
+    expect(preCommitYaml(project)).toBe(`${CDK_YAML}${ADDITIONAL_YAML}      - id: lockfile
+        name: Lockfile
         entry: true
         language: system
         pass_filenames: false
-        stages: [commit-msg]
 `);
   });
 
@@ -171,8 +165,8 @@ describe('additionalPreCommitHooks', () => {
   });
 
   test('two additional hooks with the same id throw', () => {
-    expect(() => workloadProject([COMMITLINT_HOOK, { ...COMMITLINT_HOOK, name: 'Again' }])).toThrow(
-      'Duplicate pre-commit hook id: commitlint',
+    expect(() => workloadProject([ADDITIONAL_HOOK, { ...ADDITIONAL_HOOK, name: 'Again' }])).toThrow(
+      'Duplicate pre-commit hook id: gitleaks',
     );
   });
 
@@ -185,7 +179,7 @@ describe('additionalPreCommitHooks', () => {
 
   test('additional hooks do not mutate the shared hook lists', () => {
     const before = CDK_PRE_COMMIT_HOOKS.length;
-    preCommitYaml(platformProject([COMMITLINT_HOOK]));
+    preCommitYaml(platformProject([ADDITIONAL_HOOK]));
     expect(CDK_PRE_COMMIT_HOOKS).toHaveLength(before);
   });
 });
