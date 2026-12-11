@@ -50,7 +50,7 @@ jobs:
       - run: yarn build
       - run: yarn test:ci
       - name: Upload build workspace
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-workspace
           path: |-
@@ -112,7 +112,7 @@ jobs:
             echo 'artifact_name=cdk-out-\${{inputs.environment}}-\${{inputs.workload}}' >> "$GITHUB_ENV"
           fi
       - name: Download cdk.out
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: \${{ env.artifact_name }}
           path: \${{ env.cdk_out_dir }}
@@ -137,7 +137,7 @@ jobs:
           echo "account_id=$(echo "$env_uri" | awk -F'/' '{print $3}')" >> "$GITHUB_ENV"
           echo "region=$(echo "$env_uri" | awk -F'/' '{print $4}')" >> "$GITHUB_ENV"
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::\${{env.account_id}}:role/CdkDeployRole
           aws-region: \${{ env.region }}
@@ -185,7 +185,7 @@ jobs:
             echo 'artifact_name=cdk-out-\${{inputs.environment}}-\${{inputs.workload}}' >> "$GITHUB_ENV"
           fi
       - name: Download cdk.out
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: \${{ env.artifact_name }}
           path: \${{ env.cdk_out_dir }}
@@ -210,7 +210,7 @@ jobs:
           echo "account_id=$(echo "$env_uri" | awk -F'/' '{print $3}')" >> "$GITHUB_ENV"
           echo "region=$(echo "$env_uri" | awk -F'/' '{print $4}')" >> "$GITHUB_ENV"
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::\${{env.account_id}}:role/CdkDeployRole
           aws-region: \${{ env.region }}
@@ -249,7 +249,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download build workspace
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-workspace
           path: .
@@ -273,7 +273,7 @@ jobs:
       - name: Synth
         run: yarn synth "\${{ inputs.workload && format('{0}/{1}', inputs.environment, inputs.workload) || inputs.environment }}"
       - name: Upload cdk.out
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: \${{ env.artifact_name }}
           path: \${{ env.cdk_out_dir }}
@@ -496,7 +496,7 @@ jobs:
       - run: yarn build
       - run: yarn test:ci
       - name: Upload build workspace
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-workspace
           path: |-
@@ -558,7 +558,7 @@ jobs:
             echo 'artifact_name=cdk-out-\${{inputs.environment}}-\${{inputs.workload}}' >> "$GITHUB_ENV"
           fi
       - name: Download cdk.out
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: \${{ env.artifact_name }}
           path: \${{ env.cdk_out_dir }}
@@ -583,7 +583,7 @@ jobs:
           echo "account_id=$(echo "$env_uri" | awk -F'/' '{print $3}')" >> "$GITHUB_ENV"
           echo "region=$(echo "$env_uri" | awk -F'/' '{print $4}')" >> "$GITHUB_ENV"
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::\${{env.account_id}}:role/CdkDeployRole
           aws-region: \${{ env.region }}
@@ -631,7 +631,7 @@ jobs:
             echo 'artifact_name=cdk-out-\${{inputs.environment}}-\${{inputs.workload}}' >> "$GITHUB_ENV"
           fi
       - name: Download cdk.out
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: \${{ env.artifact_name }}
           path: \${{ env.cdk_out_dir }}
@@ -656,7 +656,7 @@ jobs:
           echo "account_id=$(echo "$env_uri" | awk -F'/' '{print $3}')" >> "$GITHUB_ENV"
           echo "region=$(echo "$env_uri" | awk -F'/' '{print $4}')" >> "$GITHUB_ENV"
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::\${{env.account_id}}:role/CdkDeployRole
           aws-region: \${{ env.region }}
@@ -767,7 +767,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download build workspace
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-workspace
           path: .
@@ -791,7 +791,7 @@ jobs:
       - name: Synth
         run: yarn synth "\${{ inputs.workload && format('{0}/{1}', inputs.environment, inputs.workload) || inputs.environment }}"
       - name: Upload cdk.out
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: \${{ env.artifact_name }}
           path: \${{ env.cdk_out_dir }}

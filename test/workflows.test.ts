@@ -139,20 +139,13 @@ describe('node 24 runtime (Roadmap#148)', () => {
     'aws-actions/configure-aws-credentials@v5',
   ];
 
-  const GENERATED = [
-    '.github/workflows/action-build.yml',
-    '.github/workflows/action-synth.yml',
-    '.github/workflows/action-deploy.yml',
-    '.github/workflows/action-diff.yml',
-    '.github/workflows/pr-main.yml',
-    '.github/workflows/push-main.yml',
-  ];
-
   function fullPipeline(): Record<string, string> {
     const project = newProject();
-    addCdkPipelineWorkflows(project, { stages: [{ environment: 'dev' }, { environment: 'prodeu' }] });
+    addCdkPipelineWorkflows(project, { stages: [{ environment: 'dev' }, { environment: 'prodeu', promotion: true }] });
     return synthSnapshot(project);
   }
+
+  const GENERATED = Object.keys(fullPipeline()).filter((file) => file.startsWith('.github/workflows/'));
 
   test.each(GENERATED)('%s pins no action that still runs on node20', (file) => {
     const content = fullPipeline()[file];

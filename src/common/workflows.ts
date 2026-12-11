@@ -255,44 +255,14 @@ export interface CdkDiffOptions {
 
 const WORKSPACE_ARTIFACT = 'build-workspace';
 
-/**
- * Node version the generated workflows run on.
- *
- * Declared explicitly rather than left to `lts/*` or the runner default:
- * GitHub-hosted runners flipped the default from Node 20 to Node 24 for
- * actions that don't declare one, and the runner warns on every run until
- * the deprecation completes. Pinning here means a bump is one edit that
- * reaches every repo on the next `npx projen`.
- *
- * @see https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
- */
 const NODE_VERSION = '24';
 
-/**
- * Every third-party action the generated pipeline references, pinned in one
- * place.
- *
- * All of these resolve to an `action.yml` with `runs.using: node24`, which
- * is what keeps the Node 20 deprecation warning out of CI. Before bumping
- * or adding an entry, check the target tag's `runs.using` — a `node20`
- * action reintroduces the warning for every repo and every customer fork.
- *
- * Do NOT work around a `node20` action with
- * `ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true`; that hides the countdown
- * instead of ending it.
- */
 const ACTIONS = {
-  /** node24 since v5. */
   checkout: 'actions/checkout@v6',
-  /** node24 since v5. */
   setupNode: 'actions/setup-node@v6',
-  /** node24 since v6; v4 is node20. */
   uploadArtifact: 'actions/upload-artifact@v7',
-  /** node24 since v7; v4 is node20. */
   downloadArtifact: 'actions/download-artifact@v8',
-  /** node24 since v6; v4 is node20. */
   configureAwsCredentials: 'aws-actions/configure-aws-credentials@v6',
-  /** node24 since v2. */
   cdkDiff: 'corymhall/cdk-diff-action@v2',
 } as const;
 
