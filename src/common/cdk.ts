@@ -43,6 +43,6 @@ function resolveFeatureFlags(options: CdkConfigurationOptions): ICdkFeatureFlags
 /**
  * Adds the `synth`, `list`, `bootstrap`, `diff`, `deploy` and `destroy` scripts and their `:ci` variants.
  */
-export function configureCdkScripts(project: NodeProject): void {
+export function configureCdk(project: NodeProject): void {
   project.addScripts(CDK_SCRIPTS);
 }

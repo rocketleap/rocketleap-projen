@@ -4,11 +4,11 @@ import { resolve } from 'node:path';
 import { awscdk, JsonPatch, SampleFile, typescript } from 'projen';
 
 import { RocketleapCdkProjectOptions } from './cdk-project-options.generated';
-import { configureCdkScripts, createCdkConfiguration } from './common/cdk';
+import { configureCdk, createCdkConfiguration } from './common/cdk';
 import {
   COMPILE_CONFIGURATION,
-  configureCompileScripts,
-  configureLibraryCompileScripts,
+  configureCompile,
+  configureLibraryCompile,
   configureSwc,
   LIBRARY_COMPILE_CONFIGURATION,
   SWC_CONFIGURATION,
@@ -89,8 +89,8 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
     configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
-    configureCompileScripts(this);
-    configureCdkScripts(this);
+    configureCompile(this);
+    configureCdk(this);
     addCdkPipelineWorkflows(this, options.pipeline);
 
     this.configureCdkJson();
@@ -207,7 +207,7 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
     configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
     configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
-    configureLibraryCompileScripts(this);
+    configureLibraryCompile(this);
 
     this.package.addField('license', 'SEE LICENSE IN LICENSE.md');
     this.package.addField('main', 'dist/index.js');

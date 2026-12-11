@@ -92,7 +92,7 @@ export function configureSwc(project: NodeProject): void {
 /**
  * Adds the `build`, `clean` and `watch` scripts for CDK application projects, which compile in place.
  */
-export function configureCompileScripts(project: NodeProject): void {
+export function configureCompile(project: NodeProject): void {
   project.addScripts({
     build: 'tsc',
     clean: 'find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
@@ -104,7 +104,7 @@ export function configureCompileScripts(project: NodeProject): void {
  * Adds the `build`, `clean` and `build:dev` scripts for CDK library projects, which compile `src/` to `dist/`.
  * `build:dev` compiles against the project's generated dev tsconfig.
  */
-export function configureLibraryCompileScripts(project: TypeScriptProject): void {
+export function configureLibraryCompile(project: TypeScriptProject): void {
   project.addScripts({
     'build': 'tsc -p tsconfig.json',
     'clean': 'find src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
