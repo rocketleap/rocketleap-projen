@@ -15050,8 +15050,8 @@ Factories for the branch rulesets Rocketleap uses.
 
 Every ruleset blocks branch deletion and force pushes, requires a pull request (no approvals,
 stale reviews dismissed on push, review threads resolved, extra approval for unattributed
-changes) and requires the given status checks with the branch up to date. `main()` and
-`development()` allow squash merges only, `production()` merge commits only.
+changes) and requires the given status checks. `main()` and `development()` allow squash
+merges only and require the branch to be up to date, `production()` merge commits only.
 
 
 #### Static Functions <a name="Static Functions" id="Static Functions"></a>
@@ -15116,6 +15116,8 @@ ancestor of `production`; a squash-merged promotion makes the next promotion PR 
 Pass the production `Diff <stage> / diff` checks in `requiredStatusChecks` so a promotion
 cannot merge before its diff has run. GitHub holds `pull_request` runs on PRs opened with
 `GITHUB_TOKEN` until a maintainer approves them, so the checks report once approved.
+The branch need not be up to date: a promotion branch is the source branch as-is, which
+never contains the merge commits on `production`.
 
 ###### `options`<sup>Optional</sup> <a name="options" id="@rocketleap/rocketleap-projen.RocketleapRulesets.production.parameter.options"></a>
 
