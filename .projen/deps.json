@@ -5,21 +5,7 @@
       "type": "build"
     },
     {
-      "name": "@types/jest",
-      "type": "build"
-    },
-    {
       "name": "@types/node",
-      "type": "build"
-    },
-    {
-      "name": "@typescript-eslint/eslint-plugin",
-      "version": "^8",
-      "type": "build"
-    },
-    {
-      "name": "@typescript-eslint/parser",
-      "version": "^8",
       "type": "build"
     },
     {
@@ -34,41 +20,6 @@
     {
       "name": "constructs",
       "version": "^10.0.0",
-      "type": "build"
-    },
-    {
-      "name": "eslint-config-prettier",
-      "type": "build"
-    },
-    {
-      "name": "eslint-import-resolver-typescript",
-      "type": "build"
-    },
-    {
-      "name": "eslint-plugin-import",
-      "type": "build"
-    },
-    {
-      "name": "eslint-plugin-jest",
-      "version": "^28.x.x",
-      "type": "build"
-    },
-    {
-      "name": "eslint-plugin-prettier",
-      "type": "build"
-    },
-    {
-      "name": "eslint",
-      "version": "^8",
-      "type": "build"
-    },
-    {
-      "name": "jest",
-      "type": "build"
-    },
-    {
-      "name": "jest-junit",
-      "version": "^17",
       "type": "build"
     },
     {
@@ -95,7 +46,18 @@
       "type": "build"
     },
     {
-      "name": "prettier",
+      "name": "oxfmt",
+      "version": "~0.82.0",
+      "type": "build"
+    },
+    {
+      "name": "oxlint-tsgolint",
+      "version": "^7",
+      "type": "build"
+    },
+    {
+      "name": "oxlint",
+      "version": "^1",
       "type": "build"
     },
     {
@@ -104,15 +66,21 @@
       "type": "build"
     },
     {
-      "name": "ts-jest",
-      "type": "build"
-    },
-    {
       "name": "ts-node",
       "type": "build"
     },
     {
       "name": "typescript",
+      "type": "build"
+    },
+    {
+      "name": "vite",
+      "version": "^8",
+      "type": "build"
+    },
+    {
+      "name": "vitest",
+      "version": "^5",
       "type": "build"
     },
     {

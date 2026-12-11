@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
+
 import { Testing } from 'projen';
 import { CdkFeatureFlags } from 'projen/lib/awscdk';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+
 import {
   RocketleapCdkProjectOptions,
   RocketleapLibraryCdkProject,
@@ -111,7 +114,7 @@ describe.each([
   }
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test('default writes every recommended flag', () => {
@@ -124,7 +127,7 @@ describe.each([
   });
 
   test('recommendedFeatureFlags: false omits context from cdk.json', () => {
-    const spy = jest.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
+    const spy = vi.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
 
     expect(cdkContext({ recommendedFeatureFlags: false })).toBeUndefined();
     expect(spy).not.toHaveBeenCalled();
@@ -172,7 +175,7 @@ describe.each([
   });
 
   test('recommendedFeatureFlags: false with featureFlags writes exactly those flags', () => {
-    const spy = jest.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
+    const spy = vi.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib');
 
     expect(
       cdkContext({
@@ -219,9 +222,7 @@ describe.each([
     });
 
     test('default writes the recommended weak value when aws-cdk-lib recommends it', () => {
-      jest
-        .spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib')
-        .mockReturnValue({ flags: { ...RECOMMENDED, [KEY]: 'weak' } });
+      vi.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib').mockReturnValue({ flags: { ...RECOMMENDED, [KEY]: 'weak' } });
 
       expect(cdkContext()).toEqual({ ...RECOMMENDED, [KEY]: 'weak' });
     });
@@ -236,9 +237,7 @@ describe.each([
       ['strong', false, {}],
       ['both', false, {}],
     ])('featureFlags pins %s (recommendedFeatureFlags %s)', (value, recommendedFeatureFlags, base) => {
-      jest
-        .spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib')
-        .mockReturnValue({ flags: { ...RECOMMENDED, [KEY]: 'weak' } });
+      vi.spyOn(CdkFeatureFlags.V2, 'fromLocalAwsCdkLib').mockReturnValue({ flags: { ...RECOMMENDED, [KEY]: 'weak' } });
 
       expect(cdkContext({ recommendedFeatureFlags, featureFlags: { flags: { [KEY]: value } } })).toEqual({
         ...base,

@@ -1,8 +1,11 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+
 import { Testing } from 'projen';
 import * as ts from 'typescript';
+import { expect, test } from 'vitest';
+
 import { RocketleapLibraryCdkProject, RocketleapPlatformCdkProject, RocketleapWorkloadCdkProject } from '../src';
 
 const pipeline = { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] };

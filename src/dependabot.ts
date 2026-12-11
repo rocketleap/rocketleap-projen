@@ -10,8 +10,10 @@ import { Project, TextFile } from 'projen';
  *
  * Ignored dependencies:
  *
- *  - `eslint`, `@eslint/*`, `eslint-*`, `typescript` — gated on
- *    framework migrations, tracked out-of-band.
+ *  - `oxlint`, `@oxlint/*`, `oxlint-tsgolint`, `oxfmt`, `@oxfmt/*`:
+ *    versions set by `rocketleap-projen` so linting and formatting output
+ *    does not drift between repos.
+ *  - `typescript`: gated on framework migrations, tracked out-of-band.
  *  - `aws-cdk-lib`, `constructs` — pinned by `rocketleap-projen` to
  *    match `@rocketleap/building-blocks-cdk`'s `peerDependencies`.
  *    Letting dependabot bump them past the pin violates the peer-dep
@@ -52,9 +54,11 @@ export function addDependabotConfig(project: Project): void {
   file.addLine('        patterns:');
   file.addLine("          - '*'");
   file.addLine('    ignore:');
-  file.addLine('      - dependency-name: "eslint"');
-  file.addLine('      - dependency-name: "@eslint/*"');
-  file.addLine('      - dependency-name: "eslint-*"');
+  file.addLine('      - dependency-name: "oxlint"');
+  file.addLine('      - dependency-name: "@oxlint/*"');
+  file.addLine('      - dependency-name: "oxlint-tsgolint"');
+  file.addLine('      - dependency-name: "oxfmt"');
+  file.addLine('      - dependency-name: "@oxfmt/*"');
   file.addLine('      - dependency-name: "typescript"');
   file.addLine('      # Pinned by rocketleap-projen to match @rocketleap/building-blocks-cdk peer deps.');
   file.addLine('      # Allowing dependabot to bump these would violate the peer-dep contract.');

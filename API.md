@@ -2873,14 +2873,14 @@ Carries the bare minimum projen wires the release workflows expect:
  - A `main` default release branch.
  - Yarn 4 (Berry) configured against the rocketleap registry.
  - The rocketleap git defaults (line endings, attributes).
- - The rocketleap prettier defaults.
+ - The rocketleap formatting defaults.
  - A `.projenrc.ts` (TypeScript projenrc) backed by a minimal
    `tsconfig.projen.json` for compilation — does not promote the
    whole project to TypeScript.
  - GitHub Mergify and the projen-default workflows disabled — the
    rocketleap workflows live in the internal subclass.
 
-Deliberately does NOT bring CDK config, ESLint, SWC, jest, project-wide
+Deliberately does NOT bring CDK config, linting, SWC, testing, project-wide
 TypeScript compilation, or sample `src/` / `test/` scaffolding. Repos
 that need those should use one of the CDK project types instead.
 
@@ -5625,6 +5625,87 @@ Default: `false` — destructive changes are surfaced in the rich PR
 comment for reviewer attention but don't block the workflow. The
 GitHub Environment approval on prod-tier deploy jobs is the gate;
 CI just shows what would change.
+
+---
+
+### FormattingOptions <a name="FormattingOptions" id="@rocketleap/rocketleap-projen.formatting.FormattingOptions"></a>
+
+Options for {@link configureFormatting}.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.formatting.FormattingOptions.Initializer"></a>
+
+```typescript
+import { formatting } from '@rocketleap/rocketleap-projen'
+
+const formattingOptions: formatting.FormattingOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.formatting.FormattingOptions.property.extraIgnorePatterns">extraIgnorePatterns</a></code> | <code>string[]</code> | Additional paths excluded from formatting. |
+
+---
+
+##### `extraIgnorePatterns`<sup>Optional</sup> <a name="extraIgnorePatterns" id="@rocketleap/rocketleap-projen.formatting.FormattingOptions.property.extraIgnorePatterns"></a>
+
+```typescript
+public readonly extraIgnorePatterns: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+Additional paths excluded from formatting.
+
+---
+
+### LintingOptions <a name="LintingOptions" id="@rocketleap/rocketleap-projen.linting.LintingOptions"></a>
+
+Options for {@link configureLinting}.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.linting.LintingOptions.Initializer"></a>
+
+```typescript
+import { linting } from '@rocketleap/rocketleap-projen'
+
+const lintingOptions: linting.LintingOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.linting.LintingOptions.property.tsconfigDevFile">tsconfigDevFile</a></code> | <code>string</code> | The tsconfig that provides type information to type-aware lint rules. |
+| <code><a href="#@rocketleap/rocketleap-projen.linting.LintingOptions.property.extraIgnorePatterns">extraIgnorePatterns</a></code> | <code>string[]</code> | Additional paths excluded from linting. |
+
+---
+
+##### `tsconfigDevFile`<sup>Required</sup> <a name="tsconfigDevFile" id="@rocketleap/rocketleap-projen.linting.LintingOptions.property.tsconfigDevFile"></a>
+
+```typescript
+public readonly tsconfigDevFile: string;
+```
+
+- *Type:* string
+
+The tsconfig that provides type information to type-aware lint rules.
+
+Pass the project's dev tsconfig (`project.tsconfigDev.fileName`) so tests are covered.
+
+---
+
+##### `extraIgnorePatterns`<sup>Optional</sup> <a name="extraIgnorePatterns" id="@rocketleap/rocketleap-projen.linting.LintingOptions.property.extraIgnorePatterns"></a>
+
+```typescript
+public readonly extraIgnorePatterns: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+Additional paths excluded from linting.
 
 ---
 

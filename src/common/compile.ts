@@ -1,5 +1,5 @@
-import { Jest, Transform } from 'projen/lib/javascript';
 import { NodeProject } from 'projen/lib/javascript/node-project';
+import { TypeScriptProject } from 'projen/lib/typescript';
 
 export const COMPILE_TARGET = 'ES2022';
 
@@ -74,27 +74,40 @@ export const LIBRARY_COMPILE_CONFIGURATION = {
 };
 
 /**
- * SWC configuration for fast transpilation in Jest tests and CDK commands.
- * SWC only transpiles — type checking remains via tsc in the build step.
+ * SWC configuration for fast transpilation of the TypeScript projenrc and CDK commands.
+ * SWC only transpiles; type checking remains via tsc in the build step.
  */
 export const SWC_CONFIGURATION = {
   projenrcTs: true,
   projenrcTsOptions: { swc: true },
-  jestOptions: {
-    jestConfig: {
-      transform: {
-        '^.+\\.[t]sx?$': new Transform('@swc/jest', {
-          jsc: { target: COMPILE_TARGET.toLowerCase() },
-        }),
-      },
-    },
-  },
 };
 
 /**
  * Configures SWC-related settings that must be applied after project construction.
  */
 export function configureSwc(project: NodeProject): void {
-  Jest.of(project)!.config.workerIdleMemoryLimit = '512MB';
-  project.addDevDeps('@swc/core', '@swc/jest');
+  project.addDevDeps('@swc/core');
+}
+
+/**
+ * Adds the `build`, `clean` and `watch` scripts for CDK application projects, which compile in place.
+ */
+export function configureCompile(project: NodeProject): void {
+  project.addScripts({
+    build: 'tsc',
+    clean: 'find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
+    watch: 'tsc -w',
+  });
+}
+
+/**
+ * Adds the `build`, `clean` and `build:dev` scripts for CDK library projects, which compile `src/` to `dist/`.
+ * `build:dev` compiles against the project's generated dev tsconfig.
+ */
+export function configureLibraryCompile(project: TypeScriptProject): void {
+  project.addScripts({
+    'build': 'tsc -p tsconfig.json',
+    'clean': 'find src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
+    'build:dev': `tsc -p ${project.tsconfigDev.fileName}`,
+  });
 }

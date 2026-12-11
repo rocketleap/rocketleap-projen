@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generated file housekeeping > pre-commit hooks still call the format, lint and test scripts 1`] = `
+"repos:
+  - repo: local
+    hooks:
+      - id: yarn-clean
+        name: Clean
+        entry: sh -c "CI=true yarn clean"
+        language: system
+        pass_filenames: false
+      - id: yarn-package
+        name: Packages
+        entry: sh -c "CI=true yarn"
+        language: system
+        pass_filenames: false
+      - id: projen
+        name: projen
+        entry: sh -c "npx projen && git diff --exit-code"
+        language: system
+        pass_filenames: false
+      - id: yarn-format
+        name: Format
+        entry: sh -c "CI=true yarn format:ci"
+        language: system
+        pass_filenames: false
+      - id: yarn-lint
+        name: Lint
+        entry: sh -c "CI=true yarn lint:ci"
+        language: system
+        pass_filenames: false
+      - id: yarn-build
+        name: Build
+        entry: sh -c "CI=true yarn build"
+        language: system
+        pass_filenames: false
+      - id: yarn-test
+        name: Tests
+        entry: sh -c "CI=true yarn test:ci"
+        language: system
+        pass_filenames: false
+"
+`;

@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest';
+
 import { gitIgnore } from '../src/common/git';
 
 describe('gitIgnore', () => {

@@ -1,12 +1,13 @@
 import { CollectionKind, PrimitiveType } from '@jsii/spec';
 import { ProjenStruct, Struct } from '@mrgrain/jsii-struct-builder';
 import { cdk, javascript, JsonPatch } from 'projen';
+
 import { ACTIONS_CONFIGURATION } from './src/common/actions';
-import { configureEsLint, ESLINT_CONFIGURATION } from './src/common/eslint';
+import { configureFormatting, FORMATTING_CONFIGURATION } from './src/common/formatting';
 import { gitIgnore } from './src/common/git';
-import { configurePackageJson } from './src/common/package-json';
+import { configureLinting, LINTING_CONFIGURATION } from './src/common/linting';
 import { JSII_PRE_COMMIT_HOOKS, PreCommitConfig } from './src/common/pre-commit';
-import { PRETTIER_CONFIGURATION } from './src/common/prettier';
+import { configureTesting, TESTING_CONFIGURATION } from './src/common/testing';
 import { YARN_CONFIGURATION } from './src/common/yarn';
 
 const project = new cdk.JsiiProject({
@@ -35,13 +36,16 @@ const project = new cdk.JsiiProject({
   bundledDeps: [],
 
   ...YARN_CONFIGURATION,
-  ...ESLINT_CONFIGURATION,
-  ...PRETTIER_CONFIGURATION,
+  ...LINTING_CONFIGURATION,
+  ...FORMATTING_CONFIGURATION,
+  ...TESTING_CONFIGURATION,
   gitignore: gitIgnore(),
 });
-configureEsLint(project.eslint!);
+project.testTask.prependExec('tsc -p test/tsconfig.json');
+configureTesting(project);
+configureLinting(project, { tsconfigDevFile: project.tsconfigDev.fileName });
+configureFormatting(project);
 new PreCommitConfig(project, { hooks: JSII_PRE_COMMIT_HOOKS });
-configurePackageJson(project, {});
 
 project.release?.publisher.publishToNpm({
   registry: 'registry.npmjs.org',

@@ -13,7 +13,6 @@
     "default": "projen default",
     "docgen": "projen docgen",
     "eject": "projen eject",
-    "eslint": "projen eslint",
     "package": "projen package",
     "package-all": "projen package-all",
     "package:js": "projen package:js",
@@ -21,12 +20,18 @@
     "post-upgrade": "projen post-upgrade",
     "pre-compile": "projen pre-compile",
     "release": "projen release",
-    "test": "projen test",
-    "test:watch": "projen test:watch",
+    "test": "vitest run",
     "unbump": "projen unbump",
     "upgrade": "projen upgrade",
     "watch": "projen watch",
-    "projen": "projen"
+    "projen": "projen",
+    "test:ci": "vitest run",
+    "test:watch": "vitest",
+    "test:update-snapshots": "vitest run -u",
+    "lint": "oxlint --tsconfig test/tsconfig.json --fix",
+    "lint:ci": "oxlint --tsconfig test/tsconfig.json --max-warnings=0",
+    "format": "oxfmt",
+    "format:ci": "oxfmt --check"
   },
   "author": {
     "name": "Rocketleap",
@@ -35,31 +40,23 @@
   },
   "devDependencies": {
     "@mrgrain/jsii-struct-builder": "^0.7.64",
-    "@types/jest": "^30.0.0",
     "@types/node": "^25.0.8",
-    "@typescript-eslint/eslint-plugin": "^8",
-    "@typescript-eslint/parser": "^8",
     "aws-cdk-lib": "^2.235.1",
     "commit-and-tag-version": "^12",
     "constructs": "10.5.0",
-    "eslint": "^8",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jest": "^28.x.x",
-    "eslint-plugin-prettier": "^5.5.5",
-    "jest": "^30.2.0",
-    "jest-junit": "^17",
     "jsii": "~5.9.0",
     "jsii-diff": "^1.125.0",
     "jsii-docgen": "^10.5.0",
     "jsii-pacmak": "^1.125.0",
     "jsii-rosetta": "~5.9.0",
-    "prettier": "^3.8.0",
+    "oxfmt": "~0.82.0",
+    "oxlint": "^1",
+    "oxlint-tsgolint": "^7",
     "projen": "0.101.9",
-    "ts-jest": "^29.4.6",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^8",
+    "vitest": "^5"
   },
   "peerDependencies": {
     "constructs": "^10.5.0",
@@ -80,51 +77,6 @@
   },
   "version": "0.0.0",
   "packageManager": "yarn@4.9.2",
-  "jest": {
-    "coverageProvider": "v8",
-    "testMatch": [
-      "<rootDir>/@(src|test)/**/*(*.)@(spec|test).ts?(x)",
-      "<rootDir>/@(src|test)/**/__tests__/**/*.ts?(x)",
-      "<rootDir>/@(projenrc)/**/*(*.)@(spec|test).ts?(x)",
-      "<rootDir>/@(projenrc)/**/__tests__/**/*.ts?(x)"
-    ],
-    "clearMocks": true,
-    "collectCoverage": true,
-    "coverageReporters": [
-      "json",
-      "lcov",
-      "clover",
-      "cobertura",
-      "text"
-    ],
-    "coverageDirectory": "coverage",
-    "coveragePathIgnorePatterns": [
-      "/node_modules/"
-    ],
-    "testPathIgnorePatterns": [
-      "/node_modules/"
-    ],
-    "watchPathIgnorePatterns": [
-      "/node_modules/"
-    ],
-    "reporters": [
-      "default",
-      [
-        "jest-junit",
-        {
-          "outputDirectory": "test-reports"
-        }
-      ]
-    ],
-    "transform": {
-      "^.+\\.[t]sx?$": [
-        "ts-jest",
-        {
-          "tsconfig": "test/tsconfig.json"
-        }
-      ]
-    }
-  },
   "types": "lib/index.d.ts",
   "jsii": {
     "outdir": "dist",

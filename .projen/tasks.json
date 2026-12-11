@@ -135,20 +135,6 @@
         }
       ]
     },
-    "eslint": {
-      "name": "eslint",
-      "description": "Runs eslint against the codebase",
-      "env": {
-        "ESLINT_USE_FLAT_CONFIG": "false",
-        "NODE_NO_WARNINGS": "1"
-      },
-      "steps": [
-        {
-          "exec": "eslint --ext .ts,.tsx --fix --no-error-on-unmatched-pattern $@ src test build-tools projenrc .projenrc.ts",
-          "receiveArgs": true
-        }
-      ]
-    },
     "install": {
       "name": "install",
       "description": "Install project dependencies and update lockfile (non-frozen)",
@@ -251,20 +237,16 @@
       "description": "Run tests",
       "steps": [
         {
-          "exec": "jest --passWithNoTests --updateSnapshot",
-          "receiveArgs": true
+          "exec": "tsc -p test/tsconfig.json"
         },
         {
-          "spawn": "eslint"
-        }
-      ]
-    },
-    "test:watch": {
-      "name": "test:watch",
-      "description": "Run jest in watch mode",
-      "steps": [
+          "exec": "vitest run"
+        },
         {
-          "exec": "jest --watch"
+          "exec": "oxlint --tsconfig test/tsconfig.json --max-warnings=0"
+        },
+        {
+          "exec": "oxfmt --check"
         }
       ]
     },
@@ -303,7 +285,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@mrgrain/jsii-struct-builder,@types/jest,@types/node,aws-cdk-lib,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,jest,jsii-diff,jsii-pacmak,prettier,ts-jest,ts-node,typescript"
+            "--filter=@mrgrain/jsii-struct-builder,@types/node,aws-cdk-lib,jsii-diff,jsii-pacmak,ts-node,typescript"
           ]
         },
         {
@@ -315,31 +297,23 @@
             "up",
             "-R",
             "@mrgrain/jsii-struct-builder",
-            "@types/jest",
             "@types/node",
-            "@typescript-eslint/eslint-plugin",
-            "@typescript-eslint/parser",
             "aws-cdk-lib",
             "commit-and-tag-version",
             "constructs",
-            "eslint-config-prettier",
-            "eslint-import-resolver-typescript",
-            "eslint-plugin-import",
-            "eslint-plugin-jest",
-            "eslint-plugin-prettier",
-            "eslint",
-            "jest",
-            "jest-junit",
             "jsii-diff",
             "jsii-docgen",
             "jsii-pacmak",
             "jsii-rosetta",
             "jsii",
-            "prettier",
+            "oxfmt",
+            "oxlint-tsgolint",
+            "oxlint",
             "projen",
-            "ts-jest",
             "ts-node",
-            "typescript"
+            "typescript",
+            "vite",
+            "vitest"
           ]
         },
         {

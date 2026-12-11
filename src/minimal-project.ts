@@ -1,7 +1,8 @@
 import { javascript, typescript } from 'projen';
 
+import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
-import { PRETTIER_CONFIGURATION } from './common/prettier';
+import { TESTING_CONFIGURATION } from './common/testing';
 import { createYarnConfiguration } from './common/yarn';
 import { addRocketleapLicense } from './license';
 
@@ -38,14 +39,14 @@ export interface RocketleapPlatformMinimalProjectOptions extends javascript.Node
  *  - A `main` default release branch.
  *  - Yarn 4 (Berry) configured against the rocketleap registry.
  *  - The rocketleap git defaults (line endings, attributes).
- *  - The rocketleap prettier defaults.
+ *  - The rocketleap formatting defaults.
  *  - A `.projenrc.ts` (TypeScript projenrc) backed by a minimal
  *    `tsconfig.projen.json` for compilation — does not promote the
  *    whole project to TypeScript.
  *  - GitHub Mergify and the projen-default workflows disabled — the
  *    rocketleap workflows live in the internal subclass.
  *
- * Deliberately does NOT bring CDK config, ESLint, SWC, jest, project-wide
+ * Deliberately does NOT bring CDK config, linting, SWC, testing, project-wide
  * TypeScript compilation, or sample `src/` / `test/` scaffolding. Repos
  * that need those should use one of the CDK project types instead.
  */
@@ -74,7 +75,8 @@ export class RocketleapPlatformMinimalProject extends javascript.NodeProject {
       autoDetectBin: false,
 
       ...createYarnConfiguration(company),
-      ...PRETTIER_CONFIGURATION,
+      ...FORMATTING_CONFIGURATION,
+      ...TESTING_CONFIGURATION,
       gitignore: gitIgnore(options.gitignore),
     });
 
@@ -101,6 +103,7 @@ export class RocketleapPlatformMinimalProject extends javascript.NodeProject {
     // the last known-good combo.
     this.addDevDeps('ts-node@~10.9', 'typescript@~5.6', '@types/node@~22');
 
+    configureFormatting(this);
     addRocketleapLicense(this);
   }
 }
