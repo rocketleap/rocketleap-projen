@@ -53,7 +53,7 @@ const DISABLED_CORRECTNESS_RULES = [
 ];
 
 const REMOVED_DEV_DEPENDENCY =
-  /^(eslint.*|@eslint\/.*|@typescript-eslint\/.*|prettier|jest.*|ts-jest|@types\/jest|@swc\/jest|@jest\/.*)$/;
+  /^(eslint.*|@eslint\/.*|@typescript-eslint\/.*|prettier|jest.*|ts-jest|@types\/jest|@swc\/.*|@jest\/.*)$/;
 
 type PackageJson = { scripts: Record<string, string>; devDependencies: Record<string, string>; jest?: unknown };
 type Tasks = { tasks: Record<string, { steps?: Array<{ exec?: string }> }> };
@@ -223,7 +223,7 @@ describe('scripts', () => {
 describe('toolchain dependencies', () => {
   test.each(CDK_PROJECTS)('%s project declares the new toolchain', (_, factory) => {
     const devDependencies = (synth(factory)['package.json'] as PackageJson).devDependencies;
-    for (const name of ['oxlint', 'oxlint-tsgolint', 'oxfmt', 'vitest', 'vite', 'vitest-mock-extended', '@swc/core']) {
+    for (const name of ['oxlint', 'oxlint-tsgolint', 'oxfmt', 'vitest', 'vite', 'vitest-mock-extended']) {
       expect(devDependencies).toHaveProperty([name]);
     }
     expect(Object.keys(devDependencies).filter((name) => REMOVED_DEV_DEPENDENCY.test(name))).toEqual([]);

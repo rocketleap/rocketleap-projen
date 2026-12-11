@@ -412,7 +412,7 @@ export function addActionBuildWorkflow(project: Project): void {
             {
               // Exclude `node_modules` — actions/upload-artifact packs into
               // a zip that loses the execute bit on native binaries (esbuild,
-              // swc, ...). The synth job reinstalls via the yarn cache
+              // oxlint, ...). The synth job reinstalls via the yarn cache
               // instead, which is fast and preserves permissions correctly.
               name: 'Upload build workspace',
               uses: ACTIONS.uploadArtifact,

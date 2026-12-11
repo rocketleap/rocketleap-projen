@@ -1,5 +1,6 @@
+import { TypeScriptModuleResolution } from 'projen/lib/javascript';
 import { NodeProject } from 'projen/lib/javascript/node-project';
-import { TypeScriptProject } from 'projen/lib/typescript';
+import { TypeScriptProject, TypeScriptRunner } from 'projen/lib/typescript';
 
 export const COMPILE_TARGET = 'ES2022';
 
@@ -13,6 +14,7 @@ export const COMMON_COMPILE_CONFIGURATION = {
   experimentalDecorators: true,
   inlineSourceMap: true,
   inlineSources: true,
+  isolatedModules: true,
   lib: ['es2022'],
   module: 'NodeNext',
   noEmitOnError: false,
@@ -32,21 +34,29 @@ export const COMMON_COMPILE_CONFIGURATION = {
 };
 
 /**
+ * Compiler options for CDK application projects: ESM sources run by tsx, type-checked by tsc without emit.
+ */
+export const CDK_APP_COMPILER_OPTIONS = {
+  ...COMMON_COMPILE_CONFIGURATION,
+  module: 'ESNext',
+  moduleResolution: TypeScriptModuleResolution.BUNDLER,
+  noEmit: true,
+};
+
+/**
  * Compile configuration for CDK application projects.
  */
 export const COMPILE_CONFIGURATION = {
   tsconfig: {
     compilerOptions: {
-      rootDir: '.',
-      outDir: '.',
-      ...COMMON_COMPILE_CONFIGURATION,
+      ...CDK_APP_COMPILER_OPTIONS,
     },
     include: ['src/**/*.ts', 'bin/**/*.ts'],
     exclude: ['cdk.out', 'node_modules'],
   },
   tsconfigDev: {
     compilerOptions: {
-      ...COMMON_COMPILE_CONFIGURATION,
+      ...CDK_APP_COMPILER_OPTIONS,
     },
     include: ['src/**/*.ts', 'bin/**/*.ts', 'test/**/*.ts'],
   },
@@ -74,29 +84,25 @@ export const LIBRARY_COMPILE_CONFIGURATION = {
 };
 
 /**
- * SWC configuration for fast transpilation of the TypeScript projenrc and CDK commands.
- * SWC only transpiles; type checking remains via tsc in the build step.
+ * Runs `.projenrc.ts` with tsx.
+ * Returns a fresh runner per call because a projen runner attaches to a single project.
  */
-export const SWC_CONFIGURATION = {
-  projenrcTs: true,
-  projenrcTsOptions: { swc: true },
-};
-
-/**
- * Configures SWC-related settings that must be applied after project construction.
- */
-export function configureSwc(project: NodeProject): void {
-  project.addDevDeps('@swc/core');
+export function projenrcConfiguration() {
+  return {
+    projenrcTs: true,
+    projenrcTsOptions: { runner: TypeScriptRunner.tsx() },
+  };
 }
 
 /**
- * Adds the `build`, `clean` and `watch` scripts for CDK application projects, which compile in place.
+ * Adds the `build`, `clean` and `watch` scripts for CDK application projects, which type-check without emitting.
+ * `clean` removes `.js` and `.d.ts` files left behind by a template version that compiled in place.
  */
 export function configureCompile(project: NodeProject): void {
   project.addScripts({
-    build: 'tsc',
+    build: 'tsc --noEmit',
     clean: 'find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete',
-    watch: 'tsc -w',
+    watch: 'tsc --noEmit -w',
   });
 }
 

@@ -9,9 +9,8 @@ import {
   COMPILE_CONFIGURATION,
   configureCompile,
   configureLibraryCompile,
-  configureSwc,
   LIBRARY_COMPILE_CONFIGURATION,
-  SWC_CONFIGURATION,
+  projenrcConfiguration,
 } from './common/compile';
 import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
@@ -31,6 +30,8 @@ import { addRocketleapLicense } from './license';
  * This project type generates a fully configured AWS CDK TypeScript application
  * with Rocketleap's standard configuration including formatting, linting, testing,
  * Yarn Berry, and pre-commit hooks.
+ *
+ * Projects are ESM, run TypeScript with tsx, and type-check with tsc without emitting JavaScript.
  *
  * Use PlatformCdkProject for platform infrastructure (includes license).
  * Use WorkloadCdkProject for customer workloads (no license).
@@ -52,6 +53,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       packageName: `@${company}/${project}`,
 
       sampleCode: false,
+      app: options.app ?? 'yarn tsx bin/main.ts',
 
       cdkVersion: cdkVersion,
       constructsVersion: constructVersion,
@@ -77,15 +79,19 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
         featureFlags: options.featureFlags,
         recommendedFeatureFlags: options.recommendedFeatureFlags,
       }),
-      ...SWC_CONFIGURATION,
+      ...projenrcConfiguration(),
       gitignore: gitIgnore(options.gitignore),
     });
 
     this.company = company;
     this.projectName = project;
 
+    this.package.addField('type', 'module');
+    this.deps.removeDependency('ts-node');
+    this.tsconfig!.file.addDeletionOverride('compilerOptions.rootDir');
+    this.tsconfig!.file.addDeletionOverride('compilerOptions.outDir');
+
     configureTaskPath(this);
-    configureSwc(this);
     configureTesting(this);
     configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
     configureFormatting(this);
@@ -102,6 +108,7 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       '@types/aws-lambda@8.10.159',
       '@types/js-yaml@4.0.9',
       'vitest-mock-extended@^6',
+      'tsx',
     ];
     const dependencies = [
       `@rocketleap/building-blocks-cdk@npm:@${company}/building-blocks-cdk@${buildingBlocksVersion}`,
@@ -199,12 +206,11 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
       ...LINTING_CONFIGURATION,
       ...FORMATTING_CONFIGURATION,
       ...TESTING_CONFIGURATION,
-      ...SWC_CONFIGURATION,
+      ...projenrcConfiguration(),
       gitignore: gitIgnore(options.gitignore),
     });
 
     configureTaskPath(this);
-    configureSwc(this);
     configureTesting(this);
     configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
     configureFormatting(this);
