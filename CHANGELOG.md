@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0:
+## 1.30.0:
 
 ### Migrate workload and platform projects to ESM with tsx
 
@@ -100,8 +100,8 @@ new NodejsFunction(this, 'Handler', {
 
 **Customer action:**
 
-1. Bump `@rocketleap/rocketleap-projen` to `^2.0.0` explicitly in `.projenrc.ts` or `package.json`. A caret range on 1.x never picks up the new major. If you use `@rocketleap/rocketleap-projen-internal` or `@rocketleap/rocketleap-projen-momo`, bump that wrapper to its 2.x release instead. Its 1.x releases peer on `@rocketleap/rocketleap-projen` 1.x. In the same edit, if `.projenrc.ts` sets a custom `app`, change it from `yarn ts-node --prefer-ts-exts ...` to `yarn tsx ...` as shown above. Do this before any `npx projen` run, because no later step reruns projen to update `cdk.json`.
-2. Run `npx projen` until `.projen/tasks.json` runs `.projenrc.ts` with tsx. Each run uses the runner the previous run wrote. With 2.x already installed, the first run still uses ts-node and writes the tsx task, and the second run uses tsx. If you only bumped `.projenrc.ts` and have not run `yarn`, the first run loads 1.x and installs 2.x, so tsx takes over from the third run. If a run fails, run `npx tsx .projenrc.ts` instead.
+1. Bump `@rocketleap/rocketleap-projen` to `^1.30.0` in `.projenrc.ts` or `package.json`. Any `^1.x` range also picks up 1.30.0 on a Dependabot update or lockfile refresh, so apply these steps in the same PR that takes the bump, otherwise CI fails. If you use `@rocketleap/rocketleap-projen-internal` or `@rocketleap/rocketleap-projen-momo`, you do not need to bump the wrapper, its peer range already accepts 1.30.0. In the same edit, if `.projenrc.ts` sets a custom `app`, change it from `yarn ts-node --prefer-ts-exts ...` to `yarn tsx ...` as shown above. Do this before any `npx projen` run, because no later step reruns projen to update `cdk.json`.
+2. Run `npx projen` until `.projen/tasks.json` runs `.projenrc.ts` with tsx. Each run uses the runner the previous run wrote. With 1.30.0 already installed, the first run still uses ts-node and writes the tsx task, and the second run uses tsx. If you only bumped `.projenrc.ts` and have not run `yarn`, the first run loads the old version and installs 1.30.0, so tsx takes over from the third run. If a run fails, run `npx tsx .projenrc.ts` instead.
 3. Run `yarn`. This installs tsx and removes `@swc/core`.
 4. Run `yarn clean` once to delete the stale `.js` and `.d.ts` files next to your sources.
 5. Apply the `__dirname`, `__filename`, `require`, `export type` and Lambda asset changes above. The upgrade does not touch `bin/**`, so edit your entry points yourself. Library projects stay CommonJS: skip the `__dirname`, `__filename`, `require` and Lambda asset changes, but still apply the `export type` change.
