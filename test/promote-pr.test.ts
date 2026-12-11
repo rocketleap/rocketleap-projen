@@ -1,5 +1,5 @@
 import { execFileSync, execSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -107,31 +107,6 @@ describe('action-promote-pr.yml against a squash-only repository', () => {
   test('the promotion branch has exactly the tree of the promoted branch', () => {
     const runner = buildPromotionBranch('dev', 'production');
     expect(git(runner, 'rev-parse', 'HEAD^{tree}')).toBe(git(runner, 'rev-parse', 'origin/dev^{tree}'));
-  });
-
-  function promotedCommits(): string[] {
-    return readFileSync(join(dir, 'github-output'), 'utf8')
-      .split('\n')
-      .filter((line) => line.startsWith('- '));
-  }
-
-  test('the PR body lists only the commits since the last promotion', () => {
-    buildPromotionBranch('dev', 'production');
-    const commits = promotedCommits();
-    expect(commits).toHaveLength(1);
-    expect(commits[0]).toContain('feat: a=3');
-  });
-
-  test('the PR body falls back to the commits missing from production when no promoted state is found', () => {
-    const work = join(dir, 'work');
-    git(work, 'checkout', '-q', 'production');
-    commit(work, 'fix: hotfix on production', { 'c.txt': 'hotfix\n' });
-    git(work, 'push', '-q', 'origin', 'production');
-    buildPromotionBranch('dev', 'production');
-    const commits = promotedCommits();
-    expect(commits).toHaveLength(2);
-    expect(commits[0]).toContain('feat: a=3');
-    expect(commits[1]).toContain('feat: a=2');
   });
 
   test('one promotion branch is updated per run instead of a new timestamped branch', () => {

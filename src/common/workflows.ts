@@ -802,11 +802,8 @@ export function addPushMainWorkflow(project: Project, stages: PipelineStage[], c
 }
 
 /**
- * Emits `action-promote-pr.yml`: a reusable workflow that opens or updates
- * the pull request promoting `source-branch` onto `target-branch`. The PR
- * branch is one commit on top of `target-branch` carrying the tree of
- * `source-branch`, so squash-merged promotions never conflict. The PR body
- * lists the commits since the last promoted state of `source-branch`.
+ * Emits `action-promote-pr.yml`: a reusable workflow that opens a new,
+ * timestamped pull request promoting `source-branch` onto `target-branch`.
  *
  * Only generated under `PromotionStrategy.PR`.
  */
@@ -847,7 +844,9 @@ export function addActionPromotePrWorkflow(project: Project): void {
           'runs-on': 'ubuntu-latest',
           'steps': [
             {
-              // Full history, so the commit list can find the last promoted state.
+              // fetch-depth: 0 — the promotion branch is reset onto another
+              // branch's tip and then pushed. From a shallow clone that push
+              // fails with "shallow update not allowed".
               name: 'Checkout',
               uses: 'actions/checkout@v6',
               with: {
@@ -856,10 +855,10 @@ export function addActionPromotePrWorkflow(project: Project): void {
               },
             },
             {
-              name: 'Stage the promoted tree',
+              name: 'Reset onto the promoted branch',
               run: [
                 'git fetch origin ${{ inputs.source-branch }}',
-                'git read-tree -u --reset origin/${{ inputs.source-branch }}',
+                'git reset --hard origin/${{ inputs.source-branch }}',
               ].join('\n'),
             },
             {
@@ -868,9 +867,7 @@ export function addActionPromotePrWorkflow(project: Project): void {
               run: [
                 'git fetch origin ${{ inputs.target-branch }}',
                 'sha=$(git rev-parse origin/${{ inputs.source-branch }})',
-                'target_tree=$(git rev-parse "origin/${{ inputs.target-branch }}^{tree}")',
-                "since=$(git log --format='%H %T' origin/${{ inputs.source-branch }} | awk -v t=\"$target_tree\" '$2 == t && !c { c = $1 } END { print c }')",
-                'log=$(git log --no-merges --format=\'- %h %s (%an)\' "${since:-origin/${{ inputs.target-branch }}}..origin/${{ inputs.source-branch }}")',
+                "log=$(git log --no-merges --format='- %h %s (%an)' origin/${{ inputs.target-branch }}..origin/${{ inputs.source-branch }})",
                 'if [ -z "$log" ]; then log=\'- No new commits; the branches are identical.\'; fi',
                 'echo "sha=$sha" >> "$GITHUB_OUTPUT"',
                 'echo "short=${sha:0:7}" >> "$GITHUB_OUTPUT"',
@@ -881,21 +878,16 @@ export function addActionPromotePrWorkflow(project: Project): void {
               ].join('\n'),
             },
             {
-              // One branch per source and target, updated in place and deleted once nothing is left to promote.
+              // Timestamped branch per promotion, so each promotion is its own PR and they are merged in order.
               name: 'Create promotion PR',
               id: 'cpr',
               uses: 'peter-evans/create-pull-request@v8',
               with: {
                 'title':
                   'Promote ${{ inputs.source-branch }} to ${{ inputs.target-branch }} (${{ steps.describe.outputs.short }})',
-                'commit-message': [
-                  'Promote ${{ inputs.source-branch }} to ${{ inputs.target-branch }} (${{ steps.describe.outputs.short }})',
-                  '',
-                  'Source: ${{ steps.describe.outputs.sha }}',
-                ].join('\n'),
                 'base': '${{ inputs.target-branch }}',
                 'branch': 'promote-${{ inputs.source-branch }}-to-${{ inputs.target-branch }}',
-                'delete-branch': true,
+                'branch-suffix': 'timestamp',
                 'body': [
                   'Promotes `${{ inputs.source-branch }}` at ${{ steps.describe.outputs.sha }} onto `${{ inputs.target-branch }}`.',
                   '',

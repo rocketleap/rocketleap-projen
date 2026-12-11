@@ -765,15 +765,13 @@ describe('pipeline.promotionStrategy', () => {
       expect(promote).toContain('uses: peter-evans/create-pull-request@v8');
       expect(promote).toContain('base: ${{ inputs.target-branch }}');
       expect(promote).toContain('branch: promote-${{ inputs.source-branch }}-to-${{ inputs.target-branch }}');
-      // The commit list walks the source history for the last promoted state.
+      // Pushing a branch reset onto another branch's tip needs full history.
       expect(promote).toMatch(/fetch-depth: ['"]?0['"]?/);
     });
 
-    test('each run updates the single promotion PR describing the promoted commits', () => {
+    test('each promotion opens a new timestamped PR describing the promoted commits', () => {
       const promote = synthWith(prStrategy)['.github/workflows/action-promote-pr.yml'];
-      expect(promote).not.toContain('branch-suffix');
-      expect(promote).toContain('delete-branch: true');
-      expect(promote).toContain('git read-tree -u --reset origin/${{ inputs.source-branch }}');
+      expect(promote).toContain('branch-suffix: timestamp');
       expect(promote).toContain('## Commits');
       expect(promote).toContain('steps.describe.outputs.sha');
     });
