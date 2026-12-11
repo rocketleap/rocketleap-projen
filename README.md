@@ -34,11 +34,12 @@ Existing projects can adopt the projen templates and get managed by `projen`.
 2. Create or replace the `.projenrc.ts` file using the appropriate project type:
 
    ```typescript
-   import { PlatformCdkProject } from '@rocketleap/rocketleap-projen';
+   import { RocketleapPlatformCdkProject } from '@rocketleap/rocketleap-projen';
 
-   const project = new PlatformCdkProject({
+   const project = new RocketleapPlatformCdkProject({
      company: '<company>',
      project: '<project>',
+     pipeline: { stages: [{ environment: 'dev' }, { environment: 'prod', promotion: true }] },
    });
 
    project.synth();
@@ -179,7 +180,7 @@ formatting.configureFormatting(project);
 
 ## Project Types
 
-### PlatformCdkProject
+### RocketleapPlatformCdkProject
 
 Use for **platform infrastructure** code (e.g., root-cdk, vpc-cdk, iam-cdk, security-cdk).
 
@@ -187,17 +188,18 @@ Use for **platform infrastructure** code (e.g., root-cdk, vpc-cdk, iam-cdk, secu
 - For code that is part of the licensed platform
 
 ```typescript
-import { PlatformCdkProject } from '@rocketleap/rocketleap-projen';
+import { RocketleapPlatformCdkProject } from '@rocketleap/rocketleap-projen';
 
-const project = new PlatformCdkProject({
+const project = new RocketleapPlatformCdkProject({
   company: 'rocketleap',
   project: 'root-cdk',
+  pipeline: { stages: [{ environment: 'dev' }, { environment: 'prod', promotion: true }] },
 });
 
 project.synth();
 ```
 
-### WorkloadCdkProject
+### RocketleapWorkloadCdkProject
 
 Use for **customer workload** code that runs on the platform.
 
@@ -205,19 +207,16 @@ Use for **customer workload** code that runs on the platform.
 - For customer-specific application infrastructure
 
 ```typescript
-import { WorkloadCdkProject } from '@rocketleap/rocketleap-projen';
+import { RocketleapWorkloadCdkProject } from '@rocketleap/rocketleap-projen';
 
-const project = new WorkloadCdkProject({
+const project = new RocketleapWorkloadCdkProject({
   company: 'acme',
   project: 'my-app-cdk',
+  pipeline: { stages: [{ environment: 'dev' }, { environment: 'prod', promotion: true }] },
 });
 
 project.synth();
 ```
-
-### RocketleapCdkProject (Base)
-
-The base class used by both project types. Can be used directly if you need custom license handling.
 
 ## Options
 
@@ -225,6 +224,7 @@ The base class used by both project types. Can be used directly if you need cust
 | ------------------------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------- |
 | `company`                 | Yes      | -           | The company identifier used for package scoping                                                      |
 | `project`                 | Yes      | -           | The project name                                                                                     |
+| `pipeline`                | Yes      | -           | The stages of the generated pipeline workflows, see [Pipeline](#pipeline)                            |
 | `cdkVersion`              | No       | `'2.232.1'` | The AWS CDK version to use                                                                           |
 | `constructVersion`        | No       | `'10.4.4'`  | The constructs library version                                                                       |
 | `buildingBlocksVersion`   | No       | `'0.104.1'` | The Rocketleap building blocks CDK version                                                           |
@@ -236,9 +236,8 @@ The base class used by both project types. Can be used directly if you need cust
 Pass `gitignore` to add patterns on top of the Rocketleap defaults (e.g. for a workload that bundles Python alongside the CDK):
 
 ```typescript
-new WorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
+new RocketleapWorkloadCdkProject({
+  // ...your existing options
   gitignore: ['.venv/', 'pyproject.toml.bak'],
 });
 ```
@@ -250,9 +249,8 @@ Your patterns are prepended to the Rocketleap defaults and duplicates are droppe
 Pass `additionalPreCommitHooks` to add hooks after the Rocketleap defaults (e.g. a secret scanner):
 
 ```typescript
-new WorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
+new RocketleapWorkloadCdkProject({
+  // ...your existing options
   additionalPreCommitHooks: [
     { id: 'gitleaks', name: 'Secrets', entry: 'gitleaks protect --staged', passFilenames: false },
   ],
@@ -272,25 +270,25 @@ By default, `cdk.json` contains every recommended feature flag of the installed 
 An existing CDK app that was deployed without the recommended flags would change many resources on its first deployment through the template. Opt out to keep its current behaviour:
 
 ```typescript
-new WorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
+new RocketleapWorkloadCdkProject({
+  // ...your existing options
   recommendedFeatureFlags: false,
 });
 ```
 
 `cdk.json` then contains only your `featureFlags` and your `context`.
 
+Opting out also leaves `@aws-cdk/core:defaultCrossStackReferences` unset, so CDK uses `strong` references (exports). If the app is deployed with `weak` or `both`, pin that value in `featureFlags`, see [Cross-stack references](#cross-stack-references).
+
 Only opt out for an app that was never deployed with the recommended flags. Switching a project that was already deployed with them to `false` removes those flags and changes the synthesized templates. Run `cdk diff` before deploying any change to this setting.
 
 ### Enabling flags incrementally
 
-After opting out, add flags to `featureFlags` one at a time and run `cdk diff` for each one:
+After opting out, add flags to `featureFlags` one at a time. For each flag, run `npx projen` and `yarn diff <env>`, deploy to the development environment and verify the workload, then promote the change to the other environments:
 
 ```typescript
-new WorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
+new RocketleapWorkloadCdkProject({
+  // ...your existing options
   recommendedFeatureFlags: false,
   featureFlags: {
     flags: {
@@ -315,9 +313,8 @@ When the following flags are absent, CDK falls back to weaker legacy security de
 With the recommended flags on, each entry in `featureFlags` overrides that one flag and every other recommended flag stays as it is. For example, keep the recommended set but turn one flag off:
 
 ```typescript
-new WorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
+new RocketleapWorkloadCdkProject({
+  // ...your existing options
   featureFlags: {
     flags: {
       '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup': false,
@@ -328,7 +325,7 @@ new WorkloadCdkProject({
 
 With `recommendedFeatureFlags: false`, `featureFlags` is the complete, explicit list of flags and does not change when `aws-cdk-lib` is upgraded. This is the recommended way for a migrating app, such as an existing customer app, to manage its flags.
 
-`context` still overrides both the recommended flags and `featureFlags`. The presets in `awscdk.CdkFeatureFlags.V2` from `projen`, such as `NONE` and `ALL`, also work as `featureFlags` and are merged the same way.
+`context` still overrides both the recommended flags and `featureFlags`. The presets in `awscdk.CdkFeatureFlags.V2` from `projen`, such as `NONE` and `ALL`, also work as `featureFlags` and are merged the same way. With the recommended flags on, `NONE` therefore adds nothing and keeps every recommended flag. To drop the recommended flags, set `recommendedFeatureFlags: false`.
 
 ### Cross-stack references
 
@@ -339,9 +336,8 @@ An app that is already deployed with `strong` references cannot switch to `weak`
 Until the app is migrated, pin its current value through `featureFlags`:
 
 ```typescript
-new WorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
+new RocketleapWorkloadCdkProject({
+  // ...your existing options
   featureFlags: {
     flags: {
       '@aws-cdk/core:defaultCrossStackReferences': 'strong',
@@ -352,7 +348,7 @@ new WorkloadCdkProject({
 
 ## Generated scripts
 
-Every project generated by `PlatformCdkProject` / `WorkloadCdkProject` gets these `package.json` scripts. Most take a positional argument: the **deployment** — the env name (`bin/<env>.ts`) or the `env/workload` pair (`bin/<env>/<workload>.ts`). Under Yarn, `$0` is the first positional argument.
+Every project generated by `RocketleapPlatformCdkProject` / `RocketleapWorkloadCdkProject` gets these `package.json` scripts. Most take a positional argument: the **deployment** — the env name (`bin/<env>.ts`) or the `env/workload` pair (`bin/<env>/<workload>.ts`). Under Yarn, `$0` is the first positional argument.
 
 **Convention — the `:ci` variants are the versions used by CI pipelines and pre-commit hooks.** The plain scripts (`format`, `deploy`, `diff`, ...) are developer-facing and often interactive; the `:ci` scripts are non-interactive, fail fast, and take slightly different arguments matched to what the generated GitHub Actions workflows pass in. Use the plain scripts locally; the pipeline calls the `:ci` scripts.
 
