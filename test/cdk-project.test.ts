@@ -259,3 +259,148 @@ describe.each([
     });
   });
 });
+
+type PackageJson = { type?: string; scripts: Record<string, string>; devDependencies: Record<string, string> };
+type TsConfig = { compilerOptions: Record<string, unknown>; include: string[] };
+type Tasks = { tasks: Record<string, { env?: Record<string, string>; steps: Record<string, unknown>[] }> };
+
+function expectNoSwc(snapshot: Record<string, unknown>): void {
+  expect(JSON.stringify(snapshot)).not.toMatch(/swc/i);
+}
+
+function expectIsolatedModules(snapshot: Record<string, unknown>, files: string[]): void {
+  for (const file of files) {
+    expect((snapshot[file] as TsConfig).compilerOptions.isolatedModules).toBe(true);
+  }
+}
+
+const CDK_RUNTIME_SCRIPTS = [
+  'synth',
+  'list',
+  'bootstrap',
+  'diff',
+  'diff:ci',
+  'synth:ci',
+  'deploy',
+  'destroy',
+  'destroy:ci',
+];
+
+describe.each([
+  ['platform', RocketleapPlatformCdkProject],
+  ['workload', RocketleapWorkloadCdkProject],
+])('%s project runs ESM with tsx and type-checks without emit', (_, Project) => {
+  const project = new Project({
+    company: 'test',
+    project: 'test-cdk',
+    pipeline: { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] },
+  });
+  const snapshot = Testing.synth(project);
+  const packageJson = snapshot['package.json'] as PackageJson;
+  const tasks = snapshot['.projen/tasks.json'] as Tasks;
+
+  test('package.json is an ES module with tsx and without ts-node', () => {
+    expect(packageJson.type).toBe('module');
+    expect(packageJson.devDependencies).toHaveProperty('tsx');
+    expect(packageJson.devDependencies).not.toHaveProperty('ts-node');
+  });
+
+  test.each(CDK_RUNTIME_SCRIPTS)('%s script runs the app with yarn tsx', (script) => {
+    expect(packageJson.scripts[script]).toContain('--app "yarn tsx ');
+    expect(packageJson.scripts[script]).not.toMatch(/ts-node|--swc|--prefer-ts-exts/);
+  });
+
+  test('deploy:ci deploys the synthesized assembly without a TypeScript runtime', () => {
+    expect(packageJson.scripts['deploy:ci']).toBe(
+      'cdk deploy --concurrency 10 --ci --all --require-approval never --app "$0";',
+    );
+  });
+
+  test('build and watch type-check without emitting, clean is unchanged', () => {
+    expect(packageJson.scripts.build).toBe('tsc --noEmit');
+    expect(packageJson.scripts.watch).toBe('tsc --noEmit -w');
+    expect(packageJson.scripts.clean).toBe('find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete');
+  });
+
+  test('tests run with vitest without extra Node options', () => {
+    expect(packageJson.scripts.test).toBe('vitest run');
+    expect(tasks.tasks.test.env).toBeUndefined();
+  });
+
+  test('no SWC in dependencies, configuration or tasks', () => {
+    expectNoSwc(snapshot);
+  });
+
+  test('tsconfig files enable isolatedModules for single-file transpilers', () => {
+    expectIsolatedModules(snapshot, [project.tsconfig!.fileName, project.tsconfigDev.fileName]);
+  });
+
+  test('projen default task runs .projenrc.ts with tsx', () => {
+    expect(tasks.tasks.default.steps).toEqual([{ execArgs: ['tsx', '.projenrc.ts'] }]);
+  });
+
+  test('cdk.json runs the app with yarn tsx', () => {
+    expect((snapshot['cdk.json'] as { app: string }).app).toBe('yarn tsx bin/main.ts');
+  });
+
+  test('tsconfig.json targets ESM with bundler resolution and no emit', () => {
+    const tsconfig = snapshot[project.tsconfig!.fileName] as TsConfig;
+    expect(tsconfig.compilerOptions).toMatchObject({ noEmit: true, module: 'ESNext', moduleResolution: 'bundler' });
+    expect(tsconfig.compilerOptions).not.toHaveProperty('rootDir');
+    expect(tsconfig.compilerOptions).not.toHaveProperty('outDir');
+    expect(tsconfig.include).toEqual(['src/**/*.ts', 'bin/**/*.ts']);
+  });
+
+  test('dev tsconfig targets ESM with bundler resolution and no emit', () => {
+    const tsconfigDev = snapshot[project.tsconfigDev.fileName] as TsConfig;
+    expect(tsconfigDev.compilerOptions).toMatchObject({ noEmit: true, module: 'ESNext', moduleResolution: 'bundler' });
+    expect(tsconfigDev.compilerOptions).not.toHaveProperty('outDir');
+    expect(tsconfigDev.include).toEqual(expect.arrayContaining(['src/**/*.ts', 'bin/**/*.ts', 'test/**/*.ts']));
+  });
+
+  test('runtime and module configuration matches the snapshot', () => {
+    expect({
+      'package.json': { type: packageJson.type, scripts: packageJson.scripts },
+      'tsconfig.json': snapshot[project.tsconfig!.fileName],
+      '.projen/tasks.json': { default: tasks.tasks.default, test: tasks.tasks.test },
+      'cdk.json': { app: (snapshot['cdk.json'] as { app: string }).app },
+    }).toMatchSnapshot();
+  });
+});
+
+test('library project keeps CommonJS output to dist and runs .projenrc.ts with tsx', () => {
+  const project = new RocketleapLibraryCdkProject({
+    company: 'rocketleap',
+    project: 'building-blocks-cdk',
+  });
+
+  const snapshot = Testing.synth(project);
+  const packageJson = snapshot['package.json'] as PackageJson;
+  const tasks = snapshot['.projen/tasks.json'] as Tasks;
+  const tsconfig = snapshot[project.tsconfig!.fileName] as TsConfig;
+  expect(packageJson.type).toBeUndefined();
+  expect(tsconfig.compilerOptions).toMatchObject({ outDir: 'dist', module: 'NodeNext' });
+  expect(tsconfig.compilerOptions).not.toHaveProperty('noEmit');
+  expect(tasks.tasks.default.steps).toEqual([{ execArgs: ['tsx', '.projenrc.ts'] }]);
+  expectNoSwc(snapshot);
+  expectIsolatedModules(snapshot, [project.tsconfig!.fileName, project.tsconfigDev.fileName]);
+});
+
+describe.each([
+  ['platform', RocketleapPlatformCdkProject],
+  ['workload', RocketleapWorkloadCdkProject],
+])('%s project cdk app', (_, Project) => {
+  test.each([
+    ['default', undefined, 'yarn tsx bin/main.ts'],
+    ['user-supplied', 'yarn tsx bin/custom-app.ts', 'yarn tsx bin/custom-app.ts'],
+  ])('cdk.json keeps the %s app', (__, app, expected) => {
+    const project = new Project({
+      company: 'test',
+      project: 'test-cdk',
+      pipeline: { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] },
+      app,
+    });
+
+    expect((Testing.synth(project)['cdk.json'] as { app: string }).app).toBe(expected);
+  });
+});

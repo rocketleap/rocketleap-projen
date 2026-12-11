@@ -62,7 +62,7 @@ export interface RocketleapPlatformMinimalProjectOptions extends javascript.Node
  *  - GitHub Mergify and the projen-default workflows disabled — the
  *    rocketleap workflows live in the internal subclass.
  *
- * Deliberately does NOT bring CDK config, linting, SWC, testing, project-wide
+ * Deliberately does NOT bring CDK config, linting, testing, project-wide
  * TypeScript compilation, or sample `src/` / `test/` scaffolding. Repos
  * that need those should use one of the CDK project types instead.
  */

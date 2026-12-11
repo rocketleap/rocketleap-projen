@@ -1,0 +1,245 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`platform project runs ESM with tsx and type-checks without emit > runtime and module configuration matches the snapshot 1`] = `
+{
+  ".projen/tasks.json": {
+    "default": {
+      "description": "Synthesize project files",
+      "name": "default",
+      "steps": [
+        {
+          "execArgs": [
+            "tsx",
+            ".projenrc.ts",
+          ],
+        },
+      ],
+    },
+    "test": {
+      "description": "Run tests",
+      "name": "test",
+      "steps": [
+        {
+          "exec": "vitest run",
+        },
+        {
+          "exec": "oxlint --tsconfig test/tsconfig.json --max-warnings=0",
+        },
+        {
+          "exec": "oxfmt --check",
+        },
+      ],
+    },
+  },
+  "cdk.json": {
+    "app": "yarn tsx bin/main.ts",
+  },
+  "package.json": {
+    "scripts": {
+      "bootstrap": "cdk bootstrap --output cdk.out/$0/ --app "yarn tsx bin/$0.ts";",
+      "build": "tsc --noEmit",
+      "bundle": "projen bundle",
+      "clean": "find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete",
+      "clobber": "projen clobber",
+      "compile": "projen compile",
+      "default": "projen default",
+      "deploy": "cdk deploy --concurrency 10 --require-approval never --output cdk.out/$0/ -e --app "yarn tsx bin/$0.ts" \${1:---all};",
+      "deploy:ci": "cdk deploy --concurrency 10 --ci --all --require-approval never --app "$0";",
+      "destroy": "cdk destroy --output cdk.out/$0/ -e --app "yarn tsx bin/$0.ts" \${1:---all};",
+      "destroy:ci": "cdk destroy --ci -f --all --output cdk.out/$0/ --app "yarn tsx $0";",
+      "diff": "cdk diff --output cdk.out/$0/ -e --app "yarn tsx bin/$0.ts" \${1:-};",
+      "diff:ci": "cdk diff --ci --app "yarn tsx $0";",
+      "eject": "projen eject",
+      "format": "oxfmt",
+      "format:ci": "oxfmt --check",
+      "lint": "oxlint --tsconfig test/tsconfig.json --fix",
+      "lint:ci": "oxlint --tsconfig test/tsconfig.json --max-warnings=0",
+      "list": "cdk list --output cdk.out/$0/ --app "yarn tsx bin/$0.ts";",
+      "package": "projen package",
+      "post-compile": "projen post-compile",
+      "post-upgrade": "projen post-upgrade",
+      "pre-compile": "projen pre-compile",
+      "projen": "projen",
+      "synth": "cdk synth --output cdk.out/$0/ --app "yarn tsx bin/$0.ts";",
+      "synth:ci": "cdk synth --ci --app "yarn tsx $0" --quiet;",
+      "synth:silent": "projen synth:silent",
+      "test": "vitest run",
+      "test:ci": "vitest run",
+      "test:update-snapshots": "vitest run -u",
+      "test:watch": "vitest",
+      "upgrade": "projen upgrade",
+      "watch": "tsc --noEmit -w",
+    },
+    "type": "module",
+  },
+  "tsconfig.json": {
+    "compilerOptions": {
+      "alwaysStrict": true,
+      "declaration": true,
+      "esModuleInterop": true,
+      "experimentalDecorators": true,
+      "inlineSourceMap": true,
+      "inlineSources": true,
+      "isolatedModules": true,
+      "lib": [
+        "es2022",
+      ],
+      "module": "ESNext",
+      "moduleResolution": "bundler",
+      "noEmit": true,
+      "noEmitOnError": false,
+      "noFallthroughCasesInSwitch": true,
+      "noImplicitAny": true,
+      "noImplicitReturns": true,
+      "noImplicitThis": true,
+      "noUnusedLocals": true,
+      "noUnusedParameters": true,
+      "resolveJsonModule": true,
+      "skipLibCheck": true,
+      "strict": true,
+      "strictNullChecks": true,
+      "strictPropertyInitialization": true,
+      "stripInternal": true,
+      "target": "ES2022",
+      "typeRoots": [
+        "./node_modules/@types",
+      ],
+      "types": [
+        "aws-lambda",
+        "js-yaml",
+        "node",
+      ],
+    },
+    "exclude": [
+      "node_modules",
+      "cdk.out",
+    ],
+    "include": [
+      "src/**/*.ts",
+      "bin/**/*.ts",
+    ],
+  },
+}
+`;
+
+exports[`workload project runs ESM with tsx and type-checks without emit > runtime and module configuration matches the snapshot 1`] = `
+{
+  ".projen/tasks.json": {
+    "default": {
+      "description": "Synthesize project files",
+      "name": "default",
+      "steps": [
+        {
+          "execArgs": [
+            "tsx",
+            ".projenrc.ts",
+          ],
+        },
+      ],
+    },
+    "test": {
+      "description": "Run tests",
+      "name": "test",
+      "steps": [
+        {
+          "exec": "vitest run",
+        },
+        {
+          "exec": "oxlint --tsconfig test/tsconfig.json --max-warnings=0",
+        },
+        {
+          "exec": "oxfmt --check",
+        },
+      ],
+    },
+  },
+  "cdk.json": {
+    "app": "yarn tsx bin/main.ts",
+  },
+  "package.json": {
+    "scripts": {
+      "bootstrap": "cdk bootstrap --output cdk.out/$0/ --app "yarn tsx bin/$0.ts";",
+      "build": "tsc --noEmit",
+      "bundle": "projen bundle",
+      "clean": "find bin src test -type f \\( -name "*.js" -o -name "*.d.ts" \\) -delete",
+      "clobber": "projen clobber",
+      "compile": "projen compile",
+      "default": "projen default",
+      "deploy": "cdk deploy --concurrency 10 --require-approval never --output cdk.out/$0/ -e --app "yarn tsx bin/$0.ts" \${1:---all};",
+      "deploy:ci": "cdk deploy --concurrency 10 --ci --all --require-approval never --app "$0";",
+      "destroy": "cdk destroy --output cdk.out/$0/ -e --app "yarn tsx bin/$0.ts" \${1:---all};",
+      "destroy:ci": "cdk destroy --ci -f --all --output cdk.out/$0/ --app "yarn tsx $0";",
+      "diff": "cdk diff --output cdk.out/$0/ -e --app "yarn tsx bin/$0.ts" \${1:-};",
+      "diff:ci": "cdk diff --ci --app "yarn tsx $0";",
+      "eject": "projen eject",
+      "format": "oxfmt",
+      "format:ci": "oxfmt --check",
+      "lint": "oxlint --tsconfig test/tsconfig.json --fix",
+      "lint:ci": "oxlint --tsconfig test/tsconfig.json --max-warnings=0",
+      "list": "cdk list --output cdk.out/$0/ --app "yarn tsx bin/$0.ts";",
+      "package": "projen package",
+      "post-compile": "projen post-compile",
+      "post-upgrade": "projen post-upgrade",
+      "pre-compile": "projen pre-compile",
+      "projen": "projen",
+      "synth": "cdk synth --output cdk.out/$0/ --app "yarn tsx bin/$0.ts";",
+      "synth:ci": "cdk synth --ci --app "yarn tsx $0" --quiet;",
+      "synth:silent": "projen synth:silent",
+      "test": "vitest run",
+      "test:ci": "vitest run",
+      "test:update-snapshots": "vitest run -u",
+      "test:watch": "vitest",
+      "upgrade": "projen upgrade",
+      "watch": "tsc --noEmit -w",
+    },
+    "type": "module",
+  },
+  "tsconfig.json": {
+    "compilerOptions": {
+      "alwaysStrict": true,
+      "declaration": true,
+      "esModuleInterop": true,
+      "experimentalDecorators": true,
+      "inlineSourceMap": true,
+      "inlineSources": true,
+      "isolatedModules": true,
+      "lib": [
+        "es2022",
+      ],
+      "module": "ESNext",
+      "moduleResolution": "bundler",
+      "noEmit": true,
+      "noEmitOnError": false,
+      "noFallthroughCasesInSwitch": true,
+      "noImplicitAny": true,
+      "noImplicitReturns": true,
+      "noImplicitThis": true,
+      "noUnusedLocals": true,
+      "noUnusedParameters": true,
+      "resolveJsonModule": true,
+      "skipLibCheck": true,
+      "strict": true,
+      "strictNullChecks": true,
+      "strictPropertyInitialization": true,
+      "stripInternal": true,
+      "target": "ES2022",
+      "typeRoots": [
+        "./node_modules/@types",
+      ],
+      "types": [
+        "aws-lambda",
+        "js-yaml",
+        "node",
+      ],
+    },
+    "exclude": [
+      "node_modules",
+      "cdk.out",
+    ],
+    "include": [
+      "src/**/*.ts",
+      "bin/**/*.ts",
+    ],
+  },
+}
+`;
