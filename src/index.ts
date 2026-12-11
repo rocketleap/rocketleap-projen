@@ -12,7 +12,6 @@ export * as git from './common/git';
 export * as actions from './common/actions';
 export {
   addGitHubSettings,
-  shouldEmitGitHubSettings,
   RocketleapRulesets,
   RocketleapRulesetOptions,
   ROCKETLEAP_GITHUB_SETTINGS,

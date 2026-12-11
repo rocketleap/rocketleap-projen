@@ -230,8 +230,7 @@ project.synth();
 | `buildingBlocksVersion`   | No       | `'0.104.1'` | The Rocketleap building blocks CDK version                                                           |
 | `recommendedFeatureFlags` | No       | `true`      | Write the recommended CDK feature flags into `cdk.json`, see [CDK feature flags](#cdk-feature-flags) |
 | `featureFlags`            | No       | -           | CDK feature flags that override individual recommended flags                                         |
-| `githubSettings`          | No       | `false`     | Emit `.github/settings.yml`, see [GitHub repository settings](#github-repository-settings-opt-in)    |
-| `githubSettingsOptions`   | No       | -           | Overrides and additional sections applied on top of the `.github/settings.yml` defaults              |
+| `githubSettingsOptions`   | No       | Rocketleap settings | Replaces the `.github/settings.yml` settings, see [GitHub repository settings](#github-repository-settings) |
 
 ### Extending `.gitignore`
 
@@ -261,38 +260,39 @@ new RocketleapWorkloadCdkProject({
 
 Additional hooks run after the Rocketleap hooks on the same `pre-commit` stage, so existing clones pick them up without running `pre-commit install` again. Hook ids must be unique.
 
-## GitHub repository settings (opt-in)
+## GitHub repository settings
 
-Every project type can emit `.github/settings.yml`, the configuration file of the [Settings GitHub App](https://github.com/apps/settings). The app applies the file to the repository on every push to the default branch, so repository settings and branch rulesets become reviewable code instead of hand-applied UI settings.
+Every project type generates `.github/settings.yml`, the configuration file of the [Settings GitHub App](https://github.com/apps/settings). The app applies the file to the repository on every push to the default branch, so repository settings and branch rulesets become reviewable code instead of hand-applied UI settings.
 
 ### Prerequisite
 
-The file has no effect until a GitHub organisation admin installs the Settings app on the repository. Rulesets on private repositories need GitHub Team or Enterprise. On GitHub Free the ruleset calls fail while the `repository` settings still apply.
+The file has no effect until a GitHub organisation admin installs the Settings app on the repository. A repository without the app can ignore it. Rulesets on private repositories need GitHub Team or Enterprise. On GitHub Free the ruleset calls fail while the `repository` settings still apply.
 
-### Turning it on
+### Rocketleap settings
 
-```typescript
-new RocketleapWorkloadCdkProject({
-  company: 'acme',
-  project: 'my-app-cdk',
-  githubSettings: true,
-});
-```
-
-This writes the Rocketleap defaults:
+Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`):
 
 - `repository`: squash merges only (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message), branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`.
 - `rulesets`: one `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date.
 
-Setting `githubSettingsOptions` also turns the file on. `githubSettings: false` always turns it off, even when `githubSettingsOptions` is set.
+### Replacing the settings
 
-The file is always built from the defaults, and `githubSettingsOptions` is applied on top:
+`githubSettingsOptions` replaces the Rocketleap settings entirely. The file holds exactly what you pass. Spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of the Rocketleap settings:
 
-- `repository` is merged field by field, so `{ hasIssues: true }` changes only that field.
-- `requiredStatusChecks` replaces the check list of the default `Main` ruleset. It is ignored when `rulesets` is set.
-- `rulesets` replaces the default `Main` ruleset. `rulesets: []` drops it.
-- `additionalRulesets` is appended after the default (or after `rulesets`).
-- `labels`, `milestones`, `collaborators`, `teams` and `environments` are written only when set.
+```typescript
+import { ROCKETLEAP_GITHUB_SETTINGS, ROCKETLEAP_REPOSITORY_SETTINGS, RocketleapRulesets } from '@rocketleap/rocketleap-projen';
+
+new RocketleapWorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  githubSettingsOptions: {
+    ...ROCKETLEAP_GITHUB_SETTINGS,
+    repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, hasIssues: true },
+  },
+});
+```
+
+A section you leave out is not written, and the app leaves it unchanged on the repository.
 
 ### Required status checks
 
@@ -305,40 +305,43 @@ A required check that never reports blocks every merge. Use the check-run name o
 | No pull request workflow                                                      | none, set `requiredStatusChecks: []` |
 
 ```typescript
-githubSettingsOptions: { requiredStatusChecks: ['build'] },
+githubSettingsOptions: {
+  ...ROCKETLEAP_GITHUB_SETTINGS,
+  rulesets: [RocketleapRulesets.main({ requiredStatusChecks: ['build'] })],
+},
 ```
 
 ### Rulesets
 
 `RocketleapRulesets.main()` and `RocketleapRulesets.development()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
 
-A repository that develops on `dev` and releases from `main` keeps `Main` and adds `Development`:
+A repository that develops on `dev` and releases from `main` lists both:
 
 ```typescript
-import { RocketleapRulesets } from '@rocketleap/rocketleap-projen';
-
 githubSettingsOptions: {
-  repository: { defaultBranch: 'dev' },
-  additionalRulesets: [RocketleapRulesets.development()],
+  repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, defaultBranch: 'dev' },
+  rulesets: [RocketleapRulesets.development(), RocketleapRulesets.main()],
 },
 ```
 
-This is the two-branch model of Rocketleap's own repositories, which `rocketleap-projen-internal` enables by default.
+This is the two-branch model of Rocketleap's own repositories, which `rocketleap-projen-internal` sets for them.
 
-A repository whose default branch is not `main` overrides both the default branch and the ruleset:
+A repository whose default branch is not `main` changes both the default branch and the ruleset:
 
 ```typescript
 githubSettingsOptions: {
-  repository: { defaultBranch: 'master' },
+  repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, defaultBranch: 'master' },
   rulesets: [RocketleapRulesets.main({ refs: ['refs/heads/master'] })],
 },
 ```
 
-A custom ruleset is a plain `GitHubRuleset`, appended without restating the defaults:
+A custom ruleset is a plain `GitHubRuleset` in the same list:
 
 ```typescript
 githubSettingsOptions: {
-  additionalRulesets: [
+  ...ROCKETLEAP_GITHUB_SETTINGS,
+  rulesets: [
+    RocketleapRulesets.main(),
     {
       name: 'Release tags',
       target: 'tag',
@@ -350,7 +353,7 @@ githubSettingsOptions: {
 },
 ```
 
-The app deletes every ruleset on the repository that is not in the file, and it matches rulesets by name, so names must be unique (a duplicate fails synth). When the final list is empty the `rulesets` key is left out, so existing rulesets are not touched. An actor that bypasses a ruleset today (for example a release GitHub App) must be listed in `bypassActors`, or it loses the bypass on the first sync.
+The app deletes every ruleset on the repository that is not in the file, and it matches rulesets by name, so names must be unique (a duplicate fails synth). When the list is empty or unset the `rulesets` key is left out, so existing rulesets are not touched. An actor that bypasses a ruleset today (for example a release GitHub App) must be listed in `bypassActors`, or it loses the bypass on the first sync.
 
 ### Additional sections
 
@@ -375,12 +378,10 @@ Rule types without a typed block (`commit_message_pattern`, `workflows`, `code_s
 { type: 'commit_message_pattern', parameters: { operator: 'starts_with', pattern: 'feat', negate: false } }
 ```
 
-For a field inside a section that the options do not model, call `addGitHubSettings` from a TypeScript `.projenrc.ts` (instead of `githubSettings`) and use `addOverride` on the returned file:
+For a field inside a section that the options do not model, use `addOverride` on the generated file in `.projenrc.ts`:
 
 ```typescript
-import { addGitHubSettings } from '@rocketleap/rocketleap-projen';
-
-addGitHubSettings(project, { requiredStatusChecks: ['build'] }).addOverride('repository.allow_forking', false);
+project.tryFindObjectFile('.github/settings.yml')?.addOverride('repository.allow_forking', false);
 ```
 
 Only the top-level sections the app knows (`repository`, `labels`, `milestones`, `collaborators`, `teams`, `environments`, `branches`, `rulesets`) are valid. Any other top-level key fails the whole sync.

@@ -734,8 +734,8 @@ export class RocketleapRulesets {
   /**
    * The `Development` ruleset on the default branch (`~DEFAULT_BRANCH`), with Copilot code review.
    *
-   * Add it to `additionalRulesets` on a repository that develops on a default branch other than
-   * `main`, such as `dev`.
+   * Add it to `rulesets` on a repository that develops on a default branch other than `main`,
+   * such as `dev`.
    */
   public static development(options?: RocketleapRulesetOptions): GitHubRuleset {
     return rocketleapRuleset({ name: 'Development', refs: ['~DEFAULT_BRANCH'], copilotCodeReview: true }, options);
@@ -748,47 +748,30 @@ export class RocketleapRulesets {
  * Options for `.github/settings.yml`, the configuration file of the Settings GitHub App
  * (https://github.com/apps/settings).
  *
- * The file always starts from the Rocketleap defaults (squash-only merges, branch deleted on
- * merge, auto-merge, default branch `main`, and the `Main` ruleset). These options are applied
- * on top. The file has no effect until the Settings app is installed on the repository.
+ * The file is written exactly as given; it replaces the Rocketleap settings
+ * ({@link ROCKETLEAP_GITHUB_SETTINGS}) entirely. Spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts
+ * of them. The file has no effect until the Settings app is installed on the repository.
  *
  * Anyone who can merge a change to this file on the default branch controls the repository
  * settings, rulesets and, when set, access through `collaborators` and `teams`.
  */
 export interface GitHubSettingsOptions {
   /**
-   * Repository settings, merged field by field over the Rocketleap defaults.
+   * Repository settings.
    *
-   * @default - the Rocketleap defaults
+   * @default - repository settings are not managed
    */
   readonly repository?: GitHubRepositorySettings;
 
   /**
-   * Status checks required by the default `Main` ruleset. Ignored when `rulesets` is set;
-   * pass the checks to the `RocketleapRulesets` factories instead.
+   * Branch and tag rulesets. Ruleset names must be unique.
    *
-   * @default ['Build / build']
-   */
-  readonly requiredStatusChecks?: string[];
-
-  /**
-   * Rulesets that replace the default `Main` ruleset. An empty list drops the default.
+   * The app deletes every ruleset on the repository that is not in the file. An empty list
+   * leaves the `rulesets` section out, so existing rulesets are not touched.
    *
-   * The app deletes every ruleset on the repository that is not in the file. When the final
-   * list (`rulesets` plus `additionalRulesets`) is empty, the `rulesets` section is left out
-   * so existing rulesets are not touched.
-   *
-   * @default [RocketleapRulesets.main()]
+   * @default - rulesets are not managed
    */
   readonly rulesets?: GitHubRuleset[];
-
-  /**
-   * Rulesets appended after `rulesets` (or after the default `Main` ruleset). Use this to add
-   * a ruleset without restating the defaults. Ruleset names must be unique.
-   *
-   * @default - none
-   */
-  readonly additionalRulesets?: GitHubRuleset[];
 
   /**
    * Repository labels.
@@ -859,7 +842,7 @@ export const ROCKETLEAP_REPOSITORY_SETTINGS: GitHubRepositorySettings = {
 };
 
 /**
- * The settings written by {@link addGitHubSettings} without options.
+ * The Rocketleap settings, written by {@link addGitHubSettings} without options.
  */
 export const ROCKETLEAP_GITHUB_SETTINGS: GitHubSettingsOptions = {
   repository: ROCKETLEAP_REPOSITORY_SETTINGS,
@@ -867,23 +850,17 @@ export const ROCKETLEAP_GITHUB_SETTINGS: GitHubSettingsOptions = {
 };
 
 /**
- * Whether a project emits `.github/settings.yml`: when `enabled` is `true`, or when `options`
- * is set and `enabled` is not `false`.
- */
-export function shouldEmitGitHubSettings(enabled?: boolean, options?: GitHubSettingsOptions): boolean {
-  if (enabled === false) return false;
-  return enabled === true || options !== undefined;
-}
-
-/**
  * Emits `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings),
  * marked `linguist-generated`.
  *
- * Writes the Rocketleap defaults with `options` applied on top, see {@link GitHubSettingsOptions}.
+ * Writes `options`, or {@link ROCKETLEAP_GITHUB_SETTINGS} when none are given.
  * Use `addOverride(path, value)` on the returned file for fields the options do not model.
  * Only the eight top-level sections the app knows are valid; any other key fails the sync.
  */
-export function addGitHubSettings(project: Project, options: GitHubSettingsOptions = {}): YamlFile {
+export function addGitHubSettings(
+  project: Project,
+  options: GitHubSettingsOptions = ROCKETLEAP_GITHUB_SETTINGS,
+): YamlFile {
   const file = new YamlFile(project, '.github/settings.yml', {
     obj: toSettingsSchema(options),
   });
@@ -894,15 +871,11 @@ export function addGitHubSettings(project: Project, options: GitHubSettingsOptio
 }
 
 function toSettingsSchema(options: GitHubSettingsOptions): Record<string, unknown> {
-  const repository = { ...ROCKETLEAP_REPOSITORY_SETTINGS, ...prune({ ...options.repository }) };
-  const rulesets = [
-    ...(options.rulesets ?? [RocketleapRulesets.main({ requiredStatusChecks: options.requiredStatusChecks })]),
-    ...(options.additionalRulesets ?? []),
-  ];
+  const rulesets = options.rulesets ?? [];
   assertUniqueRulesetNames(rulesets);
 
   return prune({
-    repository: repositoryToSnake(repository),
+    repository: options.repository ? repositoryToSnake(options.repository) : undefined,
     labels: options.labels?.map(camelToSnake),
     milestones: options.milestones?.map(camelToSnake),
     collaborators: options.collaborators?.map(camelToSnake),
@@ -917,7 +890,7 @@ function assertUniqueRulesetNames(rulesets: GitHubRuleset[]): void {
   for (const ruleset of rulesets) {
     if (seen.has(ruleset.name)) {
       throw new Error(
-        `Duplicate GitHub ruleset name '${ruleset.name}' in .github/settings.yml. Ruleset names must be unique; replace the default rulesets with 'rulesets' or rename the additional ruleset.`,
+        `Duplicate GitHub ruleset name '${ruleset.name}' in .github/settings.yml. Ruleset names must be unique.`,
       );
     }
     seen.add(ruleset.name);

@@ -10,17 +10,16 @@ import {
   RocketleapRulesets,
   RocketleapWorkloadCdkProject,
   ROCKETLEAP_GITHUB_SETTINGS,
-  shouldEmitGitHubSettings,
+  ROCKETLEAP_REPOSITORY_SETTINGS,
 } from '../src';
 
 const SETTINGS = '.github/settings.yml';
 
-interface SwitchOptions {
-  readonly githubSettings?: boolean;
+interface SettingsOptions {
   readonly githubSettingsOptions?: GitHubSettingsOptions;
 }
 
-const projectTypes: Array<[string, (options: SwitchOptions) => Project]> = [
+const projectTypes: Array<[string, (options: SettingsOptions) => Project]> = [
   [
     'Platform',
     (options) =>
@@ -77,12 +76,8 @@ function rulesetBlock(raw: string, name: string): string {
 const SECTION_KEYS = ['labels', 'milestones', 'collaborators', 'teams', 'environments'];
 
 describe.each(projectTypes)('%s project', (_name, factory) => {
-  test('does not emit .github/settings.yml by default', () => {
-    expect(Testing.synth(factory({}))[SETTINGS]).toBeUndefined();
-  });
-
-  test('githubSettings: true emits the Rocketleap defaults', () => {
-    const snapshot = Testing.synth(factory({ githubSettings: true }));
+  test('emits the Rocketleap settings by default', () => {
+    const snapshot = Testing.synth(factory({}));
     const raw = snapshot[SETTINGS];
     expect(raw).toBeDefined();
     expect(raw).toContain('default_branch: main');
@@ -91,30 +86,11 @@ describe.each(projectTypes)('%s project', (_name, factory) => {
     expect(raw).toMatchSnapshot();
   });
 
-  test('githubSettingsOptions alone emits the file with the options applied', () => {
+  test('githubSettingsOptions replaces the Rocketleap settings', () => {
     const raw = Testing.synth(factory({ githubSettingsOptions: { repository: { hasIssues: true } } }))[SETTINGS];
-    expect(raw).toContain('has_issues: true');
-    expect(rulesetNames(raw)).toEqual(['Main']);
-  });
-
-  test('githubSettings: false wins over githubSettingsOptions', () => {
-    const snapshot = Testing.synth(
-      factory({ githubSettings: false, githubSettingsOptions: { repository: { hasIssues: true } } }),
-    );
-    expect(snapshot[SETTINGS]).toBeUndefined();
-  });
-});
-
-describe('shouldEmitGitHubSettings', () => {
-  test.each([
-    [undefined, undefined, false],
-    [true, undefined, true],
-    [false, undefined, false],
-    [undefined, {}, true],
-    [true, {}, true],
-    [false, {}, false],
-  ])('enabled=%p options=%p returns %p', (enabled, options, expected) => {
-    expect(shouldEmitGitHubSettings(enabled, options)).toBe(expected);
+    expect(raw).toMatch(/\nrepository:\n {2}has_issues: true\n$/);
+    expect(raw).not.toContain('allow_squash_merge');
+    expect(raw).not.toMatch(/^rulesets:/m);
   });
 });
 
@@ -164,25 +140,28 @@ describe('addGitHubSettings defaults', () => {
   });
 });
 
-describe('addGitHubSettings repository', () => {
-  test('a single override keeps every other default and the Main ruleset', () => {
-    const defaults = settingsOf();
+describe('addGitHubSettings replacement', () => {
+  test('options replace the Rocketleap settings entirely', () => {
     const raw = settingsOf({ repository: { hasIssues: true } });
-    expect(raw).toEqual(defaults.replace('has_issues: false', 'has_issues: true'));
-    expect(rulesetNames(raw)).toEqual(['Main']);
+    expect(raw).toContain('repository:\n  has_issues: true\n');
+    expect(raw).not.toContain('allow_squash_merge');
+    expect(raw).not.toMatch(/^rulesets:/m);
   });
 
-  test('is merged field by field over the defaults', () => {
-    const raw = settingsOf({ repository: { defaultBranch: 'dev', description: 'Example' } });
-    expect(raw).toContain('default_branch: dev');
-    expect(raw).toContain('description: Example');
-    expect(raw).toContain('allow_squash_merge: true');
+  test('spreading ROCKETLEAP_GITHUB_SETTINGS keeps the Rocketleap settings that are not replaced', () => {
+    const raw = settingsOf({
+      ...ROCKETLEAP_GITHUB_SETTINGS,
+      repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, hasIssues: true },
+    });
+    expect(raw).toEqual(settingsOf().replace('has_issues: false', 'has_issues: true'));
   });
 
-  test('an undefined field does not drop the default', () => {
-    expect(settingsOf({ repository: { hasWiki: undefined } })).toContain('has_wiki: false');
+  test('empty options write an empty file', () => {
+    expect(settingsOf({})).not.toMatch(/^(repository|rulesets):/m);
   });
+});
 
+describe('addGitHubSettings repository', () => {
   test('topics are joined into a comma-separated string', () => {
     expect(settingsOf({ repository: { topics: ['aws', 'cdk', 'platform'] } })).toContain('topics: aws, cdk, platform');
   });
@@ -199,22 +178,10 @@ describe('addGitHubSettings repository', () => {
 });
 
 describe('addGitHubSettings rulesets', () => {
-  test('requiredStatusChecks replaces the checks of the default Main ruleset', () => {
-    const main = rulesetBlock(settingsOf({ requiredStatusChecks: ['build'] }), 'Main');
-    expect(main).toContain('- context: build\n');
-    expect(main).not.toContain('Build / build');
-  });
-
   test('empty requiredStatusChecks omits the required_status_checks rule', () => {
-    const main = rulesetBlock(settingsOf({ requiredStatusChecks: [] }), 'Main');
+    const main = rulesetBlock(settingsOf({ rulesets: [RocketleapRulesets.main({ requiredStatusChecks: [] })] }), 'Main');
     expect(main).toContain('type: pull_request');
     expect(main).not.toContain('required_status_checks');
-  });
-
-  test('requiredStatusChecks is ignored when rulesets is set', () => {
-    const raw = settingsOf({ requiredStatusChecks: ['ignored'], rulesets: [RocketleapRulesets.main()] });
-    expect(raw).not.toContain('ignored');
-    expect(raw).toContain('- context: Build / build');
   });
 
   test('rulesets composes Development and Main, Copilot review only on Development', () => {
@@ -230,27 +197,19 @@ describe('addGitHubSettings rulesets', () => {
     expect(settingsOf({ rulesets: [] })).not.toMatch(/^rulesets:/m);
   });
 
-  test('additionalRulesets is appended after the default Main ruleset', () => {
-    const raw = settingsOf({ additionalRulesets: [RocketleapRulesets.development()] });
-    expect(rulesetNames(raw)).toEqual(['Main', 'Development']);
-  });
-
-  test('additionalRulesets is appended after a custom rulesets list', () => {
+  test('custom rulesets are written in order', () => {
     const raw = settingsOf({
-      rulesets: [RocketleapRulesets.main({ name: 'Custom' })],
-      additionalRulesets: [RocketleapRulesets.main({ name: 'Release', refs: ['refs/heads/release/*'] })],
+      rulesets: [
+        RocketleapRulesets.main(),
+        RocketleapRulesets.main({ name: 'Release', refs: ['refs/heads/release/*'] }),
+      ],
     });
-    expect(rulesetNames(raw)).toEqual(['Custom', 'Release']);
+    expect(rulesetNames(raw)).toEqual(['Main', 'Release']);
     expect(rulesetBlock(raw, 'Release')).toContain('- refs/heads/release/*');
   });
 
-  test('additionalRulesets is written alone when rulesets is empty', () => {
-    const raw = settingsOf({ rulesets: [], additionalRulesets: [RocketleapRulesets.development()] });
-    expect(rulesetNames(raw)).toEqual(['Development']);
-  });
-
   test('duplicate ruleset names throw and name the duplicate', () => {
-    expect(() => settingsOf({ additionalRulesets: [RocketleapRulesets.main()] })).toThrow(
+    expect(() => settingsOf({ rulesets: [RocketleapRulesets.main(), RocketleapRulesets.main()] })).toThrow(
       /Duplicate GitHub ruleset name 'Main'/,
     );
   });

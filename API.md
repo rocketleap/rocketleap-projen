@@ -7066,9 +7066,9 @@ Id of the GitHub App that must report the check.
 
 Options for `.github/settings.yml`, the configuration file of the Settings GitHub App (https://github.com/apps/settings).
 
-The file always starts from the Rocketleap defaults (squash-only merges, branch deleted on
-merge, auto-merge, default branch `main`, and the `Main` ruleset). These options are applied
-on top. The file has no effect until the Settings app is installed on the repository.
+The file is written exactly as given; it replaces the Rocketleap settings
+({@link ROCKETLEAP_GITHUB_SETTINGS}) entirely. Spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts
+of them. The file has no effect until the Settings app is installed on the repository.
 
 Anyone who can merge a change to this file on the default branch controls the repository
 settings, rulesets and, when set, access through `collaborators` and `teams`.
@@ -7085,31 +7085,13 @@ const gitHubSettingsOptions: GitHubSettingsOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.additionalRulesets">additionalRulesets</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]</code> | Rulesets appended after `rulesets` (or after the default `Main` ruleset). |
 | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.collaborators">collaborators</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubCollaborator">GitHubCollaborator</a>[]</code> | Direct repository collaborators. |
 | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.environments">environments</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironment">GitHubEnvironment</a>[]</code> | Deployment environments. |
 | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.labels">labels</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubLabel">GitHubLabel</a>[]</code> | Repository labels. |
 | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.milestones">milestones</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubMilestone">GitHubMilestone</a>[]</code> | Repository milestones. |
-| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.repository">repository</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings">GitHubRepositorySettings</a></code> | Repository settings, merged field by field over the Rocketleap defaults. |
-| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code>string[]</code> | Status checks required by the default `Main` ruleset. |
-| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.rulesets">rulesets</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]</code> | Rulesets that replace the default `Main` ruleset. An empty list drops the default. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.repository">repository</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings">GitHubRepositorySettings</a></code> | Repository settings. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.rulesets">rulesets</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]</code> | Branch and tag rulesets. Ruleset names must be unique. |
 | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.teams">teams</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubTeam">GitHubTeam</a>[]</code> | Teams with access to the repository. |
-
----
-
-##### `additionalRulesets`<sup>Optional</sup> <a name="additionalRulesets" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.additionalRulesets"></a>
-
-```typescript
-public readonly additionalRulesets: GitHubRuleset[];
-```
-
-- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]
-- *Default:* none
-
-Rulesets appended after `rulesets` (or after the default `Main` ruleset).
-
-Use this to add
-a ruleset without restating the defaults. Ruleset names must be unique.
 
 ---
 
@@ -7183,25 +7165,9 @@ public readonly repository: GitHubRepositorySettings;
 ```
 
 - *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings">GitHubRepositorySettings</a>
-- *Default:* the Rocketleap defaults
+- *Default:* repository settings are not managed
 
-Repository settings, merged field by field over the Rocketleap defaults.
-
----
-
-##### `requiredStatusChecks`<sup>Optional</sup> <a name="requiredStatusChecks" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.requiredStatusChecks"></a>
-
-```typescript
-public readonly requiredStatusChecks: string[];
-```
-
-- *Type:* string[]
-- *Default:* ['Build / build']
-
-Status checks required by the default `Main` ruleset.
-
-Ignored when `rulesets` is set;
-pass the checks to the `RocketleapRulesets` factories instead.
+Repository settings.
 
 ---
 
@@ -7212,13 +7178,12 @@ public readonly rulesets: GitHubRuleset[];
 ```
 
 - *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]
-- *Default:* [RocketleapRulesets.main()]
+- *Default:* rulesets are not managed
 
-Rulesets that replace the default `Main` ruleset. An empty list drops the default.
+Branch and tag rulesets. Ruleset names must be unique.
 
-The app deletes every ruleset on the repository that is not in the file. When the final
-list (`rulesets` plus `additionalRulesets`) is empty, the `rulesets` section is left out
-so existing rulesets are not touched.
+The app deletes every ruleset on the repository that is not in the file. An empty list
+leaves the `rulesets` section out, so existing rulesets are not touched.
 
 ---
 
@@ -7873,8 +7838,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettings">githubSettings</a></code> | <code>boolean</code> | Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitIgnoreOptions">gitIgnoreOptions</a></code> | <code>projen.IgnoreFileOptions</code> | Configuration options for .gitignore file. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitOptions">gitOptions</a></code> | <code>projen.GitOptions</code> | Configuration options for git. |
@@ -9009,19 +8973,6 @@ Options for GitHub integration.
 
 ---
 
-##### `githubSettings`<sup>Optional</sup> <a name="githubSettings" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettings"></a>
-
-```typescript
-public readonly githubSettings: boolean;
-```
-
-- *Type:* boolean
-- *Default:* false
-
-Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
-
----
-
 ##### `githubSettingsOptions`<sup>Optional</sup> <a name="githubSettingsOptions" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions"></a>
 
 ```typescript
@@ -9029,9 +8980,9 @@ public readonly githubSettingsOptions: GitHubSettingsOptions;
 ```
 
 - *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
-- *Default:* the Rocketleap defaults
+- *Default:* the Rocketleap settings
 
-Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
+Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
 
 ---
 
@@ -10565,8 +10516,7 @@ const rocketleapLibraryCdkProjectOptions: RocketleapLibraryCdkProjectOptions = {
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.eslintOptions">eslintOptions</a></code> | <code>projen.javascript.EslintOptions</code> | Eslint options. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettings">githubSettings</a></code> | <code>boolean</code> | Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.gitIgnoreOptions">gitIgnoreOptions</a></code> | <code>projen.IgnoreFileOptions</code> | Configuration options for .gitignore file. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.gitOptions">gitOptions</a></code> | <code>projen.GitOptions</code> | Configuration options for git. |
@@ -11512,19 +11462,6 @@ Options for GitHub integration.
 
 ---
 
-##### `githubSettings`<sup>Optional</sup> <a name="githubSettings" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettings"></a>
-
-```typescript
-public readonly githubSettings: boolean;
-```
-
-- *Type:* boolean
-- *Default:* false
-
-Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
-
----
-
 ##### `githubSettingsOptions`<sup>Optional</sup> <a name="githubSettingsOptions" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettingsOptions"></a>
 
 ```typescript
@@ -11532,9 +11469,9 @@ public readonly githubSettingsOptions: GitHubSettingsOptions;
 ```
 
 - *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
-- *Default:* the Rocketleap defaults
+- *Default:* the Rocketleap settings
 
-Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
+Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
 
 ---
 
@@ -13028,8 +12965,7 @@ const rocketleapPlatformMinimalProjectOptions: RocketleapPlatformMinimalProjectO
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.workflowPackageCache">workflowPackageCache</a></code> | <code>boolean</code> | Enable Node.js package cache in GitHub workflows. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.company">company</a></code> | <code>string</code> | The owning company slug — used as the npm scope (e.g. `rocketleap`). |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.project">project</a></code> | <code>string</code> | The project slug — used as the package name suffix (e.g. `aws-nuke-templates`). |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettings">githubSettings</a></code> | <code>boolean</code> | Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. |
 
 ---
 
@@ -14973,25 +14909,6 @@ The project slug — used as the package name suffix (e.g. `aws-nuke-templates`)
 
 ---
 
-##### `githubSettings`<sup>Optional</sup> <a name="githubSettings" id="@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettings"></a>
-
-```typescript
-public readonly githubSettings: boolean;
-```
-
-- *Type:* boolean
-- *Default:* false
-
-Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings).
-
-The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge,
-auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top.
-Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect
-until the Settings app is installed on the repository; once installed, the app applies it on every
-push to the default branch and deletes rulesets that are not listed.
-
----
-
 ##### `githubSettingsOptions`<sup>Optional</sup> <a name="githubSettingsOptions" id="@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettingsOptions"></a>
 
 ```typescript
@@ -14999,9 +14916,16 @@ public readonly githubSettingsOptions: GitHubSettingsOptions;
 ```
 
 - *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
-- *Default:* the Rocketleap defaults
+- *Default:* the Rocketleap settings
 
-Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
+Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings.
+
+The file is always generated. Without this option it holds the Rocketleap settings
+(`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch
+`main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS`
+to keep parts of them. The file has no effect until the Settings app is installed on the repository;
+once installed, the app applies it on every push to the default branch and deletes rulesets that are
+not listed.
 
 ---
 
@@ -15127,8 +15051,8 @@ RocketleapRulesets.development(options?: RocketleapRulesetOptions)
 
 The `Development` ruleset on the default branch (`~DEFAULT_BRANCH`), with Copilot code review.
 
-Add it to `additionalRulesets` on a repository that develops on a default branch other than
-`main`, such as `dev`.
+Add it to `rulesets` on a repository that develops on a default branch other than `main`,
+such as `dev`.
 
 ###### `options`<sup>Optional</sup> <a name="options" id="@rocketleap/rocketleap-projen.RocketleapRulesets.development.parameter.options"></a>
 
