@@ -100,13 +100,13 @@ new NodejsFunction(this, 'Handler', {
 
 **Customer action:**
 
-1. Bump `@rocketleap/rocketleap-projen` to `^2.0.0` explicitly in `.projenrc.ts` or `package.json`. A caret range on 1.x never picks up the new major. If you use `@rocketleap/rocketleap-projen-internal` or `@rocketleap/rocketleap-projen-momo`, bump that wrapper to its 2.x release instead. Its 1.x releases peer on `@rocketleap/rocketleap-projen` 1.x.
+1. Bump `@rocketleap/rocketleap-projen` to `^2.0.0` explicitly in `.projenrc.ts` or `package.json`. A caret range on 1.x never picks up the new major. If you use `@rocketleap/rocketleap-projen-internal` or `@rocketleap/rocketleap-projen-momo`, bump that wrapper to its 2.x release instead. Its 1.x releases peer on `@rocketleap/rocketleap-projen` 1.x. In the same edit, if `.projenrc.ts` sets a custom `app`, change it from `yarn ts-node --prefer-ts-exts ...` to `yarn tsx ...` as shown above. Do this before any `npx projen` run, because no later step reruns projen to update `cdk.json`.
 2. Run `npx projen` until `.projen/tasks.json` runs `.projenrc.ts` with tsx. Each run uses the runner the previous run wrote. With 2.x already installed, the first run still uses ts-node and writes the tsx task, and the second run uses tsx. If you only bumped `.projenrc.ts` and have not run `yarn`, the first run loads 1.x and installs 2.x, so tsx takes over from the third run. If a run fails, run `npx tsx .projenrc.ts` instead.
 3. Run `yarn`. This installs tsx and removes `@swc/core`.
 4. Run `yarn clean` once to delete the stale `.js` and `.d.ts` files next to your sources.
-5. Apply the `__dirname`, `__filename`, `require`, `export type`, custom `app` and Lambda asset changes above. The upgrade does not touch `bin/**`, so edit your entry points yourself.
+5. Apply the `__dirname`, `__filename`, `require`, `export type` and Lambda asset changes above. The upgrade does not touch `bin/**`, so edit your entry points yourself.
 6. Find leftovers that `yarn build` does not catch with `grep -rn "__dirname\|__filename\|require(" bin src test`.
-7. Verify with `yarn build && yarn lint:ci && yarn test:ci && yarn synth <env>`. vitest only transpiles and does not report type errors, and `yarn build` type-checks `bin/` and `src/` only, so no generated script reports type errors in `test/`. Check your tests for type errors in your IDE.
+7. Check that `app` in `cdk.json` reads `yarn tsx ...` and no longer references ts-node. Verify with `yarn build && yarn lint:ci && yarn test:ci && yarn synth <env>`. vitest only transpiles and does not report type errors, and `yarn build` type-checks `bin/` and `src/` only, so no generated script reports type errors in `test/`. Check your tests for type errors in your IDE.
 
 ## 1.28.0:
 
