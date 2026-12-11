@@ -706,16 +706,18 @@ jobs:
         with:
           ref: \${{ inputs.target-branch }}
           fetch-depth: 0
-      - name: Reset onto the promoted branch
+      - name: Stage the promoted tree
         run: |-
           git fetch origin \${{ inputs.source-branch }}
-          git reset --hard origin/\${{ inputs.source-branch }}
+          git read-tree -u --reset origin/\${{ inputs.source-branch }}
       - name: Describe promotion
         id: describe
         run: |-
           git fetch origin \${{ inputs.target-branch }}
           sha=$(git rev-parse origin/\${{ inputs.source-branch }})
-          log=$(git log --no-merges --format='- %h %s (%an)' origin/\${{ inputs.target-branch }}..origin/\${{ inputs.source-branch }})
+          target_tree=$(git rev-parse "origin/\${{ inputs.target-branch }}^{tree}")
+          since=$(git log --format='%H %T' origin/\${{ inputs.source-branch }} | awk -v t="$target_tree" '$2 == t && !c { c = $1 } END { print c }')
+          log=$(git log --no-merges --format='- %h %s (%an)' "\${since:-origin/\${{ inputs.target-branch }}}..origin/\${{ inputs.source-branch }}")
           if [ -z "$log" ]; then log='- No new commits; the branches are identical.'; fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "short=\${sha:0:7}" >> "$GITHUB_OUTPUT"
@@ -728,9 +730,13 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           title: Promote \${{ inputs.source-branch }} to \${{ inputs.target-branch }} (\${{ steps.describe.outputs.short }})
+          commit-message: |-
+            Promote \${{ inputs.source-branch }} to \${{ inputs.target-branch }} (\${{ steps.describe.outputs.short }})
+
+            Source: \${{ steps.describe.outputs.sha }}
           base: \${{ inputs.target-branch }}
           branch: promote-\${{ inputs.source-branch }}-to-\${{ inputs.target-branch }}
-          branch-suffix: timestamp
+          delete-branch: true
           body: |-
             Promotes \`\${{ inputs.source-branch }}\` at \${{ steps.describe.outputs.sha }} onto \`\${{ inputs.target-branch }}\`.
 
