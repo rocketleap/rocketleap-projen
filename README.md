@@ -220,16 +220,17 @@ project.synth();
 
 ## Options
 
-| Option                    | Required | Default     | Description                                                                                          |
-| ------------------------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `company`                 | Yes      | -           | The company identifier used for package scoping                                                      |
-| `project`                 | Yes      | -           | The project name                                                                                     |
-| `pipeline`                | Yes      | -           | The stages of the generated pipeline workflows, see [Pipeline](#pipeline)                            |
-| `cdkVersion`              | No       | `'2.232.1'` | The AWS CDK version to use                                                                           |
-| `constructVersion`        | No       | `'10.4.4'`  | The constructs library version                                                                       |
-| `buildingBlocksVersion`   | No       | `'0.104.1'` | The Rocketleap building blocks CDK version                                                           |
-| `recommendedFeatureFlags` | No       | `true`      | Write the recommended CDK feature flags into `cdk.json`, see [CDK feature flags](#cdk-feature-flags) |
-| `featureFlags`            | No       | -           | CDK feature flags that override individual recommended flags                                         |
+| Option                    | Required | Default             | Description                                                                                                 |
+| ------------------------- | -------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `company`                 | Yes      | -                   | The company identifier used for package scoping                                                             |
+| `project`                 | Yes      | -                   | The project name                                                                                            |
+| `pipeline`                | Yes      | -                   | The stages of the generated pipeline workflows, see [Pipeline](#pipeline)                                   |
+| `cdkVersion`              | No       | `'2.232.1'`         | The AWS CDK version to use                                                                                  |
+| `constructVersion`        | No       | `'10.4.4'`          | The constructs library version                                                                              |
+| `buildingBlocksVersion`   | No       | `'0.104.1'`         | The Rocketleap building blocks CDK version                                                                  |
+| `recommendedFeatureFlags` | No       | `true`              | Write the recommended CDK feature flags into `cdk.json`, see [CDK feature flags](#cdk-feature-flags)        |
+| `featureFlags`            | No       | -                   | CDK feature flags that override individual recommended flags                                                |
+| `githubSettingsOptions`   | No       | Rocketleap settings | Replaces the `.github/settings.yml` settings, see [GitHub repository settings](#github-repository-settings) |
 
 ### Extending `.gitignore`
 
@@ -258,6 +259,136 @@ new RocketleapWorkloadCdkProject({
 ```
 
 Additional hooks run after the Rocketleap hooks on the same `pre-commit` stage, so existing clones pick them up without running `pre-commit install` again. Hook ids must be unique.
+
+## GitHub repository settings
+
+Every project type generates `.github/settings.yml`, the configuration file of the [Settings GitHub App](https://github.com/apps/settings). The app applies the file to the repository on every push to the default branch, so repository settings and branch rulesets become reviewable code instead of hand-applied UI settings.
+
+### Prerequisite
+
+The file has no effect until a GitHub organisation admin installs the Settings app on the repository. A repository without the app can ignore it. Rulesets on private repositories need GitHub Team or Enterprise. On GitHub Free the ruleset calls fail while the `repository` settings still apply.
+
+### Rocketleap settings
+
+Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`):
+
+- `repository`: squash merges only (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message), branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`.
+- `rulesets`: one `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date.
+
+### Replacing the settings
+
+`githubSettingsOptions` replaces the Rocketleap settings entirely. The file holds exactly what you pass. Spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of the Rocketleap settings:
+
+```typescript
+import {
+  ROCKETLEAP_GITHUB_SETTINGS,
+  ROCKETLEAP_REPOSITORY_SETTINGS,
+  RocketleapRulesets,
+} from '@rocketleap/rocketleap-projen';
+
+new RocketleapWorkloadCdkProject({
+  company: 'acme',
+  project: 'my-app-cdk',
+  githubSettingsOptions: {
+    ...ROCKETLEAP_GITHUB_SETTINGS,
+    repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, hasIssues: true },
+  },
+});
+```
+
+A section you leave out is not written, and the app leaves it unchanged on the repository.
+
+### Required status checks
+
+A required check that never reports blocks every merge. Use the check-run name of the workflow that builds pull requests:
+
+| Workflow layout                                                               | Check name                           |
+| ----------------------------------------------------------------------------- | ------------------------------------ |
+| Pipeline generated by this library (`pr-main.yml` calling `action-build.yml`) | `Build / build` (the default)        |
+| projen's stock build workflow (for example a `JsiiProject`)                   | `build`                              |
+| No pull request workflow                                                      | none, set `requiredStatusChecks: []` |
+
+```typescript
+githubSettingsOptions: {
+  ...ROCKETLEAP_GITHUB_SETTINGS,
+  rulesets: [RocketleapRulesets.main({ requiredStatusChecks: ['build'] })],
+},
+```
+
+### Rulesets
+
+`RocketleapRulesets.main()` and `RocketleapRulesets.development()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
+
+A repository that develops on `dev` and releases from `main` lists both:
+
+```typescript
+githubSettingsOptions: {
+  repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, defaultBranch: 'dev' },
+  rulesets: [RocketleapRulesets.development(), RocketleapRulesets.main()],
+},
+```
+
+This is the two-branch model of Rocketleap's own repositories, which `rocketleap-projen-internal` sets for them.
+
+A repository whose default branch is not `main` changes both the default branch and the ruleset:
+
+```typescript
+githubSettingsOptions: {
+  repository: { ...ROCKETLEAP_REPOSITORY_SETTINGS, defaultBranch: 'master' },
+  rulesets: [RocketleapRulesets.main({ refs: ['refs/heads/master'] })],
+},
+```
+
+A custom ruleset is a plain `GitHubRuleset` in the same list:
+
+```typescript
+githubSettingsOptions: {
+  ...ROCKETLEAP_GITHUB_SETTINGS,
+  rulesets: [
+    RocketleapRulesets.main(),
+    {
+      name: 'Release tags',
+      target: 'tag',
+      enforcement: 'active',
+      conditions: { refName: { include: ['refs/tags/v*'], exclude: [] } },
+      rules: [{ type: 'deletion' }, { type: 'update' }],
+    },
+  ],
+},
+```
+
+The app deletes every ruleset on the repository that is not in the file, and it matches rulesets by name, so names must be unique (a duplicate fails synth). When the list is empty or unset the `rulesets` key is left out, so existing rulesets are not touched. An actor that bypasses a ruleset today (for example a release GitHub App) must be listed in `bypassActors`, or it loses the bypass on the first sync.
+
+### Additional sections
+
+`labels`, `milestones`, `collaborators`, `teams` and `environments` are typed and off by default.
+
+> **Warning:** each of these sections makes the file the owner of the whole list. The app deletes every label, milestone, collaborator, team or environment on the repository that is not listed. Setting `environments` on a CDK project deletes the GitHub environments the pipeline deploys to, unless they are listed.
+
+`collaborators` and `teams` grant repository access up to `admin`. Anyone who can merge a change to `.github/settings.yml` on the default branch can then grant themselves access, and the `repository` section can change the repository visibility. Leave these sections unset unless the file is meant to be the source of truth for access, and protect the file with a `CODEOWNERS` entry.
+
+```typescript
+githubSettingsOptions: {
+  labels: [{ name: 'bug', color: 'd73a4a', description: 'Something is broken' }],
+  environments: [{ name: 'production', deploymentBranchPolicy: { customBranches: [{ name: 'main' }] } }],
+},
+```
+
+### Escape hatches
+
+Rule types without a typed block (`commit_message_pattern`, `workflows`, `code_scanning`, ...) take a `parameters` map that is written verbatim, with GitHub API snake_case keys:
+
+```typescript
+{ type: 'commit_message_pattern', parameters: { operator: 'starts_with', pattern: 'feat', negate: false } }
+```
+
+For a field inside a section that the options do not model, use `addOverride` on the generated file in `.projenrc.ts`:
+
+```typescript
+project.tryFindObjectFile('.github/settings.yml')?.addOverride('repository.allow_forking', false);
+```
+
+Only the top-level sections the app knows (`repository`, `labels`, `milestones`, `collaborators`, `teams`, `environments`, `branches`, `rulesets`) are valid. Any other top-level key fails the whole sync.
 
 ## CDK feature flags
 

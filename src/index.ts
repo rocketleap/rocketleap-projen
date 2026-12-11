@@ -10,6 +10,32 @@ export * as testing from './common/testing';
 export * as packages from './common/yarn';
 export * as git from './common/git';
 export * as actions from './common/actions';
+export {
+  addGitHubSettings,
+  RocketleapRulesets,
+  RocketleapRulesetOptions,
+  ROCKETLEAP_GITHUB_SETTINGS,
+  ROCKETLEAP_REPOSITORY_SETTINGS,
+  GitHubSettingsOptions,
+  GitHubRepositorySettings,
+  GitHubLabel,
+  GitHubMilestone,
+  GitHubCollaborator,
+  GitHubTeam,
+  GitHubEnvironment,
+  GitHubEnvironmentReviewer,
+  GitHubDeploymentBranchPolicy,
+  GitHubDeploymentBranch,
+  GitHubRuleset,
+  GitHubRulesetBypassActor,
+  GitHubRulesetConditions,
+  GitHubRulesetRefNameConditions,
+  GitHubRulesetRule,
+  GitHubRulesetPullRequestParameters,
+  GitHubRulesetRequiredStatusChecksParameters,
+  GitHubRulesetStatusCheck,
+  GitHubRulesetCopilotCodeReviewParameters,
+} from './common/github-settings';
 export { PreCommitHook, CDK_PRE_COMMIT_HOOKS, JSII_PRE_COMMIT_HOOKS } from './common/pre-commit';
 export {
   PipelineOptions,

@@ -153,6 +153,18 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
     },
   })
   .add({
+    name: 'githubSettingsOptions',
+    optional: true,
+    type: { fqn: '@rocketleap/rocketleap-projen.GitHubSettingsOptions' },
+    docs: {
+      summary:
+        'Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings.',
+      remarks:
+        'The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
+      default: '- the Rocketleap settings',
+    },
+  })
+  .add({
     name: 'pipeline',
     type: { fqn: '@rocketleap/rocketleap-projen.PipelineOptions' },
     docs: {
@@ -213,6 +225,18 @@ new ProjenStruct(project, {
       summary: 'Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.',
       remarks: 'Hook ids must be unique.',
       default: '- no additional hooks',
+    },
+  })
+  .add({
+    name: 'githubSettingsOptions',
+    optional: true,
+    type: { fqn: '@rocketleap/rocketleap-projen.GitHubSettingsOptions' },
+    docs: {
+      summary:
+        'Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings.',
+      remarks:
+        'The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
+      default: '- the Rocketleap settings',
     },
   });
 
