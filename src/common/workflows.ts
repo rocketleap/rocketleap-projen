@@ -166,7 +166,9 @@ export enum PromotionStrategy {
    * Pushes deploy per
    * branch: stages without `promotion` deploy from pushes to `main` or
    * `dev`, each of which opens a promotion PR onto `production`; merging it
-   * deploys the stages marked `promotion: true`. The branches are fixed.
+   * deploys the stages marked `promotion: true`. Merge promotion PRs with a
+   * merge commit; `PipelineOptions.promotionSourceBranches` narrows which
+   * branches open them.
    *
    * The promotion PR is the audit artefact: the production `cdk diff` is
    * posted on it, and its review, description and merge are a durable record
@@ -233,6 +235,20 @@ export interface PipelineOptions {
    * @default PromotionStrategy.PR
    */
   readonly promotionStrategy?: PromotionStrategy;
+  /**
+   * Branches whose pushes deploy the stages without `promotion` and open a
+   * promotion PR onto `production`: the `push` triggers of `push-main.yml`.
+   *
+   * A push to any listed branch promotes that branch's state, so leave out
+   * branches that can fall behind production, such as a stale `main` in a
+   * repo that develops on `dev`. `pr-main.yml` keeps triggering on pull
+   * requests into `main` and `dev` either way.
+   *
+   * Only valid under `PromotionStrategy.PR`; must not be empty.
+   *
+   * @default ['main', 'dev']
+   */
+  readonly promotionSourceBranches?: string[];
 }
 
 /**
@@ -802,8 +818,13 @@ export function addPushMainWorkflow(project: Project, stages: PipelineStage[], c
 }
 
 /**
- * Emits `action-promote-pr.yml`: a reusable workflow that opens a new,
- * timestamped pull request promoting `source-branch` onto `target-branch`.
+ * Emits `action-promote-pr.yml`: a reusable workflow that opens the pull
+ * request promoting `source-branch` onto `target-branch`. There is one PR per
+ * source branch, updated in place on each run.
+ *
+ * Promotion PRs must be merged with a merge commit, so the source branch
+ * becomes an ancestor of the target. A squash merge makes the next
+ * promotion PR conflict.
  *
  * Only generated under `PromotionStrategy.PR`.
  */
@@ -878,7 +899,7 @@ export function addActionPromotePrWorkflow(project: Project): void {
               ].join('\n'),
             },
             {
-              // Timestamped branch per promotion, so each promotion is its own PR and they are merged in order.
+              // One branch per source, updated in place and deleted once nothing is left to promote.
               name: 'Create promotion PR',
               id: 'cpr',
               uses: 'peter-evans/create-pull-request@v8',
@@ -887,7 +908,7 @@ export function addActionPromotePrWorkflow(project: Project): void {
                   'Promote ${{ inputs.source-branch }} to ${{ inputs.target-branch }} (${{ steps.describe.outputs.short }})',
                 'base': '${{ inputs.target-branch }}',
                 'branch': 'promote-${{ inputs.source-branch }}-to-${{ inputs.target-branch }}',
-                'branch-suffix': 'timestamp',
+                'delete-branch': true,
                 'body': [
                   'Promotes `${{ inputs.source-branch }}` at ${{ steps.describe.outputs.sha }} onto `${{ inputs.target-branch }}`.',
                   '',
@@ -895,7 +916,7 @@ export function addActionPromotePrWorkflow(project: Project): void {
                   '',
                   '${{ steps.describe.outputs.log }}',
                   '',
-                  'Merging this deploys the stages marked promotion: true from `${{ inputs.target-branch }}`. The production `cdk diff` is posted on this PR by `pr-${{ inputs.target-branch }}.yml`.',
+                  'Merge with a merge commit, not a squash, or the next promotion PR conflicts. Merging this deploys the stages marked promotion: true from `${{ inputs.target-branch }}`. The production `cdk diff` is posted on this PR by `pr-${{ inputs.target-branch }}.yml`.',
                 ].join('\n'),
                 'labels': 'promotion-pr',
               },
@@ -925,10 +946,11 @@ export const PROMOTION_REQUIRED_MESSAGE = [
  * Under `PromotionStrategy.PR`, the default, that is nine files: the four
  * reusable `action-build.yml`, `action-synth.yml`, `action-deploy.yml` and
  * `action-diff.yml` workflows, `action-promote-pr.yml`, `pr-main.yml` and
- * `push-main.yml` triggered by `main` and `dev`, and `pr-production.yml` and
+ * `push-main.yml` triggered by `main` and `dev` (`push-main.yml` by
+ * `promotionSourceBranches`), and `pr-production.yml` and
  * `push-production.yml` triggered by `production`. Stages without
- * `promotion` deploy from `main` and `dev`, stages marked `promotion: true`
- * from `production`.
+ * `promotion` deploy from the promotion source branches, stages marked
+ * `promotion: true` from `production`.
  *
  * Under `PromotionStrategy.DIRECT` it is six: the same four reusable
  * `action-*` workflows, `pr-main.yml` and `push-main.yml`, and no stage may
@@ -978,6 +1000,11 @@ function addDirectPipelineWorkflows(project: Project, options: PipelineOptions):
   if (!options.stages || options.stages.length === 0) {
     throw new Error('pipeline.stages must contain at least one entry');
   }
+  if (options.promotionSourceBranches !== undefined) {
+    throw new Error(
+      'pipeline.promotionSourceBranches only applies to PromotionStrategy.PR; drop promotionSourceBranches or drop promotionStrategy: PromotionStrategy.DIRECT',
+    );
+  }
   if (options.stages.some((stage) => stage.promotion)) {
     throw new Error(
       'pipeline.stages[].promotion only applies to PromotionStrategy.PR; drop promotion: true or drop promotionStrategy: PromotionStrategy.DIRECT',
@@ -995,8 +1022,8 @@ function addDirectPipelineWorkflows(project: Project, options: PipelineOptions):
  * `PromotionStrategy.PR`: pull requests into `main` or `dev` diff every stage, and the
  * promotion PR into `production` diffs the stages marked `promotion: true` against the
  * current production state. `diff: false` removes a stage from both.
- * Pushes to `main` or `dev` deploy only the stages without `promotion` and open
- * a promotion pull request onto `production`, which deploys the stages marked
+ * Pushes to `promotionSourceBranches` (`main` and `dev` by default) deploy only the stages
+ * without `promotion` and open a promotion pull request onto `production`, which deploys the stages marked
  * `promotion: true`. Each set keeps its listed order.
  * Emits nine files: the four actions, `action-promote-pr.yml`, and a pr/push pair per entry point.
  */
@@ -1009,6 +1036,10 @@ function addPrPipelineWorkflows(project: Project, options: PipelineOptions): voi
   if (promoted.length === 0) {
     throw new Error(PROMOTION_REQUIRED_MESSAGE);
   }
+  const sourceBranches = options.promotionSourceBranches ?? ['main', 'dev'];
+  if (sourceBranches.length === 0) {
+    throw new Error('pipeline.promotionSourceBranches must contain at least one branch');
+  }
   const diffStages = diffEnabledStages(options.stages);
   const checks = options.additionalChecks ?? [];
 
@@ -1018,7 +1049,7 @@ function addPrPipelineWorkflows(project: Project, options: PipelineOptions): voi
   const source: PipelineEntryPoint = { slug: 'main', branches: ['main', 'dev'], stages: unpromoted };
   const target: PipelineEntryPoint = { slug: 'production', branches: ['production'], stages: promoted };
   addPrWorkflow(project, source, checks, diffStages);
-  addPushWorkflow(project, source, checks, 'production');
+  addPushWorkflow(project, { ...source, branches: sourceBranches }, checks, 'production');
   addPrWorkflow(
     project,
     target,

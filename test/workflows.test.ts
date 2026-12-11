@@ -575,6 +575,12 @@ describe('pipeline.promotionStrategy', () => {
       expect(snapshot['.github/workflows/push-main.yml']).toMatch(/branches:\s*\n\s*- main\s*\n\s*- dev/);
     });
 
+    test('promotionSourceBranches under DIRECT throws', () => {
+      expect(() => synthWith({ ...direct, promotionSourceBranches: ['dev'] })).toThrow(
+        'pipeline.promotionSourceBranches only applies to PromotionStrategy.PR; drop promotionSourceBranches or drop promotionStrategy: PromotionStrategy.DIRECT',
+      );
+    });
+
     test('promotion: true under DIRECT throws', () => {
       expect(() =>
         synthWith({
@@ -639,6 +645,36 @@ describe('pipeline.promotionStrategy', () => {
         expect(target).not.toMatch(/- main/);
         expect(target).not.toMatch(/- dev/);
       }
+    });
+
+    test('promotionSourceBranches defaults to main and dev on push-main.yml', () => {
+      const pushSource = synthWith(prStrategy)['.github/workflows/push-main.yml'];
+      expect(pushSource).toMatch(/push:\s*\n\s*branches:\s*\n\s*- main\s*\n\s*- dev\s*\n\s*workflow_dispatch/);
+      expect(synthWith({ ...prStrategy, promotionSourceBranches: ['main', 'dev'] })).toStrictEqual(
+        synthWith(prStrategy),
+      );
+    });
+
+    test('promotionSourceBranches narrows the push triggers of push-main.yml only', () => {
+      const snapshot = synthWith({ ...prStrategy, promotionSourceBranches: ['dev'] });
+      expect(snapshot['.github/workflows/push-main.yml']).toMatch(
+        /push:\s*\n\s*branches:\s*\n\s*- dev\s*\n\s*workflow_dispatch/,
+      );
+      expect(snapshot['.github/workflows/pr-main.yml']).toStrictEqual(
+        synthWith(prStrategy)['.github/workflows/pr-main.yml'],
+      );
+      expect(snapshot['.github/workflows/pr-main.yml']).toMatch(
+        /pull_request:\s*\n\s*branches:\s*\n\s*- main\s*\n\s*- dev\s*\n/,
+      );
+      expect(snapshot['.github/workflows/push-production.yml']).toStrictEqual(
+        synthWith(prStrategy)['.github/workflows/push-production.yml'],
+      );
+    });
+
+    test('an empty promotionSourceBranches throws', () => {
+      expect(() => synthWith({ ...prStrategy, promotionSourceBranches: [] })).toThrow(
+        'pipeline.promotionSourceBranches must contain at least one branch',
+      );
     });
 
     test('a push to main or dev promotes the pushed branch onto production', () => {
@@ -769,9 +805,12 @@ describe('pipeline.promotionStrategy', () => {
       expect(promote).toMatch(/fetch-depth: ['"]?0['"]?/);
     });
 
-    test('each promotion opens a new timestamped PR describing the promoted commits', () => {
+    test('each run updates the single promotion PR of the source branch, describing the promoted commits', () => {
       const promote = synthWith(prStrategy)['.github/workflows/action-promote-pr.yml'];
-      expect(promote).toContain('branch-suffix: timestamp');
+      expect(promote).not.toContain('branch-suffix');
+      expect(promote).toContain('delete-branch: true');
+      expect(promote).toContain('git reset --hard origin/${{ inputs.source-branch }}');
+      expect(promote).toContain('Merge with a merge commit');
       expect(promote).toContain('## Commits');
       expect(promote).toContain('steps.describe.outputs.sha');
     });
