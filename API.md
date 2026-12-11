@@ -5661,6 +5661,1628 @@ Additional paths excluded from formatting.
 
 ---
 
+### GitHubCollaborator <a name="GitHubCollaborator" id="@rocketleap/rocketleap-projen.GitHubCollaborator"></a>
+
+A direct repository collaborator in the `collaborators` section.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubCollaborator.Initializer"></a>
+
+```typescript
+import { GitHubCollaborator } from '@rocketleap/rocketleap-projen'
+
+const gitHubCollaborator: GitHubCollaborator = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubCollaborator.property.permission">permission</a></code> | <code>string</code> | Permission: `pull`, `triage`, `push`, `maintain` or `admin`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubCollaborator.property.username">username</a></code> | <code>string</code> | GitHub username. |
+
+---
+
+##### `permission`<sup>Required</sup> <a name="permission" id="@rocketleap/rocketleap-projen.GitHubCollaborator.property.permission"></a>
+
+```typescript
+public readonly permission: string;
+```
+
+- *Type:* string
+
+Permission: `pull`, `triage`, `push`, `maintain` or `admin`.
+
+The app reads back only `pull`, `push` and `admin`, so `triage` and `maintain`
+are re-applied on every sync. This is harmless.
+
+---
+
+##### `username`<sup>Required</sup> <a name="username" id="@rocketleap/rocketleap-projen.GitHubCollaborator.property.username"></a>
+
+```typescript
+public readonly username: string;
+```
+
+- *Type:* string
+
+GitHub username.
+
+---
+
+### GitHubDeploymentBranch <a name="GitHubDeploymentBranch" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranch"></a>
+
+A branch or tag pattern allowed to deploy to an environment.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranch.Initializer"></a>
+
+```typescript
+import { GitHubDeploymentBranch } from '@rocketleap/rocketleap-projen'
+
+const gitHubDeploymentBranch: GitHubDeploymentBranch = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranch.property.name">name</a></code> | <code>string</code> | Name pattern, for example `main` or `release/*`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranch.property.type">type</a></code> | <code>string</code> | Whether the pattern matches `branch` or `tag` names. |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranch.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Name pattern, for example `main` or `release/*`.
+
+---
+
+##### `type`<sup>Optional</sup> <a name="type" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranch.property.type"></a>
+
+```typescript
+public readonly type: string;
+```
+
+- *Type:* string
+- *Default:* 'branch'
+
+Whether the pattern matches `branch` or `tag` names.
+
+---
+
+### GitHubDeploymentBranchPolicy <a name="GitHubDeploymentBranchPolicy" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy"></a>
+
+Which branches may deploy to an environment.
+
+Set either `protectedBranches` or `customBranches`.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy.Initializer"></a>
+
+```typescript
+import { GitHubDeploymentBranchPolicy } from '@rocketleap/rocketleap-projen'
+
+const gitHubDeploymentBranchPolicy: GitHubDeploymentBranchPolicy = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy.property.customBranches">customBranches</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranch">GitHubDeploymentBranch</a>[]</code> | Only branches or tags matching these patterns may deploy. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy.property.protectedBranches">protectedBranches</a></code> | <code>boolean</code> | Only branches with branch protection rules may deploy. |
+
+---
+
+##### `customBranches`<sup>Optional</sup> <a name="customBranches" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy.property.customBranches"></a>
+
+```typescript
+public readonly customBranches: GitHubDeploymentBranch[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranch">GitHubDeploymentBranch</a>[]
+- *Default:* no custom patterns
+
+Only branches or tags matching these patterns may deploy.
+
+---
+
+##### `protectedBranches`<sup>Optional</sup> <a name="protectedBranches" id="@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy.property.protectedBranches"></a>
+
+```typescript
+public readonly protectedBranches: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Only branches with branch protection rules may deploy.
+
+---
+
+### GitHubEnvironment <a name="GitHubEnvironment" id="@rocketleap/rocketleap-projen.GitHubEnvironment"></a>
+
+A deployment environment in the `environments` section.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubEnvironment.Initializer"></a>
+
+```typescript
+import { GitHubEnvironment } from '@rocketleap/rocketleap-projen'
+
+const gitHubEnvironment: GitHubEnvironment = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironment.property.name">name</a></code> | <code>string</code> | Environment name. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironment.property.deploymentBranchPolicy">deploymentBranchPolicy</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy">GitHubDeploymentBranchPolicy</a></code> | Branches or tags allowed to deploy. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironment.property.reviewers">reviewers</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer">GitHubEnvironmentReviewer</a>[]</code> | Users or teams that must approve a deployment. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironment.property.waitTimer">waitTimer</a></code> | <code>number</code> | Minutes to wait before a deployment job proceeds. |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.GitHubEnvironment.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Environment name.
+
+The app compares names in lower case.
+
+---
+
+##### `deploymentBranchPolicy`<sup>Optional</sup> <a name="deploymentBranchPolicy" id="@rocketleap/rocketleap-projen.GitHubEnvironment.property.deploymentBranchPolicy"></a>
+
+```typescript
+public readonly deploymentBranchPolicy: GitHubDeploymentBranchPolicy;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubDeploymentBranchPolicy">GitHubDeploymentBranchPolicy</a>
+- *Default:* every branch may deploy
+
+Branches or tags allowed to deploy.
+
+---
+
+##### `reviewers`<sup>Optional</sup> <a name="reviewers" id="@rocketleap/rocketleap-projen.GitHubEnvironment.property.reviewers"></a>
+
+```typescript
+public readonly reviewers: GitHubEnvironmentReviewer[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer">GitHubEnvironmentReviewer</a>[]
+- *Default:* no required reviewers
+
+Users or teams that must approve a deployment.
+
+---
+
+##### `waitTimer`<sup>Optional</sup> <a name="waitTimer" id="@rocketleap/rocketleap-projen.GitHubEnvironment.property.waitTimer"></a>
+
+```typescript
+public readonly waitTimer: number;
+```
+
+- *Type:* number
+- *Default:* no wait timer
+
+Minutes to wait before a deployment job proceeds.
+
+---
+
+### GitHubEnvironmentReviewer <a name="GitHubEnvironmentReviewer" id="@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer"></a>
+
+A required reviewer of a deployment environment.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer.Initializer"></a>
+
+```typescript
+import { GitHubEnvironmentReviewer } from '@rocketleap/rocketleap-projen'
+
+const gitHubEnvironmentReviewer: GitHubEnvironmentReviewer = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer.property.id">id</a></code> | <code>number</code> | Numeric id of the user or team. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer.property.type">type</a></code> | <code>string</code> | Reviewer type: `User` or `Team`. |
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer.property.id"></a>
+
+```typescript
+public readonly id: number;
+```
+
+- *Type:* number
+
+Numeric id of the user or team.
+
+---
+
+##### `type`<sup>Required</sup> <a name="type" id="@rocketleap/rocketleap-projen.GitHubEnvironmentReviewer.property.type"></a>
+
+```typescript
+public readonly type: string;
+```
+
+- *Type:* string
+
+Reviewer type: `User` or `Team`.
+
+---
+
+### GitHubLabel <a name="GitHubLabel" id="@rocketleap/rocketleap-projen.GitHubLabel"></a>
+
+A repository label in the `labels` section.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubLabel.Initializer"></a>
+
+```typescript
+import { GitHubLabel } from '@rocketleap/rocketleap-projen'
+
+const gitHubLabel: GitHubLabel = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubLabel.property.color">color</a></code> | <code>string</code> | Label colour as a hex code, with or without a leading `#`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubLabel.property.name">name</a></code> | <code>string</code> | Label name. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubLabel.property.description">description</a></code> | <code>string</code> | Label description. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubLabel.property.newName">newName</a></code> | <code>string</code> | New name for the label. |
+
+---
+
+##### `color`<sup>Required</sup> <a name="color" id="@rocketleap/rocketleap-projen.GitHubLabel.property.color"></a>
+
+```typescript
+public readonly color: string;
+```
+
+- *Type:* string
+
+Label colour as a hex code, with or without a leading `#`.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.GitHubLabel.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Label name.
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@rocketleap/rocketleap-projen.GitHubLabel.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* no description
+
+Label description.
+
+---
+
+##### `newName`<sup>Optional</sup> <a name="newName" id="@rocketleap/rocketleap-projen.GitHubLabel.property.newName"></a>
+
+```typescript
+public readonly newName: string;
+```
+
+- *Type:* string
+- *Default:* not renamed
+
+New name for the label.
+
+Renames the existing label `name` to this value and keeps it
+on issues and pull requests.
+
+---
+
+### GitHubMilestone <a name="GitHubMilestone" id="@rocketleap/rocketleap-projen.GitHubMilestone"></a>
+
+A repository milestone in the `milestones` section.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubMilestone.Initializer"></a>
+
+```typescript
+import { GitHubMilestone } from '@rocketleap/rocketleap-projen'
+
+const gitHubMilestone: GitHubMilestone = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubMilestone.property.title">title</a></code> | <code>string</code> | Milestone title. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubMilestone.property.description">description</a></code> | <code>string</code> | Milestone description. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubMilestone.property.state">state</a></code> | <code>string</code> | Milestone state: `open` or `closed`. |
+
+---
+
+##### `title`<sup>Required</sup> <a name="title" id="@rocketleap/rocketleap-projen.GitHubMilestone.property.title"></a>
+
+```typescript
+public readonly title: string;
+```
+
+- *Type:* string
+
+Milestone title.
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@rocketleap/rocketleap-projen.GitHubMilestone.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* no description
+
+Milestone description.
+
+---
+
+##### `state`<sup>Optional</sup> <a name="state" id="@rocketleap/rocketleap-projen.GitHubMilestone.property.state"></a>
+
+```typescript
+public readonly state: string;
+```
+
+- *Type:* string
+- *Default:* 'open'
+
+Milestone state: `open` or `closed`.
+
+---
+
+### GitHubRepositorySettings <a name="GitHubRepositorySettings" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings"></a>
+
+The `repository` section of `.github/settings.yml`.
+
+The Settings app (https://github.com/apps/settings) sends these fields as one
+`PATCH /repos/{owner}/{repo}` call, except `enableVulnerabilityAlerts` and
+`enableAutomatedSecurityFixes`, which it applies through their own endpoints.
+Because the PATCH is applied as a whole, one invalid field (for example a
+`defaultBranch` that does not exist) makes the whole section fail.
+
+Fields left unset are not written, so the app leaves them unchanged on the repository.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.Initializer"></a>
+
+```typescript
+import { GitHubRepositorySettings } from '@rocketleap/rocketleap-projen'
+
+const gitHubRepositorySettings: GitHubRepositorySettings = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowAutoMerge">allowAutoMerge</a></code> | <code>boolean</code> | Whether pull requests can be set to merge automatically once requirements are met. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowMergeCommit">allowMergeCommit</a></code> | <code>boolean</code> | Whether merge commits are allowed. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowRebaseMerge">allowRebaseMerge</a></code> | <code>boolean</code> | Whether rebase merging is allowed. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowSquashMerge">allowSquashMerge</a></code> | <code>boolean</code> | Whether squash merging is allowed. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowUpdateBranch">allowUpdateBranch</a></code> | <code>boolean</code> | Whether the "Update branch" button is offered on pull requests that are behind the base branch. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.archived">archived</a></code> | <code>boolean</code> | Whether the repository is archived. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.defaultBranch">defaultBranch</a></code> | <code>string</code> | The default branch. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.deleteBranchOnMerge">deleteBranchOnMerge</a></code> | <code>boolean</code> | Whether head branches are deleted automatically after a pull request is merged. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.description">description</a></code> | <code>string</code> | Short repository description. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.enableAutomatedSecurityFixes">enableAutomatedSecurityFixes</a></code> | <code>boolean</code> | Whether Dependabot security updates are enabled. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.enableVulnerabilityAlerts">enableVulnerabilityAlerts</a></code> | <code>boolean</code> | Whether Dependabot vulnerability alerts are enabled. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasDownloads">hasDownloads</a></code> | <code>boolean</code> | Whether downloads are enabled. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasIssues">hasIssues</a></code> | <code>boolean</code> | Whether GitHub Issues is enabled. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasProjects">hasProjects</a></code> | <code>boolean</code> | Whether GitHub Projects is enabled for the repository. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasWiki">hasWiki</a></code> | <code>boolean</code> | Whether the wiki is enabled. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.homepage">homepage</a></code> | <code>string</code> | URL shown as the repository website. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.isTemplate">isTemplate</a></code> | <code>boolean</code> | Whether the repository is a template repository. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.mergeCommitMessage">mergeCommitMessage</a></code> | <code>string</code> | Message of merge commits: `PR_BODY`, `PR_TITLE` or `BLANK`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.mergeCommitTitle">mergeCommitTitle</a></code> | <code>string</code> | Title of merge commits: `PR_TITLE` or `MERGE_MESSAGE`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.name">name</a></code> | <code>string</code> | Repository name. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.private">private</a></code> | <code>boolean</code> | Whether the repository is private. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.squashMergeCommitMessage">squashMergeCommitMessage</a></code> | <code>string</code> | Message of squash merge commits: `PR_BODY`, `COMMIT_MESSAGES` or `BLANK`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.squashMergeCommitTitle">squashMergeCommitTitle</a></code> | <code>string</code> | Title of squash merge commits: `PR_TITLE` or `COMMIT_OR_PR_TITLE`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.topics">topics</a></code> | <code>string[]</code> | Repository topics. Written as the comma-separated string the app expects. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.webCommitSignoffRequired">webCommitSignoffRequired</a></code> | <code>boolean</code> | Whether commits made through the GitHub web interface require a sign-off. |
+
+---
+
+##### `allowAutoMerge`<sup>Optional</sup> <a name="allowAutoMerge" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowAutoMerge"></a>
+
+```typescript
+public readonly allowAutoMerge: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether pull requests can be set to merge automatically once requirements are met.
+
+---
+
+##### `allowMergeCommit`<sup>Optional</sup> <a name="allowMergeCommit" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowMergeCommit"></a>
+
+```typescript
+public readonly allowMergeCommit: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether merge commits are allowed.
+
+---
+
+##### `allowRebaseMerge`<sup>Optional</sup> <a name="allowRebaseMerge" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowRebaseMerge"></a>
+
+```typescript
+public readonly allowRebaseMerge: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether rebase merging is allowed.
+
+---
+
+##### `allowSquashMerge`<sup>Optional</sup> <a name="allowSquashMerge" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowSquashMerge"></a>
+
+```typescript
+public readonly allowSquashMerge: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether squash merging is allowed.
+
+---
+
+##### `allowUpdateBranch`<sup>Optional</sup> <a name="allowUpdateBranch" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.allowUpdateBranch"></a>
+
+```typescript
+public readonly allowUpdateBranch: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether the "Update branch" button is offered on pull requests that are behind the base branch.
+
+---
+
+##### `archived`<sup>Optional</sup> <a name="archived" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.archived"></a>
+
+```typescript
+public readonly archived: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether the repository is archived.
+
+Archiving makes the repository read-only.
+
+---
+
+##### `defaultBranch`<sup>Optional</sup> <a name="defaultBranch" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.defaultBranch"></a>
+
+```typescript
+public readonly defaultBranch: string;
+```
+
+- *Type:* string
+- *Default:* 'main'
+
+The default branch.
+
+The branch must exist on the repository, or the whole
+`repository` section fails to apply.
+
+---
+
+##### `deleteBranchOnMerge`<sup>Optional</sup> <a name="deleteBranchOnMerge" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.deleteBranchOnMerge"></a>
+
+```typescript
+public readonly deleteBranchOnMerge: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether head branches are deleted automatically after a pull request is merged.
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* unchanged
+
+Short repository description.
+
+---
+
+##### `enableAutomatedSecurityFixes`<sup>Optional</sup> <a name="enableAutomatedSecurityFixes" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.enableAutomatedSecurityFixes"></a>
+
+```typescript
+public readonly enableAutomatedSecurityFixes: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether Dependabot security updates are enabled.
+
+---
+
+##### `enableVulnerabilityAlerts`<sup>Optional</sup> <a name="enableVulnerabilityAlerts" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.enableVulnerabilityAlerts"></a>
+
+```typescript
+public readonly enableVulnerabilityAlerts: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether Dependabot vulnerability alerts are enabled.
+
+---
+
+##### `hasDownloads`<sup>Optional</sup> <a name="hasDownloads" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasDownloads"></a>
+
+```typescript
+public readonly hasDownloads: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether downloads are enabled.
+
+---
+
+##### `hasIssues`<sup>Optional</sup> <a name="hasIssues" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasIssues"></a>
+
+```typescript
+public readonly hasIssues: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether GitHub Issues is enabled.
+
+---
+
+##### `hasProjects`<sup>Optional</sup> <a name="hasProjects" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasProjects"></a>
+
+```typescript
+public readonly hasProjects: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether GitHub Projects is enabled for the repository.
+
+---
+
+##### `hasWiki`<sup>Optional</sup> <a name="hasWiki" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.hasWiki"></a>
+
+```typescript
+public readonly hasWiki: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether the wiki is enabled.
+
+---
+
+##### `homepage`<sup>Optional</sup> <a name="homepage" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.homepage"></a>
+
+```typescript
+public readonly homepage: string;
+```
+
+- *Type:* string
+- *Default:* unchanged
+
+URL shown as the repository website.
+
+---
+
+##### `isTemplate`<sup>Optional</sup> <a name="isTemplate" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.isTemplate"></a>
+
+```typescript
+public readonly isTemplate: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether the repository is a template repository.
+
+---
+
+##### `mergeCommitMessage`<sup>Optional</sup> <a name="mergeCommitMessage" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.mergeCommitMessage"></a>
+
+```typescript
+public readonly mergeCommitMessage: string;
+```
+
+- *Type:* string
+- *Default:* unchanged
+
+Message of merge commits: `PR_BODY`, `PR_TITLE` or `BLANK`.
+
+---
+
+##### `mergeCommitTitle`<sup>Optional</sup> <a name="mergeCommitTitle" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.mergeCommitTitle"></a>
+
+```typescript
+public readonly mergeCommitTitle: string;
+```
+
+- *Type:* string
+- *Default:* unchanged
+
+Title of merge commits: `PR_TITLE` or `MERGE_MESSAGE`.
+
+---
+
+##### `name`<sup>Optional</sup> <a name="name" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+- *Default:* unchanged
+
+Repository name.
+
+Changing it renames the repository.
+
+---
+
+##### `private`<sup>Optional</sup> <a name="private" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.private"></a>
+
+```typescript
+public readonly private: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether the repository is private.
+
+Anyone who can merge to the default branch can change
+the repository visibility through this field.
+
+---
+
+##### `squashMergeCommitMessage`<sup>Optional</sup> <a name="squashMergeCommitMessage" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.squashMergeCommitMessage"></a>
+
+```typescript
+public readonly squashMergeCommitMessage: string;
+```
+
+- *Type:* string
+- *Default:* 'COMMIT_MESSAGES'
+
+Message of squash merge commits: `PR_BODY`, `COMMIT_MESSAGES` or `BLANK`.
+
+---
+
+##### `squashMergeCommitTitle`<sup>Optional</sup> <a name="squashMergeCommitTitle" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.squashMergeCommitTitle"></a>
+
+```typescript
+public readonly squashMergeCommitTitle: string;
+```
+
+- *Type:* string
+- *Default:* 'COMMIT_OR_PR_TITLE'
+
+Title of squash merge commits: `PR_TITLE` or `COMMIT_OR_PR_TITLE`.
+
+---
+
+##### `topics`<sup>Optional</sup> <a name="topics" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.topics"></a>
+
+```typescript
+public readonly topics: string[];
+```
+
+- *Type:* string[]
+- *Default:* unchanged
+
+Repository topics. Written as the comma-separated string the app expects.
+
+The listed topics replace every topic on the repository. An empty list writes nothing,
+so existing topics are kept.
+
+---
+
+##### `webCommitSignoffRequired`<sup>Optional</sup> <a name="webCommitSignoffRequired" id="@rocketleap/rocketleap-projen.GitHubRepositorySettings.property.webCommitSignoffRequired"></a>
+
+```typescript
+public readonly webCommitSignoffRequired: boolean;
+```
+
+- *Type:* boolean
+- *Default:* unchanged
+
+Whether commits made through the GitHub web interface require a sign-off.
+
+---
+
+### GitHubRuleset <a name="GitHubRuleset" id="@rocketleap/rocketleap-projen.GitHubRuleset"></a>
+
+A GitHub repository ruleset, see https://docs.github.com/en/rest/repos/rules.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRuleset.Initializer"></a>
+
+```typescript
+import { GitHubRuleset } from '@rocketleap/rocketleap-projen'
+
+const gitHubRuleset: GitHubRuleset = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset.property.enforcement">enforcement</a></code> | <code>string</code> | Enforcement: `active`, `evaluate` or `disabled`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset.property.name">name</a></code> | <code>string</code> | Ruleset name. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset.property.target">target</a></code> | <code>string</code> | What the ruleset targets: `branch` or `tag`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset.property.bypassActors">bypassActors</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor">GitHubRulesetBypassActor</a>[]</code> | Actors that may bypass the ruleset. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset.property.conditions">conditions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetConditions">GitHubRulesetConditions</a></code> | Refs the ruleset applies to. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset.property.rules">rules</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule">GitHubRulesetRule</a>[]</code> | Rules enforced on matching refs. |
+
+---
+
+##### `enforcement`<sup>Required</sup> <a name="enforcement" id="@rocketleap/rocketleap-projen.GitHubRuleset.property.enforcement"></a>
+
+```typescript
+public readonly enforcement: string;
+```
+
+- *Type:* string
+
+Enforcement: `active`, `evaluate` or `disabled`.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.GitHubRuleset.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Ruleset name.
+
+The app matches rulesets on the repository by name, so names must be unique.
+
+---
+
+##### `target`<sup>Required</sup> <a name="target" id="@rocketleap/rocketleap-projen.GitHubRuleset.property.target"></a>
+
+```typescript
+public readonly target: string;
+```
+
+- *Type:* string
+
+What the ruleset targets: `branch` or `tag`.
+
+---
+
+##### `bypassActors`<sup>Optional</sup> <a name="bypassActors" id="@rocketleap/rocketleap-projen.GitHubRuleset.property.bypassActors"></a>
+
+```typescript
+public readonly bypassActors: GitHubRulesetBypassActor[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor">GitHubRulesetBypassActor</a>[]
+- *Default:* no bypass actors
+
+Actors that may bypass the ruleset.
+
+An actor that bypasses the ruleset on the repository
+today but is not listed here loses the bypass when the app syncs.
+
+---
+
+##### `conditions`<sup>Optional</sup> <a name="conditions" id="@rocketleap/rocketleap-projen.GitHubRuleset.property.conditions"></a>
+
+```typescript
+public readonly conditions: GitHubRulesetConditions;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetConditions">GitHubRulesetConditions</a>
+- *Default:* none
+
+Refs the ruleset applies to.
+
+---
+
+##### `rules`<sup>Optional</sup> <a name="rules" id="@rocketleap/rocketleap-projen.GitHubRuleset.property.rules"></a>
+
+```typescript
+public readonly rules: GitHubRulesetRule[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule">GitHubRulesetRule</a>[]
+- *Default:* none
+
+Rules enforced on matching refs.
+
+---
+
+### GitHubRulesetBypassActor <a name="GitHubRulesetBypassActor" id="@rocketleap/rocketleap-projen.GitHubRulesetBypassActor"></a>
+
+An actor allowed to bypass a ruleset.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.Initializer"></a>
+
+```typescript
+import { GitHubRulesetBypassActor } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetBypassActor: GitHubRulesetBypassActor = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.property.actorId">actorId</a></code> | <code>number</code> | Id of the actor: the app id for `Integration`, the team id for `Team`, the role id for `RepositoryRole`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.property.actorType">actorType</a></code> | <code>string</code> | Actor type: `Integration`, `OrganizationAdmin`, `RepositoryRole`, `Team` or `DeployKey`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.property.bypassMode">bypassMode</a></code> | <code>string</code> | When the bypass applies: `always` or `pull_request`. |
+
+---
+
+##### `actorId`<sup>Required</sup> <a name="actorId" id="@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.property.actorId"></a>
+
+```typescript
+public readonly actorId: number;
+```
+
+- *Type:* number
+
+Id of the actor: the app id for `Integration`, the team id for `Team`, the role id for `RepositoryRole`.
+
+---
+
+##### `actorType`<sup>Required</sup> <a name="actorType" id="@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.property.actorType"></a>
+
+```typescript
+public readonly actorType: string;
+```
+
+- *Type:* string
+
+Actor type: `Integration`, `OrganizationAdmin`, `RepositoryRole`, `Team` or `DeployKey`.
+
+---
+
+##### `bypassMode`<sup>Optional</sup> <a name="bypassMode" id="@rocketleap/rocketleap-projen.GitHubRulesetBypassActor.property.bypassMode"></a>
+
+```typescript
+public readonly bypassMode: string;
+```
+
+- *Type:* string
+- *Default:* GitHub default (`always`)
+
+When the bypass applies: `always` or `pull_request`.
+
+---
+
+### GitHubRulesetConditions <a name="GitHubRulesetConditions" id="@rocketleap/rocketleap-projen.GitHubRulesetConditions"></a>
+
+Conditions that select the refs a ruleset applies to.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetConditions.Initializer"></a>
+
+```typescript
+import { GitHubRulesetConditions } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetConditions: GitHubRulesetConditions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetConditions.property.refName">refName</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions">GitHubRulesetRefNameConditions</a></code> | Ref name patterns. |
+
+---
+
+##### `refName`<sup>Optional</sup> <a name="refName" id="@rocketleap/rocketleap-projen.GitHubRulesetConditions.property.refName"></a>
+
+```typescript
+public readonly refName: GitHubRulesetRefNameConditions;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions">GitHubRulesetRefNameConditions</a>
+- *Default:* none
+
+Ref name patterns.
+
+---
+
+### GitHubRulesetCopilotCodeReviewParameters <a name="GitHubRulesetCopilotCodeReviewParameters" id="@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters"></a>
+
+Parameters of a `copilot_code_review` ruleset rule.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters.Initializer"></a>
+
+```typescript
+import { GitHubRulesetCopilotCodeReviewParameters } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetCopilotCodeReviewParameters: GitHubRulesetCopilotCodeReviewParameters = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters.property.reviewDraftPullRequests">reviewDraftPullRequests</a></code> | <code>boolean</code> | Request Copilot reviews on draft pull requests. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters.property.reviewOnPush">reviewOnPush</a></code> | <code>boolean</code> | Request a new Copilot review on every push. |
+
+---
+
+##### `reviewDraftPullRequests`<sup>Optional</sup> <a name="reviewDraftPullRequests" id="@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters.property.reviewDraftPullRequests"></a>
+
+```typescript
+public readonly reviewDraftPullRequests: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Request Copilot reviews on draft pull requests.
+
+---
+
+##### `reviewOnPush`<sup>Optional</sup> <a name="reviewOnPush" id="@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters.property.reviewOnPush"></a>
+
+```typescript
+public readonly reviewOnPush: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Request a new Copilot review on every push.
+
+---
+
+### GitHubRulesetPullRequestParameters <a name="GitHubRulesetPullRequestParameters" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters"></a>
+
+Parameters of a `pull_request` ruleset rule.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.Initializer"></a>
+
+```typescript
+import { GitHubRulesetPullRequestParameters } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetPullRequestParameters: GitHubRulesetPullRequestParameters = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.allowedMergeMethods">allowedMergeMethods</a></code> | <code>string[]</code> | Merge methods allowed for pull requests: `merge`, `squash` and/or `rebase`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.dismissStaleReviewsOnPush">dismissStaleReviewsOnPush</a></code> | <code>boolean</code> | Dismiss approvals when new commits are pushed. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requireCodeOwnerReview">requireCodeOwnerReview</a></code> | <code>boolean</code> | Require a review from a code owner. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requiredApprovingReviewCount">requiredApprovingReviewCount</a></code> | <code>number</code> | Number of approving reviews required before merging. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requiredReviewThreadResolution">requiredReviewThreadResolution</a></code> | <code>boolean</code> | Require every review thread to be resolved before merging. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requireExtraApprovalForUnattributedChanges">requireExtraApprovalForUnattributedChanges</a></code> | <code>boolean</code> | Require an extra approval for changes that are not attributed to the pull request author. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requireLastPushApproval">requireLastPushApproval</a></code> | <code>boolean</code> | Require approval of the most recent push by someone other than its author. |
+
+---
+
+##### `allowedMergeMethods`<sup>Optional</sup> <a name="allowedMergeMethods" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.allowedMergeMethods"></a>
+
+```typescript
+public readonly allowedMergeMethods: string[];
+```
+
+- *Type:* string[]
+- *Default:* GitHub default
+
+Merge methods allowed for pull requests: `merge`, `squash` and/or `rebase`.
+
+---
+
+##### `dismissStaleReviewsOnPush`<sup>Optional</sup> <a name="dismissStaleReviewsOnPush" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.dismissStaleReviewsOnPush"></a>
+
+```typescript
+public readonly dismissStaleReviewsOnPush: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Dismiss approvals when new commits are pushed.
+
+---
+
+##### `requireCodeOwnerReview`<sup>Optional</sup> <a name="requireCodeOwnerReview" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requireCodeOwnerReview"></a>
+
+```typescript
+public readonly requireCodeOwnerReview: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Require a review from a code owner.
+
+---
+
+##### `requiredApprovingReviewCount`<sup>Optional</sup> <a name="requiredApprovingReviewCount" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requiredApprovingReviewCount"></a>
+
+```typescript
+public readonly requiredApprovingReviewCount: number;
+```
+
+- *Type:* number
+- *Default:* GitHub default
+
+Number of approving reviews required before merging.
+
+---
+
+##### `requiredReviewThreadResolution`<sup>Optional</sup> <a name="requiredReviewThreadResolution" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requiredReviewThreadResolution"></a>
+
+```typescript
+public readonly requiredReviewThreadResolution: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Require every review thread to be resolved before merging.
+
+---
+
+##### `requireExtraApprovalForUnattributedChanges`<sup>Optional</sup> <a name="requireExtraApprovalForUnattributedChanges" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requireExtraApprovalForUnattributedChanges"></a>
+
+```typescript
+public readonly requireExtraApprovalForUnattributedChanges: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Require an extra approval for changes that are not attributed to the pull request author.
+
+---
+
+##### `requireLastPushApproval`<sup>Optional</sup> <a name="requireLastPushApproval" id="@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters.property.requireLastPushApproval"></a>
+
+```typescript
+public readonly requireLastPushApproval: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Require approval of the most recent push by someone other than its author.
+
+---
+
+### GitHubRulesetRefNameConditions <a name="GitHubRulesetRefNameConditions" id="@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions"></a>
+
+The `conditions.ref_name` block of a ruleset.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions.Initializer"></a>
+
+```typescript
+import { GitHubRulesetRefNameConditions } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetRefNameConditions: GitHubRulesetRefNameConditions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions.property.exclude">exclude</a></code> | <code>string[]</code> | Ref patterns excluded from the ruleset. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions.property.include">include</a></code> | <code>string[]</code> | Ref patterns the ruleset applies to, for example `refs/heads/main` or `~DEFAULT_BRANCH`. |
+
+---
+
+##### `exclude`<sup>Optional</sup> <a name="exclude" id="@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions.property.exclude"></a>
+
+```typescript
+public readonly exclude: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+Ref patterns excluded from the ruleset.
+
+---
+
+##### `include`<sup>Optional</sup> <a name="include" id="@rocketleap/rocketleap-projen.GitHubRulesetRefNameConditions.property.include"></a>
+
+```typescript
+public readonly include: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+Ref patterns the ruleset applies to, for example `refs/heads/main` or `~DEFAULT_BRANCH`.
+
+---
+
+### GitHubRulesetRequiredStatusChecksParameters <a name="GitHubRulesetRequiredStatusChecksParameters" id="@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters"></a>
+
+Parameters of a `required_status_checks` ruleset rule.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.Initializer"></a>
+
+```typescript
+import { GitHubRulesetRequiredStatusChecksParameters } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetRequiredStatusChecksParameters: GitHubRulesetRequiredStatusChecksParameters = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.property.doNotEnforceOnCreate">doNotEnforceOnCreate</a></code> | <code>boolean</code> | Allow creating a branch even when the checks would not pass. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck">GitHubRulesetStatusCheck</a>[]</code> | Checks that must pass. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.property.strictRequiredStatusChecksPolicy">strictRequiredStatusChecksPolicy</a></code> | <code>boolean</code> | Require the branch to be up to date with the base branch before merging. |
+
+---
+
+##### `doNotEnforceOnCreate`<sup>Optional</sup> <a name="doNotEnforceOnCreate" id="@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.property.doNotEnforceOnCreate"></a>
+
+```typescript
+public readonly doNotEnforceOnCreate: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Allow creating a branch even when the checks would not pass.
+
+---
+
+##### `requiredStatusChecks`<sup>Optional</sup> <a name="requiredStatusChecks" id="@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.property.requiredStatusChecks"></a>
+
+```typescript
+public readonly requiredStatusChecks: GitHubRulesetStatusCheck[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck">GitHubRulesetStatusCheck</a>[]
+- *Default:* no checks
+
+Checks that must pass.
+
+A check that never reports blocks every merge.
+
+---
+
+##### `strictRequiredStatusChecksPolicy`<sup>Optional</sup> <a name="strictRequiredStatusChecksPolicy" id="@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters.property.strictRequiredStatusChecksPolicy"></a>
+
+```typescript
+public readonly strictRequiredStatusChecksPolicy: boolean;
+```
+
+- *Type:* boolean
+- *Default:* GitHub default
+
+Require the branch to be up to date with the base branch before merging.
+
+---
+
+### GitHubRulesetRule <a name="GitHubRulesetRule" id="@rocketleap/rocketleap-projen.GitHubRulesetRule"></a>
+
+A rule inside a GitHub ruleset.
+
+Set at most one parameters field: the typed block that matches `type`, or `parameters`
+for rule types without a typed block. Rule types without parameters (`deletion`,
+`non_fast_forward`, ...) use only `type`.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetRule.Initializer"></a>
+
+```typescript
+import { GitHubRulesetRule } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetRule: GitHubRulesetRule = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule.property.type">type</a></code> | <code>string</code> | Rule type, for example `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`, `copilot_code_review` or `required_signatures`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule.property.copilotCodeReview">copilotCodeReview</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters">GitHubRulesetCopilotCodeReviewParameters</a></code> | Parameters for a `copilot_code_review` rule. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule.property.parameters">parameters</a></code> | <code>{[ key: string ]: any}</code> | Parameters written verbatim, for rule types without a typed block (`commit_message_pattern`, `workflows`, `code_scanning`, ...). Keys are not converted, so use the snake_case names of the GitHub API. Setting this together with a typed block throws at synth. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule.property.pullRequest">pullRequest</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters">GitHubRulesetPullRequestParameters</a></code> | Parameters for a `pull_request` rule. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRule.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters">GitHubRulesetRequiredStatusChecksParameters</a></code> | Parameters for a `required_status_checks` rule. |
+
+---
+
+##### `type`<sup>Required</sup> <a name="type" id="@rocketleap/rocketleap-projen.GitHubRulesetRule.property.type"></a>
+
+```typescript
+public readonly type: string;
+```
+
+- *Type:* string
+
+Rule type, for example `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`, `copilot_code_review` or `required_signatures`.
+
+---
+
+##### `copilotCodeReview`<sup>Optional</sup> <a name="copilotCodeReview" id="@rocketleap/rocketleap-projen.GitHubRulesetRule.property.copilotCodeReview"></a>
+
+```typescript
+public readonly copilotCodeReview: GitHubRulesetCopilotCodeReviewParameters;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetCopilotCodeReviewParameters">GitHubRulesetCopilotCodeReviewParameters</a>
+- *Default:* none
+
+Parameters for a `copilot_code_review` rule.
+
+---
+
+##### `parameters`<sup>Optional</sup> <a name="parameters" id="@rocketleap/rocketleap-projen.GitHubRulesetRule.property.parameters"></a>
+
+```typescript
+public readonly parameters: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+- *Default:* none
+
+Parameters written verbatim, for rule types without a typed block (`commit_message_pattern`, `workflows`, `code_scanning`, ...). Keys are not converted, so use the snake_case names of the GitHub API. Setting this together with a typed block throws at synth.
+
+---
+
+##### `pullRequest`<sup>Optional</sup> <a name="pullRequest" id="@rocketleap/rocketleap-projen.GitHubRulesetRule.property.pullRequest"></a>
+
+```typescript
+public readonly pullRequest: GitHubRulesetPullRequestParameters;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetPullRequestParameters">GitHubRulesetPullRequestParameters</a>
+- *Default:* none
+
+Parameters for a `pull_request` rule.
+
+---
+
+##### `requiredStatusChecks`<sup>Optional</sup> <a name="requiredStatusChecks" id="@rocketleap/rocketleap-projen.GitHubRulesetRule.property.requiredStatusChecks"></a>
+
+```typescript
+public readonly requiredStatusChecks: GitHubRulesetRequiredStatusChecksParameters;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetRequiredStatusChecksParameters">GitHubRulesetRequiredStatusChecksParameters</a>
+- *Default:* none
+
+Parameters for a `required_status_checks` rule.
+
+---
+
+### GitHubRulesetStatusCheck <a name="GitHubRulesetStatusCheck" id="@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck"></a>
+
+A status check required by a `required_status_checks` ruleset rule.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck.Initializer"></a>
+
+```typescript
+import { GitHubRulesetStatusCheck } from '@rocketleap/rocketleap-projen'
+
+const gitHubRulesetStatusCheck: GitHubRulesetStatusCheck = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck.property.context">context</a></code> | <code>string</code> | Check name as reported by the check run, for example `Build / build`. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck.property.integrationId">integrationId</a></code> | <code>number</code> | Id of the GitHub App that must report the check. |
+
+---
+
+##### `context`<sup>Required</sup> <a name="context" id="@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck.property.context"></a>
+
+```typescript
+public readonly context: string;
+```
+
+- *Type:* string
+
+Check name as reported by the check run, for example `Build / build`.
+
+---
+
+##### `integrationId`<sup>Optional</sup> <a name="integrationId" id="@rocketleap/rocketleap-projen.GitHubRulesetStatusCheck.property.integrationId"></a>
+
+```typescript
+public readonly integrationId: number;
+```
+
+- *Type:* number
+- *Default:* any app
+
+Id of the GitHub App that must report the check.
+
+`15368` is GitHub Actions.
+
+---
+
+### GitHubSettingsOptions <a name="GitHubSettingsOptions" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions"></a>
+
+Options for `.github/settings.yml`, the configuration file of the Settings GitHub App (https://github.com/apps/settings).
+
+The file always starts from the Rocketleap defaults (squash-only merges, branch deleted on
+merge, auto-merge, default branch `main`, and the `Main` ruleset). These options are applied
+on top. The file has no effect until the Settings app is installed on the repository.
+
+Anyone who can merge a change to this file on the default branch controls the repository
+settings, rulesets and, when set, access through `collaborators` and `teams`.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.Initializer"></a>
+
+```typescript
+import { GitHubSettingsOptions } from '@rocketleap/rocketleap-projen'
+
+const gitHubSettingsOptions: GitHubSettingsOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.additionalRulesets">additionalRulesets</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]</code> | Rulesets appended after `rulesets` (or after the default `Main` ruleset). |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.collaborators">collaborators</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubCollaborator">GitHubCollaborator</a>[]</code> | Direct repository collaborators. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.environments">environments</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubEnvironment">GitHubEnvironment</a>[]</code> | Deployment environments. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.labels">labels</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubLabel">GitHubLabel</a>[]</code> | Repository labels. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.milestones">milestones</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubMilestone">GitHubMilestone</a>[]</code> | Repository milestones. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.repository">repository</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings">GitHubRepositorySettings</a></code> | Repository settings, merged field by field over the Rocketleap defaults. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code>string[]</code> | Status checks required by the default `Main` ruleset. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.rulesets">rulesets</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]</code> | Rulesets that replace the default `Main` ruleset. An empty list drops the default. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.teams">teams</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubTeam">GitHubTeam</a>[]</code> | Teams with access to the repository. |
+
+---
+
+##### `additionalRulesets`<sup>Optional</sup> <a name="additionalRulesets" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.additionalRulesets"></a>
+
+```typescript
+public readonly additionalRulesets: GitHubRuleset[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]
+- *Default:* none
+
+Rulesets appended after `rulesets` (or after the default `Main` ruleset).
+
+Use this to add
+a ruleset without restating the defaults. Ruleset names must be unique.
+
+---
+
+##### `collaborators`<sup>Optional</sup> <a name="collaborators" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.collaborators"></a>
+
+```typescript
+public readonly collaborators: GitHubCollaborator[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubCollaborator">GitHubCollaborator</a>[]
+- *Default:* collaborators are not managed
+
+Direct repository collaborators.
+
+Warning: when set, the app removes every direct collaborator that is not listed. This
+grants repository access up to `admin` to whoever can merge to the default branch.
+
+---
+
+##### `environments`<sup>Optional</sup> <a name="environments" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.environments"></a>
+
+```typescript
+public readonly environments: GitHubEnvironment[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubEnvironment">GitHubEnvironment</a>[]
+- *Default:* environments are not managed
+
+Deployment environments.
+
+Warning: when set, the app deletes every environment on the repository that is not listed,
+including the environments the CDK pipeline deploys to and their secrets.
+
+---
+
+##### `labels`<sup>Optional</sup> <a name="labels" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.labels"></a>
+
+```typescript
+public readonly labels: GitHubLabel[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubLabel">GitHubLabel</a>[]
+- *Default:* labels are not managed
+
+Repository labels.
+
+Warning: when set, the app deletes every label on the repository that is not listed,
+including the GitHub default labels.
+
+---
+
+##### `milestones`<sup>Optional</sup> <a name="milestones" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.milestones"></a>
+
+```typescript
+public readonly milestones: GitHubMilestone[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubMilestone">GitHubMilestone</a>[]
+- *Default:* milestones are not managed
+
+Repository milestones.
+
+Warning: when set, the app deletes every milestone on the repository that is not listed.
+
+---
+
+##### `repository`<sup>Optional</sup> <a name="repository" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.repository"></a>
+
+```typescript
+public readonly repository: GitHubRepositorySettings;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRepositorySettings">GitHubRepositorySettings</a>
+- *Default:* the Rocketleap defaults
+
+Repository settings, merged field by field over the Rocketleap defaults.
+
+---
+
+##### `requiredStatusChecks`<sup>Optional</sup> <a name="requiredStatusChecks" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.requiredStatusChecks"></a>
+
+```typescript
+public readonly requiredStatusChecks: string[];
+```
+
+- *Type:* string[]
+- *Default:* ['Build / build']
+
+Status checks required by the default `Main` ruleset.
+
+Ignored when `rulesets` is set;
+pass the checks to the `RocketleapRulesets` factories instead.
+
+---
+
+##### `rulesets`<sup>Optional</sup> <a name="rulesets" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.rulesets"></a>
+
+```typescript
+public readonly rulesets: GitHubRuleset[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRuleset">GitHubRuleset</a>[]
+- *Default:* [RocketleapRulesets.main()]
+
+Rulesets that replace the default `Main` ruleset. An empty list drops the default.
+
+The app deletes every ruleset on the repository that is not in the file. When the final
+list (`rulesets` plus `additionalRulesets`) is empty, the `rulesets` section is left out
+so existing rulesets are not touched.
+
+---
+
+##### `teams`<sup>Optional</sup> <a name="teams" id="@rocketleap/rocketleap-projen.GitHubSettingsOptions.property.teams"></a>
+
+```typescript
+public readonly teams: GitHubTeam[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubTeam">GitHubTeam</a>[]
+- *Default:* teams are not managed
+
+Teams with access to the repository.
+
+Warning: when set, the app removes every team that is not listed. This grants repository
+access up to `admin` to whoever can merge to the default branch.
+
+---
+
+### GitHubTeam <a name="GitHubTeam" id="@rocketleap/rocketleap-projen.GitHubTeam"></a>
+
+A team with access to the repository in the `teams` section.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.GitHubTeam.Initializer"></a>
+
+```typescript
+import { GitHubTeam } from '@rocketleap/rocketleap-projen'
+
+const gitHubTeam: GitHubTeam = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubTeam.property.name">name</a></code> | <code>string</code> | Team slug. |
+| <code><a href="#@rocketleap/rocketleap-projen.GitHubTeam.property.permission">permission</a></code> | <code>string</code> | Permission: `pull`, `triage`, `push`, `maintain` or `admin`. |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@rocketleap/rocketleap-projen.GitHubTeam.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Team slug.
+
+---
+
+##### `permission`<sup>Required</sup> <a name="permission" id="@rocketleap/rocketleap-projen.GitHubTeam.property.permission"></a>
+
+```typescript
+public readonly permission: string;
+```
+
+- *Type:* string
+
+Permission: `pull`, `triage`, `push`, `maintain` or `admin`.
+
+---
+
 ### LintingOptions <a name="LintingOptions" id="@rocketleap/rocketleap-projen.linting.LintingOptions"></a>
 
 Options for {@link configureLinting}.
@@ -6251,6 +7873,8 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettings">githubSettings</a></code> | <code>boolean</code> | Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitIgnoreOptions">gitIgnoreOptions</a></code> | <code>projen.IgnoreFileOptions</code> | Configuration options for .gitignore file. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitOptions">gitOptions</a></code> | <code>projen.GitOptions</code> | Configuration options for git. |
@@ -7382,6 +9006,32 @@ public readonly githubOptions: GitHubOptions;
 - *Default:* see GitHubOptions
 
 Options for GitHub integration.
+
+---
+
+##### `githubSettings`<sup>Optional</sup> <a name="githubSettings" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettings"></a>
+
+```typescript
+public readonly githubSettings: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
+
+---
+
+##### `githubSettingsOptions`<sup>Optional</sup> <a name="githubSettingsOptions" id="@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions"></a>
+
+```typescript
+public readonly githubSettingsOptions: GitHubSettingsOptions;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
+- *Default:* the Rocketleap defaults
+
+Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
 
 ---
 
@@ -8915,6 +10565,8 @@ const rocketleapLibraryCdkProjectOptions: RocketleapLibraryCdkProjectOptions = {
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.eslintOptions">eslintOptions</a></code> | <code>projen.javascript.EslintOptions</code> | Eslint options. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettings">githubSettings</a></code> | <code>boolean</code> | Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.gitIgnoreOptions">gitIgnoreOptions</a></code> | <code>projen.IgnoreFileOptions</code> | Configuration options for .gitignore file. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.gitOptions">gitOptions</a></code> | <code>projen.GitOptions</code> | Configuration options for git. |
@@ -9857,6 +11509,32 @@ public readonly githubOptions: GitHubOptions;
 - *Default:* see GitHubOptions
 
 Options for GitHub integration.
+
+---
+
+##### `githubSettings`<sup>Optional</sup> <a name="githubSettings" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettings"></a>
+
+```typescript
+public readonly githubSettings: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
+
+---
+
+##### `githubSettingsOptions`<sup>Optional</sup> <a name="githubSettingsOptions" id="@rocketleap/rocketleap-projen.RocketleapLibraryCdkProjectOptions.property.githubSettingsOptions"></a>
+
+```typescript
+public readonly githubSettingsOptions: GitHubSettingsOptions;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
+- *Default:* the Rocketleap defaults
+
+Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
 
 ---
 
@@ -11350,6 +13028,8 @@ const rocketleapPlatformMinimalProjectOptions: RocketleapPlatformMinimalProjectO
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.workflowPackageCache">workflowPackageCache</a></code> | <code>boolean</code> | Enable Node.js package cache in GitHub workflows. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.company">company</a></code> | <code>string</code> | The owning company slug — used as the npm scope (e.g. `rocketleap`). |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.project">project</a></code> | <code>string</code> | The project slug — used as the package name suffix (e.g. `aws-nuke-templates`). |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettings">githubSettings</a></code> | <code>boolean</code> | Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings). |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults. |
 
 ---
 
@@ -13292,6 +14972,188 @@ public readonly project: string;
 The project slug — used as the package name suffix (e.g. `aws-nuke-templates`).
 
 ---
+
+##### `githubSettings`<sup>Optional</sup> <a name="githubSettings" id="@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettings"></a>
+
+```typescript
+public readonly githubSettings: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings).
+
+The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge,
+auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top.
+Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect
+until the Settings app is installed on the repository; once installed, the app applies it on every
+push to the default branch and deletes rulesets that are not listed.
+
+---
+
+##### `githubSettingsOptions`<sup>Optional</sup> <a name="githubSettingsOptions" id="@rocketleap/rocketleap-projen.RocketleapPlatformMinimalProjectOptions.property.githubSettingsOptions"></a>
+
+```typescript
+public readonly githubSettingsOptions: GitHubSettingsOptions;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
+- *Default:* the Rocketleap defaults
+
+Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
+
+---
+
+### RocketleapRulesetOptions <a name="RocketleapRulesetOptions" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions"></a>
+
+Options for the Rocketleap ruleset factories on {@link RocketleapRulesets}.
+
+#### Initializer <a name="Initializer" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.Initializer"></a>
+
+```typescript
+import { RocketleapRulesetOptions } from '@rocketleap/rocketleap-projen'
+
+const rocketleapRulesetOptions: RocketleapRulesetOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.bypassActors">bypassActors</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor">GitHubRulesetBypassActor</a>[]</code> | Actors that may bypass the ruleset. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.copilotCodeReview">copilotCodeReview</a></code> | <code>boolean</code> | Whether to add a `copilot_code_review` rule (not on push, not on drafts). |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.name">name</a></code> | <code>string</code> | Ruleset name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.refs">refs</a></code> | <code>string[]</code> | Ref patterns the ruleset applies to. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code>string[]</code> | Status checks that must pass, as GitHub Actions check names. |
+
+---
+
+##### `bypassActors`<sup>Optional</sup> <a name="bypassActors" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.bypassActors"></a>
+
+```typescript
+public readonly bypassActors: GitHubRulesetBypassActor[];
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor">GitHubRulesetBypassActor</a>[]
+- *Default:* no bypass actors
+
+Actors that may bypass the ruleset.
+
+---
+
+##### `copilotCodeReview`<sup>Optional</sup> <a name="copilotCodeReview" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.copilotCodeReview"></a>
+
+```typescript
+public readonly copilotCodeReview: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false for `main()`, true for `development()`
+
+Whether to add a `copilot_code_review` rule (not on push, not on drafts).
+
+---
+
+##### `name`<sup>Optional</sup> <a name="name" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+- *Default:* 'Main' for `RocketleapRulesets.main()`, 'Development' for `RocketleapRulesets.development()`
+
+Ruleset name.
+
+---
+
+##### `refs`<sup>Optional</sup> <a name="refs" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.refs"></a>
+
+```typescript
+public readonly refs: string[];
+```
+
+- *Type:* string[]
+- *Default:* ['refs/heads/main'] for `main()`, ['~DEFAULT_BRANCH'] for `development()`
+
+Ref patterns the ruleset applies to.
+
+---
+
+##### `requiredStatusChecks`<sup>Optional</sup> <a name="requiredStatusChecks" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredStatusChecks"></a>
+
+```typescript
+public readonly requiredStatusChecks: string[];
+```
+
+- *Type:* string[]
+- *Default:* ['Build / build']
+
+Status checks that must pass, as GitHub Actions check names.
+
+An empty list omits the
+`required_status_checks` rule, for repositories without a pull request workflow.
+
+---
+
+## Classes <a name="Classes" id="Classes"></a>
+
+### RocketleapRulesets <a name="RocketleapRulesets" id="@rocketleap/rocketleap-projen.RocketleapRulesets"></a>
+
+Factories for the branch rulesets Rocketleap uses.
+
+Both rulesets block branch deletion and force pushes, require a pull request (no approvals,
+stale reviews dismissed on push, review threads resolved, extra approval for unattributed
+changes, squash merges only) and require the given status checks with the branch up to date.
+
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesets.development">development</a></code> | The `Development` ruleset on the default branch (`~DEFAULT_BRANCH`), with Copilot code review. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesets.main">main</a></code> | The `Main` ruleset on `refs/heads/main`, without Copilot code review. |
+
+---
+
+##### `development` <a name="development" id="@rocketleap/rocketleap-projen.RocketleapRulesets.development"></a>
+
+```typescript
+import { RocketleapRulesets } from '@rocketleap/rocketleap-projen'
+
+RocketleapRulesets.development(options?: RocketleapRulesetOptions)
+```
+
+The `Development` ruleset on the default branch (`~DEFAULT_BRANCH`), with Copilot code review.
+
+Add it to `additionalRulesets` on a repository that develops on a default branch other than
+`main`, such as `dev`.
+
+###### `options`<sup>Optional</sup> <a name="options" id="@rocketleap/rocketleap-projen.RocketleapRulesets.development.parameter.options"></a>
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions">RocketleapRulesetOptions</a>
+
+---
+
+##### `main` <a name="main" id="@rocketleap/rocketleap-projen.RocketleapRulesets.main"></a>
+
+```typescript
+import { RocketleapRulesets } from '@rocketleap/rocketleap-projen'
+
+RocketleapRulesets.main(options?: RocketleapRulesetOptions)
+```
+
+The `Main` ruleset on `refs/heads/main`, without Copilot code review.
+
+This is the default ruleset of `.github/settings.yml`.
+
+###### `options`<sup>Optional</sup> <a name="options" id="@rocketleap/rocketleap-projen.RocketleapRulesets.main.parameter.options"></a>
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions">RocketleapRulesetOptions</a>
+
+---
+
 
 
 

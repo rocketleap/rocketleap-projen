@@ -2,6 +2,7 @@ import { javascript, typescript } from 'projen';
 
 import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
+import { addGitHubSettings, GitHubSettingsOptions, shouldEmitGitHubSettings } from './common/github-settings';
 import { TESTING_CONFIGURATION } from './common/testing';
 import { createYarnConfiguration } from './common/yarn';
 import { addRocketleapLicense } from './license';
@@ -22,6 +23,26 @@ export interface RocketleapPlatformMinimalProjectOptions extends javascript.Node
    * The project slug — used as the package name suffix (e.g. `aws-nuke-templates`).
    */
   readonly project: string;
+
+  /**
+   * Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings).
+   *
+   * The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge,
+   * auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top.
+   * Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect
+   * until the Settings app is installed on the repository; once installed, the app applies it on every
+   * push to the default branch and deletes rulesets that are not listed.
+   *
+   * @default false
+   */
+  readonly githubSettings?: boolean;
+
+  /**
+   * Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.
+   *
+   * @default - the Rocketleap defaults
+   */
+  readonly githubSettingsOptions?: GitHubSettingsOptions;
 }
 
 /**
@@ -105,5 +126,8 @@ export class RocketleapPlatformMinimalProject extends javascript.NodeProject {
 
     configureFormatting(this);
     addRocketleapLicense(this);
+    if (shouldEmitGitHubSettings(options.githubSettings, options.githubSettingsOptions)) {
+      addGitHubSettings(this, options.githubSettingsOptions);
+    }
   }
 }

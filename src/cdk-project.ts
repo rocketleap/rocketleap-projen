@@ -15,6 +15,7 @@ import {
 } from './common/compile';
 import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
+import { addGitHubSettings, shouldEmitGitHubSettings } from './common/github-settings';
 import { configureLinting, LINTING_CONFIGURATION } from './common/linting';
 import { CDK_PRE_COMMIT_HOOKS, PreCommitConfig } from './common/pre-commit';
 import { configureTesting, TESTING_CONFIGURATION } from './common/testing';
@@ -92,6 +93,9 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureCompile(this);
     configureCdk(this);
     addCdkPipelineWorkflows(this, options.pipeline);
+    if (shouldEmitGitHubSettings(options.githubSettings, options.githubSettingsOptions)) {
+      addGitHubSettings(this, options.githubSettingsOptions);
+    }
 
     this.configureCdkJson();
 
@@ -208,6 +212,9 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
     configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
     configureLibraryCompile(this);
+    if (shouldEmitGitHubSettings(options.githubSettings, options.githubSettingsOptions)) {
+      addGitHubSettings(this, options.githubSettingsOptions);
+    }
 
     this.package.addField('license', 'SEE LICENSE IN LICENSE.md');
     this.package.addField('main', 'dist/index.js');

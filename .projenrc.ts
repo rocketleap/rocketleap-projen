@@ -153,6 +153,27 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
     },
   })
   .add({
+    name: 'githubSettings',
+    optional: true,
+    type: { primitive: PrimitiveType.Boolean },
+    docs: {
+      summary: 'Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings).',
+      remarks:
+        'The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
+      default: 'false',
+    },
+  })
+  .add({
+    name: 'githubSettingsOptions',
+    optional: true,
+    type: { fqn: '@rocketleap/rocketleap-projen.GitHubSettingsOptions' },
+    docs: {
+      summary:
+        'Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.',
+      default: '- the Rocketleap defaults',
+    },
+  })
+  .add({
     name: 'pipeline',
     type: { fqn: '@rocketleap/rocketleap-projen.PipelineOptions' },
     docs: {
@@ -213,6 +234,27 @@ new ProjenStruct(project, {
       summary: 'Additional pre-commit hooks, run after the Rocketleap hooks on the same pre-commit stage.',
       remarks: 'Hook ids must be unique.',
       default: '- no additional hooks',
+    },
+  })
+  .add({
+    name: 'githubSettings',
+    optional: true,
+    type: { primitive: PrimitiveType.Boolean },
+    docs: {
+      summary: 'Whether to emit `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings).',
+      remarks:
+        'The file holds the Rocketleap repository settings (squash-only merges, branch deleted on merge, auto-merge, default branch `main`) and the `Main` ruleset, with `githubSettingsOptions` applied on top. Setting `githubSettingsOptions` also emits the file unless this is `false`. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
+      default: 'false',
+    },
+  })
+  .add({
+    name: 'githubSettingsOptions',
+    optional: true,
+    type: { fqn: '@rocketleap/rocketleap-projen.GitHubSettingsOptions' },
+    docs: {
+      summary:
+        'Overrides and additional sections for `.github/settings.yml`, applied on top of the Rocketleap defaults.',
+      default: '- the Rocketleap defaults',
     },
   });
 
