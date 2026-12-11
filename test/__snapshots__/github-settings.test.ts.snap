@@ -68,7 +68,7 @@ rulesets:
             - merge
       - type: required_status_checks
         parameters:
-          strict_required_status_checks_policy: true
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
@@ -144,7 +144,7 @@ rulesets:
             - merge
       - type: required_status_checks
         parameters:
-          strict_required_status_checks_policy: true
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
@@ -220,7 +220,7 @@ rulesets:
             - merge
       - type: required_status_checks
         parameters:
-          strict_required_status_checks_policy: true
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
@@ -487,7 +487,7 @@ exports[`RocketleapRulesets > production() defaults: merge commits only, Build r
             "integrationId": 15368,
           },
         ],
-        "strictRequiredStatusChecksPolicy": true,
+        "strictRequiredStatusChecksPolicy": false,
       },
       "type": "required_status_checks",
     },
@@ -564,7 +564,7 @@ rulesets:
             - merge
       - type: required_status_checks
         parameters:
-          strict_required_status_checks_policy: true
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
@@ -642,7 +642,7 @@ rulesets:
             - merge
       - type: required_status_checks
         parameters:
-          strict_required_status_checks_policy: true
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build

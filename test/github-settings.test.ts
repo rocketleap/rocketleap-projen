@@ -415,6 +415,8 @@ describe('RocketleapRulesets', () => {
     expect(types).toEqual(['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks']);
     const pullRequest = production.rules?.find((rule) => rule.type === 'pull_request');
     expect(pullRequest?.pullRequest?.allowedMergeMethods).toEqual(['merge']);
+    const checks = production.rules?.find((rule) => rule.type === 'required_status_checks');
+    expect(checks?.requiredStatusChecks?.strictRequiredStatusChecksPolicy).toBe(false);
     expect(production).toMatchSnapshot();
   });
 
@@ -437,6 +439,8 @@ describe('RocketleapRulesets', () => {
 
   test('main() and development() stay squash only', () => {
     for (const ruleset of [RocketleapRulesets.main(), RocketleapRulesets.development()]) {
+      const checks = ruleset.rules?.find((rule) => rule.type === 'required_status_checks');
+      expect(checks?.requiredStatusChecks?.strictRequiredStatusChecksPolicy).toBe(true);
       expect(ruleset.rules?.find((rule) => rule.type === 'pull_request')?.pullRequest?.allowedMergeMethods).toEqual([
         'squash',
       ]);

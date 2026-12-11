@@ -668,6 +668,7 @@ interface RocketleapRulesetDefaults {
   readonly copilotCodeReview: boolean;
   readonly allowedMergeMethods?: string[];
   readonly requiredStatusChecks?: string[];
+  readonly strictRequiredStatusChecksPolicy?: boolean;
 }
 
 const DEFAULT_REQUIRED_STATUS_CHECKS = ['Build / build'];
@@ -695,7 +696,7 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
     rules.push({
       type: 'required_status_checks',
       requiredStatusChecks: {
-        strictRequiredStatusChecksPolicy: true,
+        strictRequiredStatusChecksPolicy: defaults.strictRequiredStatusChecksPolicy ?? true,
         doNotEnforceOnCreate: false,
         requiredStatusChecks: checks.map((context) => ({ context, integrationId: GITHUB_ACTIONS_INTEGRATION_ID })),
       },
@@ -723,8 +724,8 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
  *
  * Every ruleset blocks branch deletion and force pushes, requires a pull request (no approvals,
  * stale reviews dismissed on push, review threads resolved, extra approval for unattributed
- * changes) and requires the given status checks with the branch up to date. `main()` and
- * `development()` allow squash merges only, `production()` merge commits only.
+ * changes) and requires the given status checks. `main()` and `development()` allow squash
+ * merges only and require the branch to be up to date, `production()` merge commits only.
  */
 export class RocketleapRulesets {
   /**
@@ -755,6 +756,8 @@ export class RocketleapRulesets {
    * Pass the production `Diff <stage> / diff` checks in `requiredStatusChecks` so a promotion
    * cannot merge before its diff has run. GitHub holds `pull_request` runs on PRs opened with
    * `GITHUB_TOKEN` until a maintainer approves them, so the checks report once approved.
+   * The branch need not be up to date: a promotion branch is the source branch as-is, which
+   * never contains the merge commits on `production`.
    */
   public static production(options?: RocketleapRulesetOptions): GitHubRuleset {
     return rocketleapRuleset(
@@ -763,6 +766,7 @@ export class RocketleapRulesets {
         refs: ['refs/heads/production'],
         copilotCodeReview: false,
         allowedMergeMethods: ['merge'],
+        strictRequiredStatusChecksPolicy: false,
       },
       options,
     );
