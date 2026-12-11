@@ -185,6 +185,41 @@ describe('testing', () => {
   });
 });
 
+describe('scripts', () => {
+  const COMMON_SCRIPTS = ['format', 'format:ci', 'lint', 'lint:ci', 'test', 'test:ci', 'test:update-snapshots'];
+  const CDK_APP_SCRIPTS = [
+    'build',
+    'clean',
+    'watch',
+    'synth',
+    'synth:ci',
+    'list',
+    'bootstrap',
+    'diff',
+    'diff:ci',
+    'deploy',
+    'deploy:ci',
+    'destroy',
+    'destroy:ci',
+  ];
+  const LIBRARY_SCRIPTS = ['build', 'clean', 'build:dev'];
+
+  test.each([
+    [...CDK_PROJECTS[0], CDK_APP_SCRIPTS],
+    [...CDK_PROJECTS[1], CDK_APP_SCRIPTS],
+    [...CDK_PROJECTS[2], LIBRARY_SCRIPTS],
+  ] as const)('%s project keeps the common scripts and its own scripts', (_, factory, ownScripts) => {
+    const scripts = (synth(factory)['package.json'] as PackageJson).scripts;
+    expect(Object.keys(scripts)).toEqual(expect.arrayContaining([...COMMON_SCRIPTS, ...ownScripts]));
+  });
+
+  test('library project has no CDK CLI scripts', () => {
+    const scripts = (synth(CDK_PROJECTS[2][1])['package.json'] as PackageJson).scripts;
+    expect(scripts.synth).toBeUndefined();
+    expect(scripts.deploy).toBeUndefined();
+  });
+});
+
 describe('toolchain dependencies', () => {
   test.each(CDK_PROJECTS)('%s project declares the new toolchain', (_, factory) => {
     const devDependencies = (synth(factory)['package.json'] as PackageJson).devDependencies;

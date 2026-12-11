@@ -4,9 +4,11 @@ import { resolve } from 'node:path';
 import { awscdk, JsonPatch, SampleFile, typescript } from 'projen';
 
 import { RocketleapCdkProjectOptions } from './cdk-project-options.generated';
-import { createCdkConfiguration } from './common/cdk';
+import { configureCdkScripts, createCdkConfiguration } from './common/cdk';
 import {
   COMPILE_CONFIGURATION,
+  configureCompileScripts,
+  configureLibraryCompileScripts,
   configureSwc,
   LIBRARY_COMPILE_CONFIGURATION,
   SWC_CONFIGURATION,
@@ -14,7 +16,6 @@ import {
 import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
 import { configureLinting, LINTING_CONFIGURATION } from './common/linting';
-import { CDK_SCRIPTS, configureLibraryDevBuild, configurePackageJson, LIBRARY_SCRIPTS } from './common/package-json';
 import { CDK_PRE_COMMIT_HOOKS, PreCommitConfig } from './common/pre-commit';
 import { configureTesting, TESTING_CONFIGURATION } from './common/testing';
 import { addCdkPipelineWorkflows } from './common/workflows';
@@ -88,7 +89,8 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
     configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
-    configurePackageJson(this, CDK_SCRIPTS);
+    configureCompileScripts(this);
+    configureCdkScripts(this);
     addCdkPipelineWorkflows(this, options.pipeline);
 
     this.configureCdkJson();
@@ -205,8 +207,7 @@ export class RocketleapLibraryCdkProject extends typescript.TypeScriptProject {
     configureLinting(this, { tsconfigDevFile: this.tsconfigDev.fileName });
     configureFormatting(this);
     new PreCommitConfig(this, { hooks: [...CDK_PRE_COMMIT_HOOKS, ...(options.additionalPreCommitHooks ?? [])] });
-    configurePackageJson(this, LIBRARY_SCRIPTS);
-    configureLibraryDevBuild(this);
+    configureLibraryCompileScripts(this);
 
     this.package.addField('license', 'SEE LICENSE IN LICENSE.md');
     this.package.addField('main', 'dist/index.js');
