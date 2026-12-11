@@ -272,8 +272,10 @@ The file has no effect until a GitHub organisation admin installs the Settings a
 
 Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`):
 
-- `repository`: squash merges only (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message), branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`.
-- `rulesets`: one `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date.
+- `repository`: squash merges (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message) and merge commits allowed, branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`. Merge commits are allowed only for the `Production` ruleset; `Main` stays squash only.
+- `rulesets`: a `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date. A `Production` ruleset on `refs/heads/production` with the same rules, except that it allows merge commits only and does not require the branch to be up to date, because a promotion branch never contains the merge commits on `production`. See [PR promotion](#pr-promotion).
+
+CDK projects require the checks of `pr-production.yml` on `Production`: `Build / build` plus `Diff <stage> / diff` for every stage marked `promotion: true` with diff enabled. A promotion PR cannot merge before its production diff has run. Library and minimal projects require `Build / build` only.
 
 ### Replacing the settings
 
@@ -317,7 +319,7 @@ githubSettingsOptions: {
 
 ### Rulesets
 
-`RocketleapRulesets.main()` and `RocketleapRulesets.development()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
+`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only and has no Copilot review. `productionStatusChecks(pipeline)` returns the checks `pr-production.yml` reports, to pass as its `requiredStatusChecks`. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
 
 A repository that develops on `dev` and releases from `main` lists both:
 
@@ -613,7 +615,7 @@ Each entry is a `PipelineStage`, mapping to the CDK app file `bin/<environment>.
 
 Pull requests into `main` or `dev` synth and diff every stage in configured order. Under `PromotionStrategy.PR` the promotion PR into `production` synths and diffs only the stages marked `promotion: true`. `diff: false` excludes a stage from both.
 
-- `push-main.yml` deploys the stages without `promotion` on every push to `main` or `dev`, then opens its own timestamped promotion PR that promotes the pushed branch onto `production`. Promotion PRs are merged in order.
+- `push-main.yml` deploys the stages without `promotion` on every push to `main` or `dev`, then opens or updates the promotion PR that promotes the pushed branch onto `production`. Promotion PRs are merged with a merge commit.
 - `push-production.yml` deploys the stages marked `promotion: true` when the promotion PR is merged into `production`.
 
 Promoted stages deploy in their listed order after the unpromoted ones, whatever their position in `stages`. A pipeline with only promoted stages is valid: `push-main.yml` then runs `build` and opens the promotion PR straight away.
@@ -658,7 +660,7 @@ pipeline: {
 
 | Value                            | Shape                                                                                                                                                                                                                                                   |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PromotionStrategy.PR` (default) | Two branch pairs with a promotion PR between them. Stages without `promotion` deploy from `main` and `dev`; `push-main.yml` then opens the PR onto `production`, and merging it deploys the stages marked `promotion: true`.                            |
+| `PromotionStrategy.PR` (default) | Two branch pairs with a promotion PR between them. Stages without `promotion` deploy from `main` and `dev`; `push-main.yml` then opens the PR onto `production`, and merging it with a merge commit deploys the stages marked `promotion: true`.        |
 | `PromotionStrategy.DIRECT`       | One branch pair carries every stage. `pr-main.yml` diffs all stages and `push-main.yml` deploys all of them, pre-prod through prod, behind the required reviewers on each stage's GitHub Environment. Fewest moving parts and the fastest path to prod. |
 
 Which one fits depends on the GitHub plan:
@@ -685,7 +687,16 @@ pipeline: {
 },
 ```
 
-The branches are fixed: pushes and pull requests to `main` and `dev` run the source workflows, and `production` is the promotion target.
+Pull requests into `main` and `dev` run `pr-main.yml`, and `production` is the promotion target. `promotionSourceBranches` lists the branches whose pushes deploy the stages without `promotion` and open a promotion PR, `['main', 'dev']` by default. A push to any listed branch promotes that branch's state, so leave out a branch that can fall behind `production`, such as a stale `main` in a repository that develops on `dev`:
+
+```typescript
+pipeline: {
+  stages: [...],
+  promotionSourceBranches: ['dev'],
+},
+```
+
+`promotionSourceBranches` must not be empty, and `PromotionStrategy.DIRECT` rejects it.
 
 `PromotionStrategy.PR`, the default, needs at least one stage marked `promotion: true`. `PromotionStrategy.DIRECT` rejects `promotion: true` on a stage. Both are synth-time errors, so a half-configured promotion fails `npx projen` rather than merging and then deploying the wrong stages.
 
@@ -693,14 +704,32 @@ What a change goes through:
 
 1. **PR into `main` or `dev`**: `pr-main.yml` diffs every stage, the promoted ones included, so reviewers see the production diff before the change lands. Stages with `diff: false` are skipped.
 2. **Merge to `main` or `dev`**: `push-main.yml` deploys the pre-prod stages behind their Environment gates.
-3. **Promotion PR opens itself**: once every pre-prod stage has deployed, `push-main.yml` calls `action-promote-pr.yml`, which opens a new promotion PR from a timestamped `promote-<branch>-to-production-<timestamp>` branch onto `production`, where `<branch>` is the pushed `main` or `dev`. Each promotion is its own PR, and promotions are merged in order. The PR body lists the promoted commit and the commits since `production`.
+3. **Promotion PR opens itself**: once every pre-prod stage has deployed, `push-main.yml` calls `action-promote-pr.yml`, which opens the promotion PR from the `promote-<branch>-to-production` branch onto `production`, where `<branch>` is the pushed source branch. There is one promotion PR per source branch: each push updates it in place, and its branch is deleted once merged. The PR body lists the promoted commit and the commits not yet on `production`.
 4. **The promotion PR is the gate**: `pr-production.yml` diffs the stages marked `promotion: true`, except those with `diff: false`, against the current production state. That diff is the production change under review. The review, the diff and the merge are the durable record of who approved which production change, which is what `DIRECT` has no artefact for.
-5. **Merge to `production`**: `push-production.yml` deploys the stages marked `promotion: true` in their listed order, still behind their Environment gates.
+5. **Merge to `production` with a merge commit**: `push-production.yml` deploys the stages marked `promotion: true` in their listed order, still behind their Environment gates. The merge commit makes the promoted branch an ancestor of `production`, so the next promotion PR merges cleanly and lists only the new commits. A squash merge leaves `production` with a commit the source branch never sees, and the next promotion PR conflicts.
 
 Adopting this in an existing repo is not just a projen change. `production` has to exist, and branch protection on it is what makes the promotion PR a real gate rather than a formality:
 
 - Create `production` from `main` if it does not exist. Do not change the default branch; `main` stays the default.
 - Require a review on `production` so the promotion PR is a real gate.
+- Allow merge commits and only merge commits into `production`, and require the production `Build` and `Diff` checks. The generated `Production` ruleset and `allow_merge_commit: true` in `.github/settings.yml` enforce this once the [Settings app](#prerequisite) is installed; without it, configure the same on the repository by hand.
+- The promotion PR is opened with `GITHUB_TOKEN`, so GitHub holds its `pr-production.yml` run until a maintainer approves it on the PR. Approve it to run the production diff.
+
+A repository whose `production` already holds squash-merged promotions needs a one-time step on its first promotion with merge commits, because those squash commits are not on the source branch and the PR can conflict:
+
+1. Close the promotion PRs opened before the upgrade and delete their `promote-<branch>-to-production-<timestamp>` branches. The workflow now uses the unsuffixed `promote-<branch>-to-production` branch.
+2. Once `push-main.yml` has opened the new promotion PR, record `production` as merged while keeping the source branch's content exactly:
+
+   ```bash
+   git fetch origin
+   git checkout -B promote-dev-to-production origin/promote-dev-to-production
+   git merge -s ours origin/production -m "Merge production into promote-dev-to-production"
+   git push origin promote-dev-to-production
+   ```
+
+3. Merge the PR with a merge commit before the next push to the source branch. That push resets the promotion branch to the source branch and drops the `-s ours` merge.
+
+Every later promotion merges cleanly without this step.
 
 `promote` needs the last pre-production deploys, so a failed pre-production deploy does not open the promotion PR. With no unpromoted stages it needs `build` and the additional checks instead. Remove a stage from `pipeline.stages` when its account is torn down, and re-run `push-main.yml` via `workflow_dispatch` after a transient failure.
 
@@ -746,12 +775,12 @@ pipeline: {
 
 Under `PromotionStrategy.PR`, the default, the generator emits nine files: the four reusable workflows below, `action-promote-pr.yml`, `pr-main.yml` / `push-main.yml` triggering on `main` and `dev`, and `pr-production.yml` / `push-production.yml` triggering on `production` alone.
 
-| File                                | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `action-promote-pr.yml`             | Reusable. Opens a new promotion PR against `production` from a timestamped `promote-<branch>-to-production-<timestamp>` branch reset onto the pushed `main` or `dev`, via `peter-evans/create-pull-request`. Each promotion is its own PR, and promotions are merged in order. The PR body lists the promoted commit and the commits since `production`. Called by `push-main.yml` after every unpromoted stage has deployed. |
-| `pr-main.yml` / `pr-production.yml` | On PR to `main`/`dev` or to `production`: `build` → `synth` (matrix) → per-stage `diff`. `pr-main.yml` diffs every stage; `pr-production.yml` diffs the stages marked `promotion: true` against the current production state. Both skip stages with `diff: false`.                                                                                                                                                            |
-| `push-main.yml`                     | On push to `main`/`dev`: `build` → `synth` → deploy chain for the stages without `promotion` → `promote`. With no unpromoted stages, `build` → `promote`.                                                                                                                                                                                                                                                                     |
-| `push-production.yml`               | On push to `production`: `build` → `synth` → deploy chain for the stages marked `promotion: true`.                                                                                                                                                                                                                                                                                                                            |
+| File                                | Purpose                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action-promote-pr.yml`             | Reusable. Opens or updates the promotion PR against `production` from the `promote-<branch>-to-production` branch reset onto the pushed source branch, via `peter-evans/create-pull-request`. One PR per source branch, merged with a merge commit. The PR body lists the promoted commit and the commits not yet on `production`. Called by `push-main.yml` after every unpromoted stage has deployed. |
+| `pr-main.yml` / `pr-production.yml` | On PR to `main`/`dev` or to `production`: `build` → `synth` (matrix) → per-stage `diff`. `pr-main.yml` diffs every stage; `pr-production.yml` diffs the stages marked `promotion: true` against the current production state. Both skip stages with `diff: false`.                                                                                                                                      |
+| `push-main.yml`                     | On push to `promotionSourceBranches` (`main`/`dev` by default): `build` → `synth` → deploy chain for the stages without `promotion` → `promote`. With no unpromoted stages, `build` → `promote`.                                                                                                                                                                                                        |
+| `push-production.yml`               | On push to `production`: `build` → `synth` → deploy chain for the stages marked `promotion: true`.                                                                                                                                                                                                                                                                                                      |
 
 Under `PromotionStrategy.DIRECT` it emits six files:
 
@@ -764,4 +793,4 @@ Under `PromotionStrategy.DIRECT` it emits six files:
 | `pr-main.yml`       | On PR to `main`/`dev`: `build` → `synth` (matrix over every stage except those with `diff: false`, parallel) → per-stage `diff` (each waits on `synth`).                                                                  |
 | `push-main.yml`     | On push to `main`/`dev`: `build` → `synth` (matrix) → deploy chain grouped by `environment`. Consecutive same-env stages deploy in parallel under one gate; between-env promotion is sequential.                          |
 
-`push-main.yml` keeps the name `Push: Main Branch` and its `main`/`dev` triggers under both strategies, so `workflow_run` listeners on that name keep working. Under `PR` it deploys the pre-prod stages and opens the promotion PR; `push-production.yml` is named `Push: Production Branch`.
+`push-main.yml` keeps the name `Push: Main Branch` under both strategies, and its `main`/`dev` triggers unless `promotionSourceBranches` narrows them, so `workflow_run` listeners on that name keep working. Under `PR` it deploys the pre-prod stages and opens the promotion PR; `push-production.yml` is named `Push: Production Branch`.

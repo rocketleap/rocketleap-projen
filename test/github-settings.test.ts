@@ -9,6 +9,7 @@ import {
   RocketleapPlatformMinimalProject,
   RocketleapRulesets,
   RocketleapWorkloadCdkProject,
+  PromotionStrategy,
   ROCKETLEAP_GITHUB_SETTINGS,
   ROCKETLEAP_REPOSITORY_SETTINGS,
 } from '../src';
@@ -19,7 +20,7 @@ interface SettingsOptions {
   readonly githubSettingsOptions?: GitHubSettingsOptions;
 }
 
-const projectTypes: Array<[string, (options: SettingsOptions) => Project]> = [
+const projectTypes: Array<[string, (options: SettingsOptions) => Project, string[]]> = [
   [
     'Platform',
     (options) =>
@@ -29,6 +30,7 @@ const projectTypes: Array<[string, (options: SettingsOptions) => Project]> = [
         pipeline: { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] },
         ...options,
       }),
+    ['Main', 'Production'],
   ],
   [
     'Workload',
@@ -39,8 +41,13 @@ const projectTypes: Array<[string, (options: SettingsOptions) => Project]> = [
         pipeline: { stages: [{ environment: 'test' }, { environment: 'prod', promotion: true }] },
         ...options,
       }),
+    ['Main', 'Production'],
   ],
-  ['Library', (options) => new RocketleapLibraryCdkProject({ company: 'test', project: 'test-cdk', ...options })],
+  [
+    'Library',
+    (options) => new RocketleapLibraryCdkProject({ company: 'test', project: 'test-cdk', ...options }),
+    ['Main', 'Production'],
+  ],
   [
     'Minimal',
     (options) =>
@@ -51,6 +58,7 @@ const projectTypes: Array<[string, (options: SettingsOptions) => Project]> = [
         defaultReleaseBranch: 'main',
         ...options,
       }),
+    ['Main', 'Production'],
   ],
 ];
 
@@ -75,13 +83,13 @@ function rulesetBlock(raw: string, name: string): string {
 
 const SECTION_KEYS = ['labels', 'milestones', 'collaborators', 'teams', 'environments'];
 
-describe.each(projectTypes)('%s project', (_name, factory) => {
+describe.each(projectTypes)('%s project', (_name, factory, defaultRulesets) => {
   test('emits the Rocketleap settings by default', () => {
     const snapshot = Testing.synth(factory({}));
     const raw = snapshot[SETTINGS];
     expect(raw).toBeDefined();
     expect(raw).toContain('default_branch: main');
-    expect(rulesetNames(raw)).toEqual(['Main']);
+    expect(rulesetNames(raw)).toEqual(defaultRulesets);
     expect(snapshot['.gitattributes']).toMatch(/^\/\.github\/settings\.yml.*linguist-generated/m);
     expect(raw).toMatchSnapshot();
   });
@@ -94,13 +102,65 @@ describe.each(projectTypes)('%s project', (_name, factory) => {
   });
 });
 
+describe('CDK project Production ruleset', () => {
+  const stages = [
+    { environment: 'test' },
+    { environment: 'prodeu', promotion: true },
+    { environment: 'produs', workload: 'api', promotion: true },
+    { environment: 'dr', promotion: true, diff: false },
+  ];
+
+  function platformSettings(options: Partial<ConstructorParameters<typeof RocketleapPlatformCdkProject>[0]>): string {
+    return Testing.synth(
+      new RocketleapPlatformCdkProject({ company: 'test', project: 'test-cdk', pipeline: { stages }, ...options }),
+    )[SETTINGS];
+  }
+
+  function requiredChecks(block: string): string[] {
+    return [...block.matchAll(/- context: (.+)$/gm)].map((m) => m[1]);
+  }
+
+  test('requires Build and the diff of every promoted stage with diff enabled, merge commits only', () => {
+    const raw = platformSettings({});
+    expect(rulesetNames(raw)).toEqual(['Main', 'Production']);
+    expect(raw).toContain('  allow_merge_commit: true\n');
+    expect(rulesetBlock(raw, 'Main')).toMatch(/allowed_merge_methods:\n\s*- squash\n/);
+    const production = rulesetBlock(raw, 'Production');
+    expect(production).toMatch(/allowed_merge_methods:\n\s*- merge\n/);
+    expect(requiredChecks(production)).toEqual(['Build / build', 'Diff prodeu / diff', 'Diff produs (api) / diff']);
+  });
+
+  test('required checks match the job names of pr-production.yml', () => {
+    const snapshot = Testing.synth(
+      new RocketleapPlatformCdkProject({ company: 'test', project: 'test-cdk', pipeline: { stages } }),
+    );
+    const workflow = snapshot['.github/workflows/pr-production.yml'];
+    for (const check of requiredChecks(rulesetBlock(snapshot[SETTINGS], 'Production'))) {
+      expect(workflow).toContain(`name: ${check.replace(/ \/ (build|diff)$/, '')}\n`);
+    }
+  });
+
+  test('PromotionStrategy.DIRECT still writes the Production ruleset, requiring Build only', () => {
+    const raw = platformSettings({
+      pipeline: { stages: [{ environment: 'test' }], promotionStrategy: PromotionStrategy.DIRECT },
+    });
+    expect(rulesetNames(raw)).toEqual(['Main', 'Production']);
+    expect(requiredChecks(rulesetBlock(raw, 'Production'))).toEqual(['Build / build']);
+  });
+
+  test('githubSettingsOptions wins over the default', () => {
+    const raw = platformSettings({ githubSettingsOptions: { rulesets: [RocketleapRulesets.main()] } });
+    expect(rulesetNames(raw)).toEqual(['Main']);
+  });
+});
+
 describe('addGitHubSettings defaults', () => {
   const raw = settingsOf();
 
   test('writes the Rocketleap repository settings with default_branch main', () => {
     for (const line of [
       'allow_squash_merge: true',
-      'allow_merge_commit: false',
+      'allow_merge_commit: true',
       'allow_rebase_merge: false',
       'squash_merge_commit_title: COMMIT_OR_PR_TITLE',
       'squash_merge_commit_message: COMMIT_MESSAGES',
@@ -116,8 +176,10 @@ describe('addGitHubSettings defaults', () => {
     }
   });
 
-  test('writes only the Main ruleset, on refs/heads/main, without Copilot review', () => {
-    expect(rulesetNames(raw)).toEqual(['Main']);
+  test('writes the Main and Production rulesets, without Copilot review', () => {
+    expect(rulesetNames(raw)).toEqual(['Main', 'Production']);
+    expect(rulesetBlock(raw, 'Production')).toContain('- refs/heads/production');
+    expect(rulesetBlock(raw, 'Production')).not.toContain('copilot_code_review');
     const main = rulesetBlock(raw, 'Main');
     expect(main).toContain('- refs/heads/main');
     expect(main).toContain('- context: Build / build');
@@ -343,6 +405,46 @@ describe('RocketleapRulesets', () => {
 
   test('development() defaults', () => {
     expect(RocketleapRulesets.development()).toMatchSnapshot();
+  });
+
+  test('production() defaults: merge commits only, Build required, no Copilot review', () => {
+    const production = RocketleapRulesets.production();
+    expect(production.name).toBe('Production');
+    expect(production.conditions?.refName?.include).toEqual(['refs/heads/production']);
+    const types = production.rules?.map((rule) => rule.type);
+    expect(types).toEqual(['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks']);
+    const pullRequest = production.rules?.find((rule) => rule.type === 'pull_request');
+    expect(pullRequest?.pullRequest?.allowedMergeMethods).toEqual(['merge']);
+    const checks = production.rules?.find((rule) => rule.type === 'required_status_checks');
+    expect(checks?.requiredStatusChecks?.strictRequiredStatusChecksPolicy).toBe(false);
+    expect(production).toMatchSnapshot();
+  });
+
+  test('production() with options keeps merge commits only', () => {
+    const production = RocketleapRulesets.production({
+      requiredStatusChecks: ['Build / build'],
+      bypassActors: [{ actorId: 1, actorType: 'Integration' }],
+    });
+    expect(production.rules?.map((rule) => rule.type)).toEqual([
+      'deletion',
+      'non_fast_forward',
+      'pull_request',
+      'required_status_checks',
+    ]);
+    expect(production.rules?.find((rule) => rule.type === 'pull_request')?.pullRequest?.allowedMergeMethods).toEqual([
+      'merge',
+    ]);
+    expect(production.bypassActors).toEqual([{ actorId: 1, actorType: 'Integration' }]);
+  });
+
+  test('main() and development() stay squash only', () => {
+    for (const ruleset of [RocketleapRulesets.main(), RocketleapRulesets.development()]) {
+      const checks = ruleset.rules?.find((rule) => rule.type === 'required_status_checks');
+      expect(checks?.requiredStatusChecks?.strictRequiredStatusChecksPolicy).toBe(true);
+      expect(ruleset.rules?.find((rule) => rule.type === 'pull_request')?.pullRequest?.allowedMergeMethods).toEqual([
+        'squash',
+      ]);
+    }
   });
 
   test('development() with options', () => {

@@ -51,4 +51,5 @@ export {
   addActionPromotePrWorkflow,
   addPrMainWorkflow,
   addPushMainWorkflow,
+  productionStatusChecks,
 } from './common/workflows';

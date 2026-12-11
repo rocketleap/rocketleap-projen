@@ -626,14 +626,16 @@ export interface RocketleapRulesetOptions {
   /**
    * Ruleset name.
    *
-   * @default - 'Main' for `RocketleapRulesets.main()`, 'Development' for `RocketleapRulesets.development()`
+   * @default - 'Main' for `RocketleapRulesets.main()`, 'Development' for `RocketleapRulesets.development()`,
+   * 'Production' for `RocketleapRulesets.production()`
    */
   readonly name?: string;
 
   /**
    * Ref patterns the ruleset applies to.
    *
-   * @default - ['refs/heads/main'] for `main()`, ['~DEFAULT_BRANCH'] for `development()`
+   * @default - ['refs/heads/main'] for `main()`, ['~DEFAULT_BRANCH'] for `development()`,
+   * ['refs/heads/production'] for `production()`
    */
   readonly refs?: string[];
 
@@ -648,7 +650,7 @@ export interface RocketleapRulesetOptions {
   /**
    * Whether to add a `copilot_code_review` rule (not on push, not on drafts).
    *
-   * @default - false for `main()`, true for `development()`
+   * @default - false for `main()` and `production()`, true for `development()`
    */
   readonly copilotCodeReview?: boolean;
 
@@ -664,13 +666,16 @@ interface RocketleapRulesetDefaults {
   readonly name: string;
   readonly refs: string[];
   readonly copilotCodeReview: boolean;
+  readonly allowedMergeMethods?: string[];
+  readonly requiredStatusChecks?: string[];
+  readonly strictRequiredStatusChecksPolicy?: boolean;
 }
 
 const DEFAULT_REQUIRED_STATUS_CHECKS = ['Build / build'];
 const GITHUB_ACTIONS_INTEGRATION_ID = 15368;
 
 function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: RocketleapRulesetOptions = {}): GitHubRuleset {
-  const checks = options.requiredStatusChecks ?? DEFAULT_REQUIRED_STATUS_CHECKS;
+  const checks = options.requiredStatusChecks ?? defaults.requiredStatusChecks ?? DEFAULT_REQUIRED_STATUS_CHECKS;
   const rules: GitHubRulesetRule[] = [
     { type: 'deletion' },
     { type: 'non_fast_forward' },
@@ -683,7 +688,7 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
         requireLastPushApproval: false,
         requiredReviewThreadResolution: true,
         requireExtraApprovalForUnattributedChanges: true,
-        allowedMergeMethods: ['squash'],
+        allowedMergeMethods: defaults.allowedMergeMethods ?? ['squash'],
       },
     },
   ];
@@ -691,7 +696,7 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
     rules.push({
       type: 'required_status_checks',
       requiredStatusChecks: {
-        strictRequiredStatusChecksPolicy: true,
+        strictRequiredStatusChecksPolicy: defaults.strictRequiredStatusChecksPolicy ?? true,
         doNotEnforceOnCreate: false,
         requiredStatusChecks: checks.map((context) => ({ context, integrationId: GITHUB_ACTIONS_INTEGRATION_ID })),
       },
@@ -717,9 +722,10 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
 /**
  * Factories for the branch rulesets Rocketleap uses.
  *
- * Both rulesets block branch deletion and force pushes, require a pull request (no approvals,
+ * Every ruleset blocks branch deletion and force pushes, requires a pull request (no approvals,
  * stale reviews dismissed on push, review threads resolved, extra approval for unattributed
- * changes, squash merges only) and require the given status checks with the branch up to date.
+ * changes) and requires the given status checks. `main()` and `development()` allow squash
+ * merges only and require the branch to be up to date, `production()` merge commits only.
  */
 export class RocketleapRulesets {
   /**
@@ -739,6 +745,31 @@ export class RocketleapRulesets {
    */
   public static development(options?: RocketleapRulesetOptions): GitHubRuleset {
     return rocketleapRuleset({ name: 'Development', refs: ['~DEFAULT_BRANCH'], copilotCodeReview: true }, options);
+  }
+
+  /**
+   * The `Production` ruleset on `refs/heads/production`, allowing merge commits only and
+   * without Copilot code review.
+   *
+   * Promotion PRs must be merged with a merge commit so the promoted branch becomes an
+   * ancestor of `production`; a squash-merged promotion makes the next promotion PR conflict.
+   * Pass the production `Diff <stage> / diff` checks in `requiredStatusChecks` so a promotion
+   * cannot merge before its diff has run. GitHub holds `pull_request` runs on PRs opened with
+   * `GITHUB_TOKEN` until a maintainer approves them, so the checks report once approved.
+   * The branch need not be up to date: a promotion branch is the source branch as-is, which
+   * never contains the merge commits on `production`.
+   */
+  public static production(options?: RocketleapRulesetOptions): GitHubRuleset {
+    return rocketleapRuleset(
+      {
+        name: 'Production',
+        refs: ['refs/heads/production'],
+        copilotCodeReview: false,
+        allowedMergeMethods: ['merge'],
+        strictRequiredStatusChecksPolicy: false,
+      },
+      options,
+    );
   }
 
   private constructor() {}
@@ -824,11 +855,12 @@ export interface GitHubSettingsOptions {
 }
 
 /**
- * The Rocketleap repository settings written to the `repository` section.
+ * The Rocketleap repository settings written to the `repository` section. Merge commits are
+ * allowed only so the `Production` ruleset can require them; the other rulesets allow squash only.
  */
 export const ROCKETLEAP_REPOSITORY_SETTINGS: GitHubRepositorySettings = {
   allowSquashMerge: true,
-  allowMergeCommit: false,
+  allowMergeCommit: true,
   allowRebaseMerge: false,
   squashMergeCommitTitle: 'COMMIT_OR_PR_TITLE',
   squashMergeCommitMessage: 'COMMIT_MESSAGES',
@@ -846,7 +878,7 @@ export const ROCKETLEAP_REPOSITORY_SETTINGS: GitHubRepositorySettings = {
  */
 export const ROCKETLEAP_GITHUB_SETTINGS: GitHubSettingsOptions = {
   repository: ROCKETLEAP_REPOSITORY_SETTINGS,
-  rulesets: [RocketleapRulesets.main()],
+  rulesets: [RocketleapRulesets.main(), RocketleapRulesets.production()],
 };
 
 /**

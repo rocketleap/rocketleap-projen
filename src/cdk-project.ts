@@ -14,11 +14,11 @@ import {
 } from './common/compile';
 import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
-import { addGitHubSettings } from './common/github-settings';
+import { addGitHubSettings, ROCKETLEAP_GITHUB_SETTINGS, RocketleapRulesets } from './common/github-settings';
 import { configureLinting, LINTING_CONFIGURATION } from './common/linting';
 import { CDK_PRE_COMMIT_HOOKS, PreCommitConfig } from './common/pre-commit';
 import { configureTesting, TESTING_CONFIGURATION } from './common/testing';
-import { addCdkPipelineWorkflows } from './common/workflows';
+import { addCdkPipelineWorkflows, productionStatusChecks } from './common/workflows';
 import { configureTaskPath, createYarnConfiguration } from './common/yarn';
 import { addDependabotConfig } from './dependabot';
 import { RocketleapLibraryCdkProjectOptions } from './library-cdk-project-options.generated';
@@ -99,7 +99,16 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
     configureCompile(this);
     configureCdk(this);
     addCdkPipelineWorkflows(this, options.pipeline);
-    addGitHubSettings(this, options.githubSettingsOptions);
+    addGitHubSettings(
+      this,
+      options.githubSettingsOptions ?? {
+        ...ROCKETLEAP_GITHUB_SETTINGS,
+        rulesets: [
+          RocketleapRulesets.main(),
+          RocketleapRulesets.production({ requiredStatusChecks: productionStatusChecks(options.pipeline) }),
+        ],
+      },
+    );
 
     this.configureCdkJson();
 

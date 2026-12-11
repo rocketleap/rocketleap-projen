@@ -730,7 +730,7 @@ jobs:
           title: Promote \${{ inputs.source-branch }} to \${{ inputs.target-branch }} (\${{ steps.describe.outputs.short }})
           base: \${{ inputs.target-branch }}
           branch: promote-\${{ inputs.source-branch }}-to-\${{ inputs.target-branch }}
-          branch-suffix: timestamp
+          delete-branch: true
           body: |-
             Promotes \`\${{ inputs.source-branch }}\` at \${{ steps.describe.outputs.sha }} onto \`\${{ inputs.target-branch }}\`.
 
@@ -738,7 +738,7 @@ jobs:
 
             \${{ steps.describe.outputs.log }}
 
-            Merging this deploys the stages marked promotion: true from \`\${{ inputs.target-branch }}\`. The production \`cdk diff\` is posted on this PR by \`pr-\${{ inputs.target-branch }}.yml\`.
+            Merge with a merge commit, not a squash, or the next promotion PR conflicts. Merging this deploys the stages marked promotion: true from \`\${{ inputs.target-branch }}\`. The production \`cdk diff\` is posted on this PR by \`pr-\${{ inputs.target-branch }}.yml\`.
           labels: promotion-pr
 "
 `;

@@ -5,7 +5,7 @@ exports[`Library project > emits the Rocketleap settings by default 1`] = `
 
 repository:
   allow_squash_merge: true
-  allow_merge_commit: false
+  allow_merge_commit: true
   allow_rebase_merge: false
   squash_merge_commit_title: COMMIT_OR_PR_TITLE
   squash_merge_commit_message: COMMIT_MESSAGES
@@ -41,6 +41,34 @@ rulesets:
       - type: required_status_checks
         parameters:
           strict_required_status_checks_policy: true
+          do_not_enforce_on_create: false
+          required_status_checks:
+            - context: Build / build
+              integration_id: 15368
+  - name: Production
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/production
+        exclude: []
+    rules:
+      - type: deletion
+      - type: non_fast_forward
+      - type: pull_request
+        parameters:
+          required_approving_review_count: 0
+          dismiss_stale_reviews_on_push: true
+          require_code_owner_review: false
+          require_last_push_approval: false
+          required_review_thread_resolution: true
+          require_extra_approval_for_unattributed_changes: true
+          allowed_merge_methods:
+            - merge
+      - type: required_status_checks
+        parameters:
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
@@ -53,7 +81,7 @@ exports[`Minimal project > emits the Rocketleap settings by default 1`] = `
 
 repository:
   allow_squash_merge: true
-  allow_merge_commit: false
+  allow_merge_commit: true
   allow_rebase_merge: false
   squash_merge_commit_title: COMMIT_OR_PR_TITLE
   squash_merge_commit_message: COMMIT_MESSAGES
@@ -93,6 +121,34 @@ rulesets:
           required_status_checks:
             - context: Build / build
               integration_id: 15368
+  - name: Production
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/production
+        exclude: []
+    rules:
+      - type: deletion
+      - type: non_fast_forward
+      - type: pull_request
+        parameters:
+          required_approving_review_count: 0
+          dismiss_stale_reviews_on_push: true
+          require_code_owner_review: false
+          require_last_push_approval: false
+          required_review_thread_resolution: true
+          require_extra_approval_for_unattributed_changes: true
+          allowed_merge_methods:
+            - merge
+      - type: required_status_checks
+        parameters:
+          strict_required_status_checks_policy: false
+          do_not_enforce_on_create: false
+          required_status_checks:
+            - context: Build / build
+              integration_id: 15368
 "
 `;
 
@@ -101,7 +157,7 @@ exports[`Platform project > emits the Rocketleap settings by default 1`] = `
 
 repository:
   allow_squash_merge: true
-  allow_merge_commit: false
+  allow_merge_commit: true
   allow_rebase_merge: false
   squash_merge_commit_title: COMMIT_OR_PR_TITLE
   squash_merge_commit_message: COMMIT_MESSAGES
@@ -140,6 +196,36 @@ rulesets:
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
+              integration_id: 15368
+  - name: Production
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/production
+        exclude: []
+    rules:
+      - type: deletion
+      - type: non_fast_forward
+      - type: pull_request
+        parameters:
+          required_approving_review_count: 0
+          dismiss_stale_reviews_on_push: true
+          require_code_owner_review: false
+          require_last_push_approval: false
+          required_review_thread_resolution: true
+          require_extra_approval_for_unattributed_changes: true
+          allowed_merge_methods:
+            - merge
+      - type: required_status_checks
+        parameters:
+          strict_required_status_checks_policy: false
+          do_not_enforce_on_create: false
+          required_status_checks:
+            - context: Build / build
+              integration_id: 15368
+            - context: Diff prod / diff
               integration_id: 15368
 "
 `;
@@ -359,12 +445,63 @@ exports[`RocketleapRulesets > main() with options 1`] = `
 }
 `;
 
+exports[`RocketleapRulesets > production() defaults: merge commits only, Build required, no Copilot review 1`] = `
+{
+  "conditions": {
+    "refName": {
+      "exclude": [],
+      "include": [
+        "refs/heads/production",
+      ],
+    },
+  },
+  "enforcement": "active",
+  "name": "Production",
+  "rules": [
+    {
+      "type": "deletion",
+    },
+    {
+      "type": "non_fast_forward",
+    },
+    {
+      "pullRequest": {
+        "allowedMergeMethods": [
+          "merge",
+        ],
+        "dismissStaleReviewsOnPush": true,
+        "requireCodeOwnerReview": false,
+        "requireExtraApprovalForUnattributedChanges": true,
+        "requireLastPushApproval": false,
+        "requiredApprovingReviewCount": 0,
+        "requiredReviewThreadResolution": true,
+      },
+      "type": "pull_request",
+    },
+    {
+      "requiredStatusChecks": {
+        "doNotEnforceOnCreate": false,
+        "requiredStatusChecks": [
+          {
+            "context": "Build / build",
+            "integrationId": 15368,
+          },
+        ],
+        "strictRequiredStatusChecksPolicy": false,
+      },
+      "type": "required_status_checks",
+    },
+  ],
+  "target": "branch",
+}
+`;
+
 exports[`Workload project > emits the Rocketleap settings by default 1`] = `
 "# ~~ Generated by projen. To modify, edit .projenrc.ts and run "yarn projen".
 
 repository:
   allow_squash_merge: true
-  allow_merge_commit: false
+  allow_merge_commit: true
   allow_rebase_merge: false
   squash_merge_commit_title: COMMIT_OR_PR_TITLE
   squash_merge_commit_message: COMMIT_MESSAGES
@@ -404,6 +541,36 @@ rulesets:
           required_status_checks:
             - context: Build / build
               integration_id: 15368
+  - name: Production
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/production
+        exclude: []
+    rules:
+      - type: deletion
+      - type: non_fast_forward
+      - type: pull_request
+        parameters:
+          required_approving_review_count: 0
+          dismiss_stale_reviews_on_push: true
+          require_code_owner_review: false
+          require_last_push_approval: false
+          required_review_thread_resolution: true
+          require_extra_approval_for_unattributed_changes: true
+          allowed_merge_methods:
+            - merge
+      - type: required_status_checks
+        parameters:
+          strict_required_status_checks_policy: false
+          do_not_enforce_on_create: false
+          required_status_checks:
+            - context: Build / build
+              integration_id: 15368
+            - context: Diff prod / diff
+              integration_id: 15368
 "
 `;
 
@@ -412,7 +579,7 @@ exports[`addGitHubSettings defaults > matches snapshot 1`] = `
 
 repository:
   allow_squash_merge: true
-  allow_merge_commit: false
+  allow_merge_commit: true
   allow_rebase_merge: false
   squash_merge_commit_title: COMMIT_OR_PR_TITLE
   squash_merge_commit_message: COMMIT_MESSAGES
@@ -448,6 +615,34 @@ rulesets:
       - type: required_status_checks
         parameters:
           strict_required_status_checks_policy: true
+          do_not_enforce_on_create: false
+          required_status_checks:
+            - context: Build / build
+              integration_id: 15368
+  - name: Production
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/production
+        exclude: []
+    rules:
+      - type: deletion
+      - type: non_fast_forward
+      - type: pull_request
+        parameters:
+          required_approving_review_count: 0
+          dismiss_stale_reviews_on_push: true
+          require_code_owner_review: false
+          require_last_push_approval: false
+          required_review_thread_resolution: true
+          require_extra_approval_for_unattributed_changes: true
+          allowed_merge_methods:
+            - merge
+      - type: required_status_checks
+        parameters:
+          strict_required_status_checks_policy: false
           do_not_enforce_on_create: false
           required_status_checks:
             - context: Build / build
