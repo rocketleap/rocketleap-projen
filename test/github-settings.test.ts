@@ -179,7 +179,10 @@ describe('addGitHubSettings repository', () => {
 
 describe('addGitHubSettings rulesets', () => {
   test('empty requiredStatusChecks omits the required_status_checks rule', () => {
-    const main = rulesetBlock(settingsOf({ rulesets: [RocketleapRulesets.main({ requiredStatusChecks: [] })] }), 'Main');
+    const main = rulesetBlock(
+      settingsOf({ rulesets: [RocketleapRulesets.main({ requiredStatusChecks: [] })] }),
+      'Main',
+    );
     expect(main).toContain('type: pull_request');
     expect(main).not.toContain('required_status_checks');
   });

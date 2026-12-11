@@ -220,16 +220,16 @@ project.synth();
 
 ## Options
 
-| Option                    | Required | Default     | Description                                                                                          |
-| ------------------------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `company`                 | Yes      | -           | The company identifier used for package scoping                                                      |
-| `project`                 | Yes      | -           | The project name                                                                                     |
-| `pipeline`                | Yes      | -           | The stages of the generated pipeline workflows, see [Pipeline](#pipeline)                            |
-| `cdkVersion`              | No       | `'2.232.1'` | The AWS CDK version to use                                                                           |
-| `constructVersion`        | No       | `'10.4.4'`  | The constructs library version                                                                       |
-| `buildingBlocksVersion`   | No       | `'0.104.1'` | The Rocketleap building blocks CDK version                                                           |
-| `recommendedFeatureFlags` | No       | `true`      | Write the recommended CDK feature flags into `cdk.json`, see [CDK feature flags](#cdk-feature-flags) |
-| `featureFlags`            | No       | -           | CDK feature flags that override individual recommended flags                                         |
+| Option                    | Required | Default             | Description                                                                                                 |
+| ------------------------- | -------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `company`                 | Yes      | -                   | The company identifier used for package scoping                                                             |
+| `project`                 | Yes      | -                   | The project name                                                                                            |
+| `pipeline`                | Yes      | -                   | The stages of the generated pipeline workflows, see [Pipeline](#pipeline)                                   |
+| `cdkVersion`              | No       | `'2.232.1'`         | The AWS CDK version to use                                                                                  |
+| `constructVersion`        | No       | `'10.4.4'`          | The constructs library version                                                                              |
+| `buildingBlocksVersion`   | No       | `'0.104.1'`         | The Rocketleap building blocks CDK version                                                                  |
+| `recommendedFeatureFlags` | No       | `true`              | Write the recommended CDK feature flags into `cdk.json`, see [CDK feature flags](#cdk-feature-flags)        |
+| `featureFlags`            | No       | -                   | CDK feature flags that override individual recommended flags                                                |
 | `githubSettingsOptions`   | No       | Rocketleap settings | Replaces the `.github/settings.yml` settings, see [GitHub repository settings](#github-repository-settings) |
 
 ### Extending `.gitignore`
@@ -280,7 +280,11 @@ Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTI
 `githubSettingsOptions` replaces the Rocketleap settings entirely. The file holds exactly what you pass. Spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of the Rocketleap settings:
 
 ```typescript
-import { ROCKETLEAP_GITHUB_SETTINGS, ROCKETLEAP_REPOSITORY_SETTINGS, RocketleapRulesets } from '@rocketleap/rocketleap-projen';
+import {
+  ROCKETLEAP_GITHUB_SETTINGS,
+  ROCKETLEAP_REPOSITORY_SETTINGS,
+  RocketleapRulesets,
+} from '@rocketleap/rocketleap-projen';
 
 new RocketleapWorkloadCdkProject({
   company: 'acme',
