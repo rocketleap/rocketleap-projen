@@ -620,7 +620,7 @@ Each entry is a `PipelineStage`, mapping to the CDK app file `bin/<environment>.
 
 Pull requests into `main` or `dev` synth and diff every stage in configured order. Under `PromotionStrategy.PR` the promotion PR into `production` synths and diffs only the stages marked `promotion: true`. `diff: false` excludes a stage from both.
 
-- `push-main.yml` deploys the stages without `promotion` on every push to `main` or `dev`, then opens its own timestamped promotion PR that promotes the pushed branch onto `production`. Promotion PRs are merged in order.
+- `push-main.yml` deploys the stages without `promotion` on every push to `main` or `dev`, then opens or updates the promotion PR that promotes the pushed branch onto `production`. Promotion PRs are merged with a merge commit.
 - `push-production.yml` deploys the stages marked `promotion: true` when the promotion PR is merged into `production`.
 
 Promoted stages deploy in their listed order after the unpromoted ones, whatever their position in `stages`. A pipeline with only promoted stages is valid: `push-main.yml` then runs `build` and opens the promotion PR straight away.
@@ -718,6 +718,22 @@ Adopting this in an existing repo is not just a projen change. `production` has 
 - Create `production` from `main` if it does not exist. Do not change the default branch; `main` stays the default.
 - Require a review on `production` so the promotion PR is a real gate.
 - Allow merge commits and only merge commits into `production`. The generated `Production` ruleset and `allow_merge_commit: true` in `.github/settings.yml` enforce this once the [Settings app](#prerequisite) is installed; without it, configure the same on the repository by hand.
+
+A repository whose `production` already holds squash-merged promotions needs a one-time step on its first promotion with merge commits, because those squash commits are not on the source branch and the PR can conflict:
+
+1. Close the promotion PRs opened before the upgrade and delete their `promote-<branch>-to-production-<timestamp>` branches. The workflow now uses the unsuffixed `promote-<branch>-to-production` branch.
+2. Once `push-main.yml` has opened the new promotion PR, record `production` as merged while keeping the source branch's content exactly:
+
+   ```bash
+   git fetch origin
+   git checkout -B promote-dev-to-production origin/promote-dev-to-production
+   git merge -s ours origin/production -m "Merge production into promote-dev-to-production"
+   git push origin promote-dev-to-production
+   ```
+
+3. Merge the PR with a merge commit before the next push to the source branch. That push resets the promotion branch to the source branch and drops the `-s ours` merge.
+
+Every later promotion merges cleanly without this step.
 
 `promote` needs the last pre-production deploys, so a failed pre-production deploy does not open the promotion PR. With no unpromoted stages it needs `build` and the additional checks instead. Remove a stage from `pipeline.stages` when its account is torn down, and re-run `push-main.yml` via `workflow_dispatch` after a transient failure.
 
