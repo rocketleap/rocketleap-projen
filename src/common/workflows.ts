@@ -255,6 +255,17 @@ export interface CdkDiffOptions {
 
 const WORKSPACE_ARTIFACT = 'build-workspace';
 
+const NODE_VERSION = '24';
+
+const ACTIONS = {
+  checkout: 'actions/checkout@v6',
+  setupNode: 'actions/setup-node@v6',
+  uploadArtifact: 'actions/upload-artifact@v7',
+  downloadArtifact: 'actions/download-artifact@v8',
+  configureAwsCredentials: 'aws-actions/configure-aws-credentials@v6',
+  cdkDiff: 'corymhall/cdk-diff-action@v2',
+} as const;
+
 const PERMISSIONS_DEFAULT = {
   actions: 'write',
   contents: 'read',
@@ -284,9 +295,9 @@ function bootstrapSteps(): Array<Record<string, unknown>> {
       run: 'corepack enable',
     },
     {
-      uses: 'actions/setup-node@v6',
+      uses: ACTIONS.setupNode,
       with: {
-        'node-version': '24',
+        'node-version': NODE_VERSION,
         'cache': 'yarn',
       },
     },
@@ -330,7 +341,7 @@ function accountAndRegionFromManifestScript(): string {
 function configureAwsStep(): Record<string, unknown> {
   return {
     name: 'Configure AWS credentials',
-    uses: 'aws-actions/configure-aws-credentials@v4',
+    uses: ACTIONS.configureAwsCredentials,
     with: {
       'role-to-assume': 'arn:aws:iam::${{env.account_id}}:role/CdkDeployRole',
       'aws-region': '${{ env.region }}',
@@ -341,7 +352,7 @@ function configureAwsStep(): Record<string, unknown> {
 function checkoutStep(): Record<string, unknown> {
   return {
     name: 'Checkout',
-    uses: 'actions/checkout@v6',
+    uses: ACTIONS.checkout,
     with: {
       ref: '${{ github.event.pull_request.head.ref || github.ref }}',
       repository: '${{ github.event.pull_request.head.repo.full_name || github.repository }}',
@@ -379,7 +390,7 @@ export function addActionBuildWorkflow(project: Project): void {
           'steps': [
             {
               name: 'Checkout',
-              uses: 'actions/checkout@v6',
+              uses: ACTIONS.checkout,
               with: {
                 ref: '${{ inputs.ref || github.event.pull_request.head.ref || github.ref }}',
                 repository: '${{ github.event.pull_request.head.repo.full_name || github.repository }}',
@@ -404,7 +415,7 @@ export function addActionBuildWorkflow(project: Project): void {
               // swc, ...). The synth job reinstalls via the yarn cache
               // instead, which is fast and preserves permissions correctly.
               name: 'Upload build workspace',
-              uses: 'actions/upload-artifact@v4',
+              uses: ACTIONS.uploadArtifact,
               with: {
                 'name': WORKSPACE_ARTIFACT,
                 'path': ['.', '!.git', '!cdk.out', '!node_modules'].join('\n'),
@@ -449,7 +460,7 @@ export function addActionSynthWorkflow(project: Project): void {
           'steps': [
             {
               name: 'Download build workspace',
-              uses: 'actions/download-artifact@v4',
+              uses: ACTIONS.downloadArtifact,
               with: { name: WORKSPACE_ARTIFACT, path: '.' },
             },
             ...bootstrapSteps(),
@@ -461,7 +472,7 @@ export function addActionSynthWorkflow(project: Project): void {
             },
             {
               name: 'Upload cdk.out',
-              uses: 'actions/upload-artifact@v4',
+              uses: ACTIONS.uploadArtifact,
               with: {
                 'name': '${{ env.artifact_name }}',
                 'path': '${{ env.cdk_out_dir }}',
@@ -502,7 +513,7 @@ export function addActionDeployWorkflow(project: Project): void {
             { name: 'Set paths', shell: 'bash', run: pathsScript() },
             {
               name: 'Download cdk.out',
-              uses: 'actions/download-artifact@v4',
+              uses: ACTIONS.downloadArtifact,
               with: { name: '${{ env.artifact_name }}', path: '${{ env.cdk_out_dir }}' },
             },
             { name: 'Set AWS AccountId and Region', shell: 'bash', run: accountAndRegionFromManifestScript() },
@@ -542,14 +553,14 @@ export function addActionDiffWorkflow(project: Project, options?: CdkDiffOptions
             { name: 'Set paths', shell: 'bash', run: pathsScript() },
             {
               name: 'Download cdk.out',
-              uses: 'actions/download-artifact@v4',
+              uses: ACTIONS.downloadArtifact,
               with: { name: '${{ env.artifact_name }}', path: '${{ env.cdk_out_dir }}' },
             },
             { name: 'Set AWS AccountId and Region', shell: 'bash', run: accountAndRegionFromManifestScript() },
             configureAwsStep(),
             {
               name: 'Diff',
-              uses: 'corymhall/cdk-diff-action@v2',
+              uses: ACTIONS.cdkDiff,
               with: {
                 githubToken: '${{ secrets.GITHUB_TOKEN }}',
                 title: '${{ inputs.job-name }}',
