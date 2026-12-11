@@ -272,19 +272,14 @@ The file has no effect until a GitHub organisation admin installs the Settings a
 
 Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`):
 
-- `repository`: squash merges only (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message), branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`.
-- `rulesets`: one `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date.
+- `repository`: squash merges (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message) and merge commits allowed, branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`. Merge commits are allowed only for the `Production` ruleset; `Main` stays squash only.
+- `rulesets`: a `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date. A `Production` ruleset on `refs/heads/production` with the same rules, except that it allows merge commits only, see [PR promotion](#pr-promotion).
 
-CDK projects under `PromotionStrategy.PR`, the default, get `ROCKETLEAP_PROMOTION_GITHUB_SETTINGS` instead. It differs in two places:
-
-- `repository` (`ROCKETLEAP_PROMOTION_REPOSITORY_SETTINGS`): merge commits are allowed next to squash merges.
-- `rulesets`: a `Production` ruleset on `refs/heads/production` is added next to `Main`. It allows merge commits only and requires no status checks, see [PR promotion](#pr-promotion).
-
-Library and minimal projects, and CDK projects under `PromotionStrategy.DIRECT`, keep `ROCKETLEAP_GITHUB_SETTINGS`.
+CDK projects require the checks of `pr-production.yml` on `Production`: `Build / build` plus `Diff <stage> / diff` for every stage marked `promotion: true` with diff enabled. A promotion PR cannot merge before its production diff has run. Library and minimal projects require `Build / build` only.
 
 ### Replacing the settings
 
-`githubSettingsOptions` replaces the Rocketleap settings entirely. The file holds exactly what you pass. Spread `ROCKETLEAP_GITHUB_SETTINGS` (or `ROCKETLEAP_PROMOTION_GITHUB_SETTINGS`) to keep parts of the Rocketleap settings:
+`githubSettingsOptions` replaces the Rocketleap settings entirely. The file holds exactly what you pass. Spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of the Rocketleap settings:
 
 ```typescript
 import {
@@ -324,7 +319,7 @@ githubSettingsOptions: {
 
 ### Rulesets
 
-`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only, has no Copilot review and requires no status checks by default: promotion PRs are opened with `GITHUB_TOKEN`, which does not trigger `pull_request` workflows, so a required check would never report and would block every merge. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
+`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only and has no Copilot review. `productionStatusChecks(pipeline)` returns the checks `pr-production.yml` reports, to pass as its `requiredStatusChecks`. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
 
 A repository that develops on `dev` and releases from `main` lists both:
 
@@ -717,7 +712,8 @@ Adopting this in an existing repo is not just a projen change. `production` has 
 
 - Create `production` from `main` if it does not exist. Do not change the default branch; `main` stays the default.
 - Require a review on `production` so the promotion PR is a real gate.
-- Allow merge commits and only merge commits into `production`. The generated `Production` ruleset and `allow_merge_commit: true` in `.github/settings.yml` enforce this once the [Settings app](#prerequisite) is installed; without it, configure the same on the repository by hand.
+- Allow merge commits and only merge commits into `production`, and require the production `Build` and `Diff` checks. The generated `Production` ruleset and `allow_merge_commit: true` in `.github/settings.yml` enforce this once the [Settings app](#prerequisite) is installed; without it, configure the same on the repository by hand.
+- The promotion PR is opened with `GITHUB_TOKEN`, so GitHub holds its `pr-production.yml` run until a maintainer approves it on the PR. Approve it to run the production diff.
 
 A repository whose `production` already holds squash-merged promotions needs a one-time step on its first promotion with merge commits, because those squash commits are not on the source branch and the PR can conflict:
 

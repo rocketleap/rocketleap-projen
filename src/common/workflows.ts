@@ -626,8 +626,12 @@ function deployJobFor(stage: PipelineStage, needs: string[]): Record<string, unk
   };
 }
 
+function diffJobName(stage: PipelineStage): string {
+  return stage.workload ? `Diff ${stage.environment} (${stage.workload})` : `Diff ${stage.environment}`;
+}
+
 function diffJobFor(stage: PipelineStage, needs: string[]): Record<string, unknown> {
-  const jobName = stage.workload ? `Diff ${stage.environment} (${stage.workload})` : `Diff ${stage.environment}`;
+  const jobName = diffJobName(stage);
   const withInputs: Record<string, unknown> = { 'job-name': jobName, 'environment': stage.environment };
   if (stage.workload) withInputs.workload = stage.workload;
   return { name: jobName, needs, uses: './.github/workflows/action-diff.yml', with: withInputs };
@@ -967,6 +971,20 @@ export function addCdkPipelineWorkflows(project: Project, options: PipelineOptio
   } else {
     addPrPipelineWorkflows(project, options);
   }
+}
+
+/**
+ * The checks `pr-production.yml` reports on a promotion PR: `Build / build` and the
+ * `Diff <stage> / diff` of every promoted stage with diff enabled. Just `Build / build` under
+ * `PromotionStrategy.DIRECT`, which has no promotion PR.
+ */
+export function productionStatusChecks(options: PipelineOptions): string[] {
+  const strategy = options.promotionStrategy ?? PromotionStrategy.PR;
+  const promoted = strategy === PromotionStrategy.PR ? (options.stages ?? []).filter((stage) => stage.promotion) : [];
+  return [
+    'Build / build',
+    ...promoted.filter((stage) => stage.diff !== false).map((stage) => `${diffJobName(stage)} / diff`),
+  ];
 }
 
 /**

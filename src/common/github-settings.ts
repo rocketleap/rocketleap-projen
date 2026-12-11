@@ -643,7 +643,7 @@ export interface RocketleapRulesetOptions {
    * Status checks that must pass, as GitHub Actions check names. An empty list omits the
    * `required_status_checks` rule, for repositories without a pull request workflow.
    *
-   * @default - ['Build / build'] for `main()` and `development()`, [] for `production()`
+   * @default ['Build / build']
    */
   readonly requiredStatusChecks?: string[];
 
@@ -752,9 +752,9 @@ export class RocketleapRulesets {
    *
    * Promotion PRs must be merged with a merge commit so the promoted branch becomes an
    * ancestor of `production`; a squash-merged promotion makes the next promotion PR conflict.
-   * No status checks are required by default: promotion PRs are opened with `GITHUB_TOKEN`,
-   * which does not trigger `pull_request` workflows, so a required check would never report
-   * and would block every merge.
+   * Pass the production `Diff <stage> / diff` checks in `requiredStatusChecks` so a promotion
+   * cannot merge before its diff has run. GitHub holds `pull_request` runs on PRs opened with
+   * `GITHUB_TOKEN` until a maintainer approves them, so the checks report once approved.
    */
   public static production(options?: RocketleapRulesetOptions): GitHubRuleset {
     return rocketleapRuleset(
@@ -763,7 +763,6 @@ export class RocketleapRulesets {
         refs: ['refs/heads/production'],
         copilotCodeReview: false,
         allowedMergeMethods: ['merge'],
-        requiredStatusChecks: [],
       },
       options,
     );
@@ -852,11 +851,12 @@ export interface GitHubSettingsOptions {
 }
 
 /**
- * The Rocketleap repository settings written to the `repository` section.
+ * The Rocketleap repository settings written to the `repository` section. Merge commits are
+ * allowed only so the `Production` ruleset can require them; the other rulesets allow squash only.
  */
 export const ROCKETLEAP_REPOSITORY_SETTINGS: GitHubRepositorySettings = {
   allowSquashMerge: true,
-  allowMergeCommit: false,
+  allowMergeCommit: true,
   allowRebaseMerge: false,
   squashMergeCommitTitle: 'COMMIT_OR_PR_TITLE',
   squashMergeCommitMessage: 'COMMIT_MESSAGES',
@@ -874,24 +874,6 @@ export const ROCKETLEAP_REPOSITORY_SETTINGS: GitHubRepositorySettings = {
  */
 export const ROCKETLEAP_GITHUB_SETTINGS: GitHubSettingsOptions = {
   repository: ROCKETLEAP_REPOSITORY_SETTINGS,
-  rulesets: [RocketleapRulesets.main()],
-};
-
-/**
- * The Rocketleap repository settings for a repository with promotion PRs: {@link ROCKETLEAP_REPOSITORY_SETTINGS}
- * with merge commits allowed, which the `Production` ruleset requires.
- */
-export const ROCKETLEAP_PROMOTION_REPOSITORY_SETTINGS: GitHubRepositorySettings = {
-  ...ROCKETLEAP_REPOSITORY_SETTINGS,
-  allowMergeCommit: true,
-};
-
-/**
- * The Rocketleap settings for a CDK project under `PromotionStrategy.PR`: the `Main` ruleset,
- * plus the `Production` ruleset that only allows merging promotion PRs with a merge commit.
- */
-export const ROCKETLEAP_PROMOTION_GITHUB_SETTINGS: GitHubSettingsOptions = {
-  repository: ROCKETLEAP_PROMOTION_REPOSITORY_SETTINGS,
   rulesets: [RocketleapRulesets.main(), RocketleapRulesets.production()],
 };
 

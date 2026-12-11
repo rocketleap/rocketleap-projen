@@ -16,8 +16,6 @@ export {
   RocketleapRulesetOptions,
   ROCKETLEAP_GITHUB_SETTINGS,
   ROCKETLEAP_REPOSITORY_SETTINGS,
-  ROCKETLEAP_PROMOTION_GITHUB_SETTINGS,
-  ROCKETLEAP_PROMOTION_REPOSITORY_SETTINGS,
   GitHubSettingsOptions,
   GitHubRepositorySettings,
   GitHubLabel,
@@ -53,4 +51,5 @@ export {
   addActionPromotePrWorkflow,
   addPrMainWorkflow,
   addPushMainWorkflow,
+  productionStatusChecks,
 } from './common/workflows';
