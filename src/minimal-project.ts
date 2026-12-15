@@ -3,6 +3,7 @@ import { javascript, typescript } from 'projen';
 import { configureFormatting, FORMATTING_CONFIGURATION } from './common/formatting';
 import { gitIgnore } from './common/git';
 import { addGitHubSettings, GitHubSettingsOptions } from './common/github-settings';
+import { addMinimalCiStubs } from './common/minimal-ci-stubs';
 import { TESTING_CONFIGURATION } from './common/testing';
 import { createYarnConfiguration } from './common/yarn';
 import { addRocketleapLicense } from './license';
@@ -60,7 +61,9 @@ export interface RocketleapPlatformMinimalProjectOptions extends javascript.Node
  *    `tsconfig.projen.json` for compilation — does not promote the
  *    whole project to TypeScript.
  *  - GitHub Mergify and the projen-default workflows disabled — the
- *    rocketleap workflows live in the internal subclass.
+ *    rocketleap release workflows live in the internal subclass.
+ *  - The `Push: Main Branch` and `Action: Build` stub workflows (see
+ *    {@link addMinimalCiStubs}).
  *
  * Deliberately does NOT bring CDK config, linting, testing, project-wide
  * TypeScript compilation, or sample `src/` / `test/` scaffolding. Repos
@@ -122,5 +125,6 @@ export class RocketleapPlatformMinimalProject extends javascript.NodeProject {
     configureFormatting(this);
     addRocketleapLicense(this);
     addGitHubSettings(this, options.githubSettingsOptions);
+    addMinimalCiStubs(this);
   }
 }

@@ -4,6 +4,7 @@ export * from './library-cdk-project-options.generated';
 export * from './minimal-project';
 export { addDependabotConfig } from './dependabot';
 export { addRocketleapLicense } from './license';
+export { addMinimalCiStubs } from './common/minimal-ci-stubs';
 export * as formatting from './common/formatting';
 export * as linting from './common/linting';
 export * as testing from './common/testing';
