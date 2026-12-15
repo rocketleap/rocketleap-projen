@@ -218,6 +218,26 @@ const project = new RocketleapWorkloadCdkProject({
 project.synth();
 ```
 
+### RocketleapPlatformMinimalProject
+
+Use for repos that are **not CDK projects** but take part in the release flow (e.g., documentation, sample monorepos, templates).
+
+- Includes the Norberhuis Onderneming B.V. IaC License
+- No CDK config, linting, project-wide TypeScript compilation or sample `src/` and `test/`
+
+```typescript
+import { RocketleapPlatformMinimalProject } from '@rocketleap/rocketleap-projen';
+
+const project = new RocketleapPlatformMinimalProject({
+  company: 'rocketleap',
+  project: 'aws-nuke-templates',
+});
+
+project.synth();
+```
+
+It generates two workflows. `push-main.yml` (`Push: Main Branch`) runs a no-op job on every push to `main`, so downstream workflows that listen on `workflow_run` for `Push: Main Branch` (such as tag release) chain off main pushes. `action-build.yml` (`Action: Build`) is a reusable `workflow_call` workflow that checks out the given `ref` and runs `yarn install --immutable`. Use `addMinimalCiStubs(project)` to add the same two workflows to another project.
+
 ## Options
 
 | Option                    | Required | Default             | Description                                                                                                 |
