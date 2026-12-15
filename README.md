@@ -275,7 +275,7 @@ Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTI
 - `repository`: squash merges (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message) and merge commits allowed, branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`. Merge commits are allowed only for the `Production` ruleset; `Main` stays squash only.
 - `rulesets`: a `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date. A `Production` ruleset on `refs/heads/production` with the same rules, except that it allows merge commits only and does not require the branch to be up to date, because a promotion branch never contains the merge commits on `production`. See [PR promotion](#pr-promotion).
 
-CDK projects require the checks of `pr-production.yml` on `Production`: `Build / build` plus `Diff <stage> / diff` for every stage marked `promotion: true` with diff enabled. A promotion PR cannot merge before its production diff has run. Library and minimal projects require `Build / build` only.
+CDK projects require the checks of `pr-main.yml` on `Main`: `Build / build` plus `Diff <stage> / diff` for every stage with diff enabled. They require the checks of `pr-production.yml` on `Production`: `Build / build` plus `Diff <stage> / diff` for every stage marked `promotion: true` with diff enabled. A pull request cannot merge before its diffs have run. Library and minimal projects require `Build / build` only.
 
 ### Replacing the settings
 
@@ -319,7 +319,7 @@ githubSettingsOptions: {
 
 ### Rulesets
 
-`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only and has no Copilot review. `productionStatusChecks(pipeline)` returns the checks `pr-production.yml` reports, to pass as its `requiredStatusChecks`. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview` and `bypassActors`.
+`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only and has no Copilot review. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview`, `bypassActors` and `pipeline`. With `pipeline`, the ruleset also requires the `Diff <stage> / diff` checks of that pipeline: `main()` and `development()` those of `pr-main.yml`, `production()` those of `pr-production.yml`. The CDK projects pass their `pipeline` to `Main` and `Production`.
 
 A repository that develops on `dev` and releases from `main` lists both:
 

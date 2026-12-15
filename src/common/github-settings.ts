@@ -1,5 +1,7 @@
 import { Project, YamlFile } from 'projen';
 
+import { diffCheckName, PipelineOptions, PromotionStrategy } from './workflows';
+
 /**
  * The `repository` section of `.github/settings.yml`.
  *
@@ -648,6 +650,17 @@ export interface RocketleapRulesetOptions {
   readonly requiredStatusChecks?: string[];
 
   /**
+   * Pipeline whose `Diff <stage> / diff` checks the ruleset requires next to `requiredStatusChecks`:
+   * every stage with diff enabled for `main()` and `development()` (the checks of `pr-main.yml`),
+   * the stages marked `promotion: true` with diff enabled for `production()` (the checks of
+   * `pr-production.yml`, none under `PromotionStrategy.DIRECT`). A merge then waits for the
+   * `cdk diff` of every stage it changes.
+   *
+   * @default - no diff checks
+   */
+  readonly pipeline?: PipelineOptions;
+
+  /**
    * Whether to add a `copilot_code_review` rule (not on push, not on drafts).
    *
    * @default - false for `main()` and `production()`, true for `development()`
@@ -669,13 +682,25 @@ interface RocketleapRulesetDefaults {
   readonly allowedMergeMethods?: string[];
   readonly requiredStatusChecks?: string[];
   readonly strictRequiredStatusChecksPolicy?: boolean;
+  readonly diffPromotedStagesOnly?: boolean;
 }
 
 const DEFAULT_REQUIRED_STATUS_CHECKS = ['Build / build'];
 const GITHUB_ACTIONS_INTEGRATION_ID = 15368;
 
+function diffChecks(pipeline: PipelineOptions | undefined, promotedOnly: boolean): string[] {
+  if (!pipeline) return [];
+  const stages = (pipeline.stages ?? []).filter((stage) => stage.diff !== false);
+  if (!promotedOnly) return stages.map(diffCheckName);
+  const strategy = pipeline.promotionStrategy ?? PromotionStrategy.PR;
+  return strategy === PromotionStrategy.PR ? stages.filter((stage) => stage.promotion).map(diffCheckName) : [];
+}
+
 function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: RocketleapRulesetOptions = {}): GitHubRuleset {
-  const checks = options.requiredStatusChecks ?? defaults.requiredStatusChecks ?? DEFAULT_REQUIRED_STATUS_CHECKS;
+  const checks = [
+    ...(options.requiredStatusChecks ?? defaults.requiredStatusChecks ?? DEFAULT_REQUIRED_STATUS_CHECKS),
+    ...diffChecks(options.pipeline, defaults.diffPromotedStagesOnly ?? false),
+  ];
   const rules: GitHubRulesetRule[] = [
     { type: 'deletion' },
     { type: 'non_fast_forward' },
@@ -753,8 +778,7 @@ export class RocketleapRulesets {
    *
    * Promotion PRs must be merged with a merge commit so the promoted branch becomes an
    * ancestor of `production`; a squash-merged promotion makes the next promotion PR conflict.
-   * Pass the production `Diff <stage> / diff` checks in `requiredStatusChecks` so a promotion
-   * cannot merge before its diff has run. GitHub holds `pull_request` runs on PRs opened with
+   * Pass `pipeline` so a promotion cannot merge before the production `cdk diff` has run. GitHub holds `pull_request` runs on PRs opened with
    * `GITHUB_TOKEN` until a maintainer approves them, so the checks report once approved.
    * The branch need not be up to date: a promotion branch is the source branch as-is, which
    * never contains the merge commits on `production`.
@@ -767,6 +791,7 @@ export class RocketleapRulesets {
         copilotCodeReview: false,
         allowedMergeMethods: ['merge'],
         strictRequiredStatusChecksPolicy: false,
+        diffPromotedStagesOnly: true,
       },
       options,
     );

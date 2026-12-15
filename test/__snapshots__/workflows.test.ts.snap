@@ -738,7 +738,7 @@ jobs:
 
             \${{ steps.describe.outputs.log }}
 
-            Merge with a merge commit, not a squash, or the next promotion PR conflicts. Merging this deploys the stages marked promotion: true from \`\${{ inputs.target-branch }}\`. The production \`cdk diff\` is posted on this PR by \`pr-\${{ inputs.target-branch }}.yml\`.
+            Merging this deploys the stages marked promotion: true from \`\${{ inputs.target-branch }}\`. The production \`cdk diff\` is posted on this PR by \`pr-\${{ inputs.target-branch }}.yml\`.
           labels: promotion-pr
 "
 `;

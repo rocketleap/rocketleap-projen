@@ -18,7 +18,7 @@ import { addGitHubSettings, ROCKETLEAP_GITHUB_SETTINGS, RocketleapRulesets } fro
 import { configureLinting, LINTING_CONFIGURATION } from './common/linting';
 import { CDK_PRE_COMMIT_HOOKS, PreCommitConfig } from './common/pre-commit';
 import { configureTesting, TESTING_CONFIGURATION } from './common/testing';
-import { addCdkPipelineWorkflows, productionStatusChecks } from './common/workflows';
+import { addCdkPipelineWorkflows } from './common/workflows';
 import { configureTaskPath, createYarnConfiguration } from './common/yarn';
 import { addDependabotConfig } from './dependabot';
 import { RocketleapLibraryCdkProjectOptions } from './library-cdk-project-options.generated';
@@ -104,8 +104,8 @@ abstract class RocketleapBaseCdkProject extends awscdk.AwsCdkTypeScriptApp {
       options.githubSettingsOptions ?? {
         ...ROCKETLEAP_GITHUB_SETTINGS,
         rulesets: [
-          RocketleapRulesets.main(),
-          RocketleapRulesets.production({ requiredStatusChecks: productionStatusChecks(options.pipeline) }),
+          RocketleapRulesets.main({ pipeline: options.pipeline }),
+          RocketleapRulesets.production({ pipeline: options.pipeline }),
         ],
       },
     );

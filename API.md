@@ -7859,7 +7859,7 @@ const rocketleapCdkProjectOptions: RocketleapCdkProjectOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.featureFlags">featureFlags</a></code> | <code>projen.awscdk.ICdkFeatureFlags</code> | CDK feature flags that override individual recommended flags in `cdk.json`. Merged on top of the recommended flags (or written alone when `recommendedFeatureFlags` is `false`); each entry overrides the recommended value of that flag. Values in `context` override both. Set `@aws-cdk/core:defaultCrossStackReferences` here to pin cross-stack references (e.g. `strong`, or `both` while migrating to the recommended `weak`). Double-check any changes to feature flags in `cdk.json` before deploying. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
-| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset, and the `Production` ruleset that only allows merge commits and requires the production `Build` and `Diff` checks of the pipeline). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.githubSettingsOptions">githubSettingsOptions</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a></code> | Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset that requires the `Build` and `Diff` checks of `pr-main.yml`, and the `Production` ruleset that only allows merge commits and requires the `Build` and `Diff` checks of `pr-production.yml`). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitignore">gitignore</a></code> | <code>string[]</code> | Additional entries to .gitignore. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitIgnoreOptions">gitIgnoreOptions</a></code> | <code>projen.IgnoreFileOptions</code> | Configuration options for .gitignore file. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapCdkProjectOptions.property.gitOptions">gitOptions</a></code> | <code>projen.GitOptions</code> | Configuration options for git. |
@@ -9003,7 +9003,7 @@ public readonly githubSettingsOptions: GitHubSettingsOptions;
 - *Type:* <a href="#@rocketleap/rocketleap-projen.GitHubSettingsOptions">GitHubSettingsOptions</a>
 - *Default:* the Rocketleap settings
 
-Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset, and the `Production` ruleset that only allows merge commits and requires the production `Build` and `Diff` checks of the pipeline). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
+Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings. The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset that requires the `Build` and `Diff` checks of `pr-main.yml`, and the `Production` ruleset that only allows merge commits and requires the `Build` and `Diff` checks of `pr-production.yml`). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.
 
 ---
 
@@ -14969,6 +14969,7 @@ const rocketleapRulesetOptions: RocketleapRulesetOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.bypassActors">bypassActors</a></code> | <code><a href="#@rocketleap/rocketleap-projen.GitHubRulesetBypassActor">GitHubRulesetBypassActor</a>[]</code> | Actors that may bypass the ruleset. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.copilotCodeReview">copilotCodeReview</a></code> | <code>boolean</code> | Whether to add a `copilot_code_review` rule (not on push, not on drafts). |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.name">name</a></code> | <code>string</code> | Ruleset name. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.pipeline">pipeline</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a></code> | Pipeline whose `Diff <stage> / diff` checks the ruleset requires next to `requiredStatusChecks`: every stage with diff enabled for `main()` and `development()` (the checks of `pr-main.yml`), the stages marked `promotion: true` with diff enabled for `production()` (the checks of `pr-production.yml`, none under `PromotionStrategy.DIRECT`). A merge then waits for the `cdk diff` of every stage it changes. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.refs">refs</a></code> | <code>string[]</code> | Ref patterns the ruleset applies to. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code>string[]</code> | Status checks that must pass, as GitHub Actions check names. |
 
@@ -15010,6 +15011,19 @@ public readonly name: string;
 - *Default:* 'Main' for `RocketleapRulesets.main()`, 'Development' for `RocketleapRulesets.development()`, 'Production' for `RocketleapRulesets.production()`
 
 Ruleset name.
+
+---
+
+##### `pipeline`<sup>Optional</sup> <a name="pipeline" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.pipeline"></a>
+
+```typescript
+public readonly pipeline: PipelineOptions;
+```
+
+- *Type:* <a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a>
+- *Default:* no diff checks
+
+Pipeline whose `Diff <stage> / diff` checks the ruleset requires next to `requiredStatusChecks`: every stage with diff enabled for `main()` and `development()` (the checks of `pr-main.yml`), the stages marked `promotion: true` with diff enabled for `production()` (the checks of `pr-production.yml`, none under `PromotionStrategy.DIRECT`). A merge then waits for the `cdk diff` of every stage it changes.
 
 ---
 
@@ -15113,8 +15127,7 @@ The `Production` ruleset on `refs/heads/production`, allowing merge commits only
 
 Promotion PRs must be merged with a merge commit so the promoted branch becomes an
 ancestor of `production`; a squash-merged promotion makes the next promotion PR conflict.
-Pass the production `Diff <stage> / diff` checks in `requiredStatusChecks` so a promotion
-cannot merge before its diff has run. GitHub holds `pull_request` runs on PRs opened with
+Pass `pipeline` so a promotion cannot merge before the production `cdk diff` has run. GitHub holds `pull_request` runs on PRs opened with
 `GITHUB_TOKEN` until a maintainer approves them, so the checks report once approved.
 The branch need not be up to date: a promotion branch is the source branch as-is, which
 never contains the merge commits on `production`.

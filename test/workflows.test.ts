@@ -810,7 +810,6 @@ describe('pipeline.promotionStrategy', () => {
       expect(promote).not.toContain('branch-suffix');
       expect(promote).toContain('delete-branch: true');
       expect(promote).toContain('git reset --hard origin/${{ inputs.source-branch }}');
-      expect(promote).toContain('Merge with a merge commit');
       expect(promote).toContain('## Commits');
       expect(promote).toContain('steps.describe.outputs.sha');
     });

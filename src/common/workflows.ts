@@ -920,7 +920,7 @@ export function addActionPromotePrWorkflow(project: Project): void {
                   '',
                   '${{ steps.describe.outputs.log }}',
                   '',
-                  'Merge with a merge commit, not a squash, or the next promotion PR conflicts. Merging this deploys the stages marked promotion: true from `${{ inputs.target-branch }}`. The production `cdk diff` is posted on this PR by `pr-${{ inputs.target-branch }}.yml`.',
+                  'Merging this deploys the stages marked promotion: true from `${{ inputs.target-branch }}`. The production `cdk diff` is posted on this PR by `pr-${{ inputs.target-branch }}.yml`.',
                 ].join('\n'),
                 'labels': 'promotion-pr',
               },
@@ -974,17 +974,10 @@ export function addCdkPipelineWorkflows(project: Project, options: PipelineOptio
 }
 
 /**
- * The checks `pr-production.yml` reports on a promotion PR: `Build / build` and the
- * `Diff <stage> / diff` of every promoted stage with diff enabled. Just `Build / build` under
- * `PromotionStrategy.DIRECT`, which has no promotion PR.
+ * The check name GitHub reports for the diff job of a stage, as required by a ruleset.
  */
-export function productionStatusChecks(options: PipelineOptions): string[] {
-  const strategy = options.promotionStrategy ?? PromotionStrategy.PR;
-  const promoted = strategy === PromotionStrategy.PR ? (options.stages ?? []).filter((stage) => stage.promotion) : [];
-  return [
-    'Build / build',
-    ...promoted.filter((stage) => stage.diff !== false).map((stage) => `${diffJobName(stage)} / diff`),
-  ];
+export function diffCheckName(stage: PipelineStage): string {
+  return `${diffJobName(stage)} / diff`;
 }
 
 /**

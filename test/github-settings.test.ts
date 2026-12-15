@@ -125,6 +125,12 @@ describe('CDK project Production ruleset', () => {
     expect(rulesetNames(raw)).toEqual(['Main', 'Production']);
     expect(raw).toContain('  allow_merge_commit: true\n');
     expect(rulesetBlock(raw, 'Main')).toMatch(/allowed_merge_methods:\n\s*- squash\n/);
+    expect(requiredChecks(rulesetBlock(raw, 'Main'))).toEqual([
+      'Build / build',
+      'Diff test / diff',
+      'Diff prodeu / diff',
+      'Diff produs (api) / diff',
+    ]);
     const production = rulesetBlock(raw, 'Production');
     expect(production).toMatch(/allowed_merge_methods:\n\s*- merge\n/);
     expect(requiredChecks(production)).toEqual(['Build / build', 'Diff prodeu / diff', 'Diff produs (api) / diff']);
@@ -140,11 +146,22 @@ describe('CDK project Production ruleset', () => {
     }
   });
 
+  test('Main required checks match the job names of pr-main.yml', () => {
+    const snapshot = Testing.synth(
+      new RocketleapPlatformCdkProject({ company: 'test', project: 'test-cdk', pipeline: { stages } }),
+    );
+    const workflow = snapshot['.github/workflows/pr-main.yml'];
+    for (const check of requiredChecks(rulesetBlock(snapshot[SETTINGS], 'Main'))) {
+      expect(workflow).toContain(`name: ${check.replace(/ \/ (build|diff)$/, '')}\n`);
+    }
+  });
+
   test('PromotionStrategy.DIRECT still writes the Production ruleset, requiring Build only', () => {
     const raw = platformSettings({
       pipeline: { stages: [{ environment: 'test' }], promotionStrategy: PromotionStrategy.DIRECT },
     });
     expect(rulesetNames(raw)).toEqual(['Main', 'Production']);
+    expect(requiredChecks(rulesetBlock(raw, 'Main'))).toEqual(['Build / build', 'Diff test / diff']);
     expect(requiredChecks(rulesetBlock(raw, 'Production'))).toEqual(['Build / build']);
   });
 
@@ -435,6 +452,29 @@ describe('RocketleapRulesets', () => {
       'merge',
     ]);
     expect(production.bypassActors).toEqual([{ actorId: 1, actorType: 'Integration' }]);
+  });
+
+  test('pipeline adds the diff checks of pr-main.yml to main() and development(), of pr-production.yml to production()', () => {
+    const pipeline = {
+      stages: [
+        { environment: 'test' },
+        { environment: 'skip', diff: false },
+        { environment: 'prod', workload: 'api', promotion: true },
+      ],
+    };
+    const contexts = (ruleset: ReturnType<typeof RocketleapRulesets.main>) =>
+      ruleset.rules
+        ?.find((rule) => rule.type === 'required_status_checks')
+        ?.requiredStatusChecks?.requiredStatusChecks?.map((check) => check.context);
+    const mainChecks = ['Build / build', 'Diff test / diff', 'Diff prod (api) / diff'];
+    expect(contexts(RocketleapRulesets.main({ pipeline }))).toEqual(mainChecks);
+    expect(contexts(RocketleapRulesets.development({ pipeline }))).toEqual(mainChecks);
+    expect(contexts(RocketleapRulesets.production({ pipeline }))).toEqual(['Build / build', 'Diff prod (api) / diff']);
+    expect(contexts(RocketleapRulesets.main({ pipeline, requiredStatusChecks: ['build'] }))).toEqual([
+      'build',
+      'Diff test / diff',
+      'Diff prod (api) / diff',
+    ]);
   });
 
   test('main() and development() stay squash only', () => {
