@@ -730,7 +730,7 @@ jobs:
           title: Promote \${{ inputs.source-branch }} to \${{ inputs.target-branch }} (\${{ steps.describe.outputs.short }})
           base: \${{ inputs.target-branch }}
           branch: promote-\${{ inputs.source-branch }}-to-\${{ inputs.target-branch }}
-          branch-suffix: timestamp
+          delete-branch: true
           body: |-
             Promotes \`\${{ inputs.source-branch }}\` at \${{ steps.describe.outputs.sha }} onto \`\${{ inputs.target-branch }}\`.
 
