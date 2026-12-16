@@ -14944,8 +14944,9 @@ public readonly githubSettingsOptions: GitHubSettingsOptions;
 Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings.
 
 The file is always generated. Without this option it holds the Rocketleap settings
-(`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch
-`main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS`
+(`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only
+`Main` ruleset, and the `Production` ruleset that only allows merge commits, both requiring one approving
+review and the `Build` check). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS`
 to keep parts of them. The file has no effect until the Settings app is installed on the repository;
 once installed, the app applies it on every push to the default branch and deletes rulesets that are
 not listed.
@@ -14973,6 +14974,7 @@ const rocketleapRulesetOptions: RocketleapRulesetOptions = { ... }
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.name">name</a></code> | <code>string</code> | Ruleset name. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.pipeline">pipeline</a></code> | <code><a href="#@rocketleap/rocketleap-projen.PipelineOptions">PipelineOptions</a></code> | Pipeline whose `Diff <stage> / diff` checks the ruleset requires next to `requiredStatusChecks`: every stage with diff enabled for `main()` and `development()` (the checks of `pr-main.yml`), the stages marked `promotion: true` with diff enabled for `production()` (the checks of `pr-production.yml`, none under `PromotionStrategy.DIRECT`). A merge then waits for the `cdk diff` of every stage it changes. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.refs">refs</a></code> | <code>string[]</code> | Ref patterns the ruleset applies to. |
+| <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredApprovingReviewCount">requiredApprovingReviewCount</a></code> | <code>number</code> | Approving reviews a pull request needs before it can merge. GitHub accepts 0 to 10. |
 | <code><a href="#@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredStatusChecks">requiredStatusChecks</a></code> | <code>string[]</code> | Status checks that must pass, as GitHub Actions check names. |
 
 ---
@@ -15042,6 +15044,21 @@ Ref patterns the ruleset applies to.
 
 ---
 
+##### `requiredApprovingReviewCount`<sup>Optional</sup> <a name="requiredApprovingReviewCount" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredApprovingReviewCount"></a>
+
+```typescript
+public readonly requiredApprovingReviewCount: number;
+```
+
+- *Type:* number
+- *Default:* 1
+
+Approving reviews a pull request needs before it can merge. GitHub accepts 0 to 10.
+
+Set `0` on a single-maintainer repository, where the author cannot approve their own pull requests.
+
+---
+
 ##### `requiredStatusChecks`<sup>Optional</sup> <a name="requiredStatusChecks" id="@rocketleap/rocketleap-projen.RocketleapRulesetOptions.property.requiredStatusChecks"></a>
 
 ```typescript
@@ -15064,7 +15081,7 @@ An empty list omits the
 
 Factories for the branch rulesets Rocketleap uses.
 
-Every ruleset blocks branch deletion and force pushes, requires a pull request (no approvals,
+Every ruleset blocks branch deletion and force pushes, requires a pull request (one approving review,
 stale reviews dismissed on push, review threads resolved, extra approval for unattributed
 changes) and requires the given status checks. `main()` and `development()` allow squash
 merges only and require the branch to be up to date, `production()` merge commits only.

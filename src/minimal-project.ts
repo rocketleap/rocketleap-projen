@@ -30,8 +30,9 @@ export interface RocketleapPlatformMinimalProjectOptions extends javascript.Node
    * replacing the Rocketleap settings.
    *
    * The file is always generated. Without this option it holds the Rocketleap settings
-   * (`ROCKETLEAP_GITHUB_SETTINGS`: squash-only merges, branch deleted on merge, auto-merge, default branch
-   * `main`, and the `Main` ruleset). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS`
+   * (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only
+   * `Main` ruleset, and the `Production` ruleset that only allows merge commits, both requiring one approving
+   * review and the `Build` check). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS`
    * to keep parts of them. The file has no effect until the Settings app is installed on the repository;
    * once installed, the app applies it on every push to the default branch and deletes rulesets that are
    * not listed.

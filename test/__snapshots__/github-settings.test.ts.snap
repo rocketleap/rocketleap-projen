@@ -30,7 +30,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -58,7 +58,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -106,7 +106,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -134,7 +134,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -182,7 +182,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -214,7 +214,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -262,7 +262,7 @@ exports[`RocketleapRulesets > development() defaults 1`] = `
         "requireCodeOwnerReview": false,
         "requireExtraApprovalForUnattributedChanges": true,
         "requireLastPushApproval": false,
-        "requiredApprovingReviewCount": 0,
+        "requiredApprovingReviewCount": 1,
         "requiredReviewThreadResolution": true,
       },
       "type": "pull_request",
@@ -320,7 +320,7 @@ exports[`RocketleapRulesets > development() with options 1`] = `
         "requireCodeOwnerReview": false,
         "requireExtraApprovalForUnattributedChanges": true,
         "requireLastPushApproval": false,
-        "requiredApprovingReviewCount": 0,
+        "requiredApprovingReviewCount": 1,
         "requiredReviewThreadResolution": true,
       },
       "type": "pull_request",
@@ -358,7 +358,7 @@ exports[`RocketleapRulesets > main() defaults 1`] = `
         "requireCodeOwnerReview": false,
         "requireExtraApprovalForUnattributedChanges": true,
         "requireLastPushApproval": false,
-        "requiredApprovingReviewCount": 0,
+        "requiredApprovingReviewCount": 1,
         "requiredReviewThreadResolution": true,
       },
       "type": "pull_request",
@@ -415,7 +415,7 @@ exports[`RocketleapRulesets > main() with options 1`] = `
         "requireCodeOwnerReview": false,
         "requireExtraApprovalForUnattributedChanges": true,
         "requireLastPushApproval": false,
-        "requiredApprovingReviewCount": 0,
+        "requiredApprovingReviewCount": 2,
         "requiredReviewThreadResolution": true,
       },
       "type": "pull_request",
@@ -477,7 +477,7 @@ exports[`RocketleapRulesets > production() defaults: merge commits only, Build r
         "requireCodeOwnerReview": false,
         "requireExtraApprovalForUnattributedChanges": true,
         "requireLastPushApproval": false,
-        "requiredApprovingReviewCount": 0,
+        "requiredApprovingReviewCount": 1,
         "requiredReviewThreadResolution": true,
       },
       "type": "pull_request",
@@ -530,7 +530,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -562,7 +562,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -612,7 +612,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
@@ -640,7 +640,7 @@ rulesets:
       - type: non_fast_forward
       - type: pull_request
         parameters:
-          required_approving_review_count: 0
+          required_approving_review_count: 1
           dismiss_stale_reviews_on_push: true
           require_code_owner_review: false
           require_last_push_approval: false
