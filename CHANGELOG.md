@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.31.0:
+
+### Require one approving review on every Rocketleap ruleset
+
+The `Main` and `Production` rulesets in the default `.github/settings.yml` of every project type (`RocketleapPlatformCdkProject`, `RocketleapWorkloadCdkProject`, `RocketleapLibraryCdkProject` and `RocketleapPlatformMinimalProject`) require one approving review instead of none. The same applies to `ROCKETLEAP_GITHUB_SETTINGS` and to every ruleset built with `RocketleapRulesets.main()`, `RocketleapRulesets.development()` or `RocketleapRulesets.production()`. Once the Settings GitHub App applies the regenerated file on the next push to the default branch, a pull request into `main` or `production` cannot merge without an approving review. The author of a pull request cannot approve it, and repository admins do not bypass a ruleset unless they are listed in `bypassActors`, so a repository with a single maintainer can no longer merge its own pull requests. Such a repository sets the new `requiredApprovingReviewCount` option to `0`. In a CDK project, pass the project's `pipeline` to both factories as well, otherwise the rulesets stop requiring the `Diff <stage> / diff` checks.
+
+Before:
+
+```ts
+const project = new RocketleapWorkloadCdkProject({
+  company: 'acme',
+  project: 'orders-cdk',
+  pipeline: { stages: [{ environment: 'dev' }, { environment: 'prod', promotion: true }] },
+});
+```
+
+After:
+
+```ts
+import {
+  ROCKETLEAP_GITHUB_SETTINGS,
+  RocketleapRulesets,
+  RocketleapWorkloadCdkProject,
+} from '@rocketleap/rocketleap-projen';
+
+const pipeline = { stages: [{ environment: 'dev' }, { environment: 'prod', promotion: true }] };
+
+const project = new RocketleapWorkloadCdkProject({
+  company: 'acme',
+  project: 'orders-cdk',
+  pipeline,
+  githubSettingsOptions: {
+    ...ROCKETLEAP_GITHUB_SETTINGS,
+    rulesets: [
+      RocketleapRulesets.main({ pipeline, requiredApprovingReviewCount: 0 }),
+      RocketleapRulesets.production({ pipeline, requiredApprovingReviewCount: 0 }),
+    ],
+  },
+});
+```
+
+In a library or minimal project, leave out `pipeline`:
+
+```ts
+githubSettingsOptions: {
+  ...ROCKETLEAP_GITHUB_SETTINGS,
+  rulesets: [
+    RocketleapRulesets.main({ requiredApprovingReviewCount: 0 }),
+    RocketleapRulesets.production({ requiredApprovingReviewCount: 0 }),
+  ],
+},
+```
+
+**Customer action:**
+
+- Decide per repository whether it has a second reviewer. Repositories with more than one maintainer need no code change, but every pull request now needs an approving review before it merges.
+- In a single-maintainer repository, apply the `requiredApprovingReviewCount: 0` change above and run `npx projen` in the same pull request that takes the 1.31.0 bump, so the regenerated `.github/settings.yml` never requires a review the maintainer cannot give.
+- If a workflow approves pull requests with `GITHUB_TOKEN`, for example to auto-approve Dependabot updates, enable "Allow GitHub Actions to create and approve pull requests" for both the organisation and the repository. Without it the workflow's approval does not count towards the required review.
+
 ## 1.30.0:
 
 ### Migrate workload and platform projects to ESM with tsx
