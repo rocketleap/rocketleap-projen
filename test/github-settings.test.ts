@@ -100,6 +100,13 @@ describe.each(projectTypes)('%s project', (_name, factory, defaultRulesets) => {
     expect(raw).not.toContain('allow_squash_merge');
     expect(raw).not.toMatch(/^rulesets:/m);
   });
+
+  test('every ruleset requires one approving review', () => {
+    const raw = Testing.synth(factory({}))[SETTINGS];
+    for (const name of defaultRulesets) {
+      expect(rulesetBlock(raw, name)).toContain('required_approving_review_count: 1\n');
+    }
+  });
 });
 
 describe('CDK project Production ruleset', () => {
@@ -163,6 +170,9 @@ describe('CDK project Production ruleset', () => {
     expect(rulesetNames(raw)).toEqual(['Main', 'Production']);
     expect(requiredChecks(rulesetBlock(raw, 'Main'))).toEqual(['Build / build', 'Diff test / diff']);
     expect(requiredChecks(rulesetBlock(raw, 'Production'))).toEqual(['Build / build']);
+    for (const name of ['Main', 'Production']) {
+      expect(rulesetBlock(raw, name)).toContain('required_approving_review_count: 1\n');
+    }
   });
 
   test('githubSettingsOptions wins over the default', () => {
@@ -416,8 +426,18 @@ describe('RocketleapRulesets', () => {
         requiredStatusChecks: ['build', 'lint'],
         copilotCodeReview: true,
         bypassActors: [{ actorId: 1, actorType: 'OrganizationAdmin' }],
+        requiredApprovingReviewCount: 2,
       }),
     ).toMatchSnapshot();
+  });
+
+  test('requiredApprovingReviewCount defaults to 1 and can be overridden', () => {
+    const count = (ruleset: ReturnType<typeof RocketleapRulesets.main>) =>
+      ruleset.rules?.find((rule) => rule.type === 'pull_request')?.pullRequest?.requiredApprovingReviewCount;
+    expect(count(RocketleapRulesets.main())).toBe(1);
+    expect(count(RocketleapRulesets.development())).toBe(1);
+    expect(count(RocketleapRulesets.production())).toBe(1);
+    expect(count(RocketleapRulesets.production({ requiredApprovingReviewCount: 0 }))).toBe(0);
   });
 
   test('development() defaults', () => {

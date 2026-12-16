@@ -160,7 +160,7 @@ new ProjenStruct(project, { name: 'RocketleapCdkProjectOptions', filePath: 'src/
       summary:
         'Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings.',
       remarks:
-        'The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset that requires the `Build` and `Diff` checks of `pr-main.yml`, and the `Production` ruleset that only allows merge commits and requires the `Build` and `Diff` checks of `pr-production.yml`). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
+        'The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset that requires the `Build` and `Diff` checks of `pr-main.yml`, and the `Production` ruleset that only allows merge commits and requires the `Build` and `Diff` checks of `pr-production.yml`; both rulesets require one approving review). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
       default: '- the Rocketleap settings',
     },
   })
@@ -235,7 +235,7 @@ new ProjenStruct(project, {
       summary:
         'Settings written to `.github/settings.yml` for the Settings GitHub App (https://github.com/apps/settings), replacing the Rocketleap settings.',
       remarks:
-        'The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset, and the `Production` ruleset that only allows merge commits). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
+        'The file is always generated. Without this option it holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`: branch deleted on merge, auto-merge, default branch `main`, the squash-only `Main` ruleset, and the `Production` ruleset that only allows merge commits; both rulesets require one approving review). When set, it replaces them entirely; spread `ROCKETLEAP_GITHUB_SETTINGS` to keep parts of them. The file has no effect until the Settings app is installed on the repository; once installed, the app applies it on every push to the default branch and deletes rulesets that are not listed.',
       default: '- the Rocketleap settings',
     },
   });

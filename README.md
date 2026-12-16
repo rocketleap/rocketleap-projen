@@ -293,7 +293,7 @@ The file has no effect until a GitHub organisation admin installs the Settings a
 Without options the file holds the Rocketleap settings (`ROCKETLEAP_GITHUB_SETTINGS`):
 
 - `repository`: squash merges (`COMMIT_OR_PR_TITLE` title, `COMMIT_MESSAGES` message) and merge commits allowed, branch deleted on merge, auto-merge and "Update branch" allowed, issues, projects and wiki off, and `default_branch: main`. Merge commits are allowed only for the `Production` ruleset; `Main` stays squash only.
-- `rulesets`: a `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (no approvals, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date. A `Production` ruleset on `refs/heads/production` with the same rules, except that it allows merge commits only and does not require the branch to be up to date, because a promotion branch never contains the merge commits on `production`. See [PR promotion](#pr-promotion).
+- `rulesets`: a `Main` ruleset on `refs/heads/main` that blocks deletion and force pushes, requires a pull request (one approving review, stale reviews dismissed on push, review threads resolved, extra approval for unattributed changes, squash only) and requires the `Build / build` check with the branch up to date. A `Production` ruleset on `refs/heads/production` with the same rules, except that it allows merge commits only and does not require the branch to be up to date, because a promotion branch never contains the merge commits on `production`. See [PR promotion](#pr-promotion).
 
 CDK projects require the checks of `pr-main.yml` on `Main`: `Build / build` plus `Diff <stage> / diff` for every stage with diff enabled. They require the checks of `pr-production.yml` on `Production`: `Build / build` plus `Diff <stage> / diff` for every stage marked `promotion: true` with diff enabled. A pull request cannot merge before its diffs have run. Library and minimal projects require `Build / build` only.
 
@@ -339,7 +339,23 @@ githubSettingsOptions: {
 
 ### Rulesets
 
-`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only and has no Copilot review. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview`, `bypassActors` and `pipeline`. With `pipeline`, the ruleset also requires the `Diff <stage> / diff` checks of that pipeline: `main()` and `development()` those of `pr-main.yml`, `production()` those of `pr-production.yml`. The CDK projects pass their `pipeline` to `Main` and `Production`.
+`RocketleapRulesets.main()`, `RocketleapRulesets.development()` and `RocketleapRulesets.production()` build the Rocketleap rulesets. `main()` targets `refs/heads/main` without Copilot review. `development()` targets the default branch (`~DEFAULT_BRANCH`) with Copilot code review. Both allow squash merges only. `production()` targets `refs/heads/production`, allows merge commits only and has no Copilot review. All three accept `name`, `refs`, `requiredStatusChecks`, `copilotCodeReview`, `bypassActors`, `pipeline` and `requiredApprovingReviewCount`. With `pipeline`, the ruleset also requires the `Diff <stage> / diff` checks of that pipeline: `main()` and `development()` those of `pr-main.yml`, `production()` those of `pr-production.yml`. The CDK projects pass their `pipeline` to `Main` and `Production`.
+
+Every ruleset requires one approving review by default. Repository admins do not bypass a ruleset unless they are listed in `bypassActors`. A single-maintainer repository, whose author cannot approve their own pull requests, sets `requiredApprovingReviewCount: 0`:
+
+```typescript
+githubSettingsOptions: {
+  ...ROCKETLEAP_GITHUB_SETTINGS,
+  rulesets: [
+    RocketleapRulesets.main({ requiredApprovingReviewCount: 0 }),
+    RocketleapRulesets.production({ requiredApprovingReviewCount: 0 }),
+  ],
+},
+```
+
+A CDK project passes its `pipeline` to both factories as well, to keep the `Diff` checks.
+
+An approval by `GITHUB_TOKEN`, for example from a workflow that auto-approves Dependabot pull requests, counts only when "Allow GitHub Actions to create and approve pull requests" is enabled for both the organisation and the repository.
 
 A repository that develops on `dev` and releases from `main` lists both:
 

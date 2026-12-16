@@ -673,6 +673,15 @@ export interface RocketleapRulesetOptions {
    * @default - no bypass actors
    */
   readonly bypassActors?: GitHubRulesetBypassActor[];
+
+  /**
+   * Approving reviews a pull request needs before it can merge. GitHub accepts 0 to 10.
+   *
+   * Set `0` on a single-maintainer repository, where the author cannot approve their own pull requests.
+   *
+   * @default 1
+   */
+  readonly requiredApprovingReviewCount?: number;
 }
 
 interface RocketleapRulesetDefaults {
@@ -707,7 +716,7 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
     {
       type: 'pull_request',
       pullRequest: {
-        requiredApprovingReviewCount: 0,
+        requiredApprovingReviewCount: options.requiredApprovingReviewCount ?? 1,
         dismissStaleReviewsOnPush: true,
         requireCodeOwnerReview: false,
         requireLastPushApproval: false,
@@ -747,7 +756,7 @@ function rocketleapRuleset(defaults: RocketleapRulesetDefaults, options: Rocketl
 /**
  * Factories for the branch rulesets Rocketleap uses.
  *
- * Every ruleset blocks branch deletion and force pushes, requires a pull request (no approvals,
+ * Every ruleset blocks branch deletion and force pushes, requires a pull request (one approving review,
  * stale reviews dismissed on push, review threads resolved, extra approval for unattributed
  * changes) and requires the given status checks. `main()` and `development()` allow squash
  * merges only and require the branch to be up to date, `production()` merge commits only.
